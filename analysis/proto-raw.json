@@ -1,0 +1,4560 @@
+{
+ "axlebolt.rpc.RpcRequest": {
+  "write_rva": "0x1428e44",
+  "tags": [
+   {
+    "field_no": 1,
+    "wire": 2,
+    "off": null
+   },
+   {
+    "field_no": 2,
+    "wire": 2,
+    "off": null
+   },
+   {
+    "field_no": 3,
+    "wire": 2,
+    "off": null
+   }
+  ],
+  "fields": [
+   {
+    "tag": 1,
+    "name": "id",
+    "cs_type": "string",
+    "offset": "0x10"
+   },
+   {
+    "tag": 2,
+    "name": "serviceName",
+    "cs_type": "string",
+    "offset": "0x18"
+   },
+   {
+    "tag": 3,
+    "name": "methodName",
+    "cs_type": "string",
+    "offset": "0x20"
+   },
+   {
+    "tag": 4,
+    "name": "params",
+    "cs_type": "RepeatedField<BinaryValue>",
+    "offset": "0x28"
+   }
+  ]
+ },
+ "axlebolt.rpc.ResponseMessage": {
+  "write_rva": "0x1426504",
+  "tags": [
+   {
+    "field_no": 1,
+    "wire": 2,
+    "off": null
+   },
+   {
+    "field_no": 2,
+    "wire": 2,
+    "off": null
+   }
+  ],
+  "fields": [
+   {
+    "tag": 1,
+    "name": "rpcResponse",
+    "cs_type": "RpcResponse",
+    "offset": "0x10"
+   },
+   {
+    "tag": 2,
+    "name": "eventResponse",
+    "cs_type": "EventResponse",
+    "offset": "0x18"
+   }
+  ]
+ },
+ "axlebolt.rpc.QueuedMessage": {
+  "write_rva": "0x1425b78",
+  "tags": [
+   {
+    "field_no": 1,
+    "wire": 2,
+    "off": null
+   },
+   {
+    "field_no": 2,
+    "wire": 2,
+    "off": null
+   },
+   {
+    "field_no": 3,
+    "wire": 0,
+    "off": null
+   },
+   {
+    "field_no": 5,
+    "wire": 2,
+    "off": null
+   },
+   {
+    "field_no": 6,
+    "wire": 0,
+    "off": null
+   }
+  ],
+  "fields": [
+   {
+    "tag": 1,
+    "name": "message",
+    "cs_type": "ResponseMessage",
+    "offset": "0x10"
+   },
+   {
+    "tag": 2,
+    "name": "boltId",
+    "cs_type": "string",
+    "offset": "0x18"
+   },
+   {
+    "tag": 3,
+    "name": "timestamp",
+    "cs_type": "long",
+    "offset": "0x20"
+   },
+   {
+    "tag": 4,
+    "name": "userId",
+    "cs_type": "RepeatedField<string>",
+    "offset": "0x28"
+   },
+   {
+    "tag": 5,
+    "name": "topic",
+    "cs_type": "string",
+    "offset": "0x30"
+   },
+   {
+    "tag": 6,
+    "name": "important",
+    "cs_type": "bool",
+    "offset": "0x38"
+   }
+  ]
+ },
+ "axlebolt.rpc.RpcResponse": {
+  "write_rva": "0x14297b0",
+  "tags": [
+   {
+    "field_no": 1,
+    "wire": 2,
+    "off": null
+   },
+   {
+    "field_no": 2,
+    "wire": 2,
+    "off": null
+   },
+   {
+    "field_no": 3,
+    "wire": 2,
+    "off": null
+   }
+  ],
+  "fields": [
+   {
+    "tag": 1,
+    "name": "id",
+    "cs_type": "string",
+    "offset": "0x10"
+   },
+   {
+    "tag": 2,
+    "name": "exception",
+    "cs_type": "Exception",
+    "offset": "0x18"
+   },
+   {
+    "tag": 3,
+    "name": "return",
+    "cs_type": "BinaryValue",
+    "offset": "0x20"
+   }
+  ]
+ },
+ "axlebolt.rpc.Exception": {
+  "write_rva": "0x14229f4",
+  "tags": [
+   {
+    "field_no": 1,
+    "wire": 0,
+    "off": null
+   },
+   {
+    "field_no": 2,
+    "wire": 0,
+    "off": null
+   }
+  ],
+  "fields": [
+   {
+    "tag": 1,
+    "name": "id",
+    "cs_type": "long",
+    "offset": "0x10"
+   },
+   {
+    "tag": 2,
+    "name": "code",
+    "cs_type": "int",
+    "offset": "0x18"
+   },
+   {
+    "tag": 3,
+    "name": "params",
+    "cs_type": "MapField<string, string>",
+    "offset": "0x20"
+   }
+  ]
+ },
+ "axlebolt.rpc.EventResponse": {
+  "write_rva": "0x142206c",
+  "tags": [
+   {
+    "field_no": 1,
+    "wire": 2,
+    "off": null
+   },
+   {
+    "field_no": 2,
+    "wire": 2,
+    "off": null
+   }
+  ],
+  "fields": [
+   {
+    "tag": 1,
+    "name": "listenerName",
+    "cs_type": "string",
+    "offset": "0x10"
+   },
+   {
+    "tag": 2,
+    "name": "eventName",
+    "cs_type": "string",
+    "offset": "0x18"
+   },
+   {
+    "tag": 3,
+    "name": "params",
+    "cs_type": "RepeatedField<BinaryValue>",
+    "offset": "0x20"
+   }
+  ]
+ },
+ "axlebolt.rpc.BinaryValue": {
+  "write_rva": "0x141e94c",
+  "tags": [
+   {
+    "field_no": 1,
+    "wire": 0,
+    "off": null
+   },
+   {
+    "field_no": 3,
+    "wire": 2,
+    "off": null
+   }
+  ],
+  "fields": [
+   {
+    "tag": 1,
+    "name": "isNull",
+    "cs_type": "bool",
+    "offset": "0x10"
+   },
+   {
+    "tag": 2,
+    "name": "array",
+    "cs_type": "RepeatedField<ByteString>",
+    "offset": "0x18"
+   },
+   {
+    "tag": 3,
+    "name": "one",
+    "cs_type": "ByteString",
+    "offset": "0x20"
+   }
+  ]
+ },
+ "axlebolt.rpc.String": {
+  "write_rva": "0x1429ef4",
+  "tags": [
+   {
+    "field_no": 1,
+    "wire": 2,
+    "off": null
+   }
+  ],
+  "fields": [
+   {
+    "tag": 1,
+    "name": "value",
+    "cs_type": "string",
+    "offset": "0x10"
+   }
+  ]
+ },
+ "axlebolt.rpc.StringArray": {
+  "write_rva": "0x142a4c4",
+  "tags": [],
+  "fields": [
+   {
+    "tag": 1,
+    "name": "value",
+    "cs_type": "RepeatedField<string>",
+    "offset": "0x10"
+   }
+  ]
+ },
+ "axlebolt.rpc.Integer": {
+  "write_rva": "0x1423ea8",
+  "tags": [
+   {
+    "field_no": 1,
+    "wire": 0,
+    "off": null
+   }
+  ],
+  "fields": [
+   {
+    "tag": 1,
+    "name": "value",
+    "cs_type": "int",
+    "offset": "0x10"
+   }
+  ]
+ },
+ "axlebolt.rpc.IntegerArray": {
+  "write_rva": "0x14244c4",
+  "tags": [],
+  "fields": [
+   {
+    "tag": 1,
+    "name": "value",
+    "cs_type": "RepeatedField<int>",
+    "offset": "0x10"
+   }
+  ]
+ },
+ "axlebolt.rpc.Long": {
+  "write_rva": "0x1424b8c",
+  "tags": [
+   {
+    "field_no": 1,
+    "wire": 0,
+    "off": null
+   }
+  ],
+  "fields": [
+   {
+    "tag": 1,
+    "name": "value",
+    "cs_type": "long",
+    "offset": "0x10"
+   }
+  ]
+ },
+ "axlebolt.rpc.LongArray": {
+  "write_rva": "0x14251a8",
+  "tags": [],
+  "fields": [
+   {
+    "tag": 1,
+    "name": "value",
+    "cs_type": "RepeatedField<long>",
+    "offset": "0x10"
+   }
+  ]
+ },
+ "axlebolt.rpc.Double": {
+  "write_rva": "0x1420bf0",
+  "tags": [
+   {
+    "field_no": 1,
+    "wire": 1,
+    "off": null
+   }
+  ],
+  "fields": [
+   {
+    "tag": 1,
+    "name": "value",
+    "cs_type": "double",
+    "offset": "0x10"
+   }
+  ]
+ },
+ "axlebolt.rpc.DoubleArray": {
+  "write_rva": "0x14211a4",
+  "tags": [],
+  "fields": [
+   {
+    "tag": 1,
+    "name": "value",
+    "cs_type": "RepeatedField<double>",
+    "offset": "0x10"
+   }
+  ]
+ },
+ "axlebolt.rpc.Float": {
+  "write_rva": "0x142322c",
+  "tags": [
+   {
+    "field_no": 1,
+    "wire": 5,
+    "off": null
+   }
+  ],
+  "fields": [
+   {
+    "tag": 1,
+    "name": "value",
+    "cs_type": "float",
+    "offset": "0x10"
+   }
+  ]
+ },
+ "axlebolt.rpc.FloatArray": {
+  "write_rva": "0x14237e0",
+  "tags": [],
+  "fields": [
+   {
+    "tag": 1,
+    "name": "value",
+    "cs_type": "RepeatedField<float>",
+    "offset": "0x10"
+   }
+  ]
+ },
+ "axlebolt.rpc.Boolean": {
+  "write_rva": "0x141f154",
+  "tags": [
+   {
+    "field_no": 1,
+    "wire": 0,
+    "off": null
+   }
+  ],
+  "fields": [
+   {
+    "tag": 1,
+    "name": "value",
+    "cs_type": "bool",
+    "offset": "0x10"
+   }
+  ]
+ },
+ "axlebolt.rpc.BooleanArray": {
+  "write_rva": "0x141f700",
+  "tags": [],
+  "fields": [
+   {
+    "tag": 1,
+    "name": "value",
+    "cs_type": "RepeatedField<bool>",
+    "offset": "0x10"
+   }
+  ]
+ },
+ "axlebolt.rpc.Byte": {
+  "write_rva": "0x141fe38",
+  "tags": [
+   {
+    "field_no": 1,
+    "wire": 2,
+    "off": null
+   }
+  ],
+  "fields": [
+   {
+    "tag": 1,
+    "name": "value",
+    "cs_type": "ByteString",
+    "offset": "0x10"
+   }
+  ]
+ },
+ "axlebolt.rpc.ByteArray": {
+  "write_rva": "0x14205e0",
+  "tags": [
+   {
+    "field_no": 1,
+    "wire": 2,
+    "off": null
+   }
+  ],
+  "fields": [
+   {
+    "tag": 1,
+    "name": "value",
+    "cs_type": "ByteString",
+    "offset": "0x10"
+   }
+  ]
+ },
+ "axlebolt.rpc.Enum": {
+  "write_rva": "0x1421874",
+  "tags": [
+   {
+    "field_no": 1,
+    "wire": 0,
+    "off": null
+   }
+  ],
+  "fields": [
+   {
+    "tag": 1,
+    "name": "value",
+    "cs_type": "int",
+    "offset": "0x10"
+   }
+  ]
+ },
+ "axlebolt.bolt.UserEvent": {
+  "write_rva": "0x1cd2fa8",
+  "tags": [
+   {
+    "field_no": 1,
+    "wire": 2,
+    "off": null
+   },
+   {
+    "field_no": 2,
+    "wire": 2,
+    "off": null
+   },
+   {
+    "field_no": 3,
+    "wire": 0,
+    "off": null
+   },
+   {
+    "field_no": 4,
+    "wire": 0,
+    "off": null
+   },
+   {
+    "field_no": 5,
+    "wire": 0,
+    "off": null
+   }
+  ],
+  "fields": [
+   {
+    "tag": 1,
+    "name": "category",
+    "cs_type": "string",
+    "offset": "0x10"
+   },
+   {
+    "tag": 2,
+    "name": "event",
+    "cs_type": "string",
+    "offset": "0x18"
+   },
+   {
+    "tag": 3,
+    "name": "value",
+    "cs_type": "int",
+    "offset": "0x20"
+   },
+   {
+    "tag": 4,
+    "name": "increment",
+    "cs_type": "bool",
+    "offset": "0x24"
+   },
+   {
+    "tag": 5,
+    "name": "storeCountry",
+    "cs_type": "bool",
+    "offset": "0x25"
+   }
+  ]
+ },
+ "axlebolt.bolt.Handshake": {
+  "write_rva": "0x1788bb4",
+  "tags": [
+   {
+    "field_no": 1,
+    "wire": 2,
+    "off": null
+   }
+  ],
+  "fields": [
+   {
+    "tag": 1,
+    "name": "ticket",
+    "cs_type": "string",
+    "offset": "0x10"
+   }
+  ]
+ },
+ "axlebolt.bolt.AuthGoogle": {
+  "write_rva": "0x17278b0",
+  "tags": [
+   {
+    "field_no": 1,
+    "wire": 2,
+    "off": null
+   },
+   {
+    "field_no": 2,
+    "wire": 2,
+    "off": null
+   },
+   {
+    "field_no": 3,
+    "wire": 0,
+    "off": null
+   },
+   {
+    "field_no": 4,
+    "wire": 2,
+    "off": null
+   }
+  ],
+  "fields": [
+   {
+    "tag": 1,
+    "name": "gameId",
+    "cs_type": "string",
+    "offset": "0x10"
+   },
+   {
+    "tag": 2,
+    "name": "gameVersion",
+    "cs_type": "string",
+    "offset": "0x18"
+   },
+   {
+    "tag": 3,
+    "name": "platform",
+    "cs_type": "Platform",
+    "offset": "0x20"
+   },
+   {
+    "tag": 4,
+    "name": "authCode",
+    "cs_type": "string",
+    "offset": "0x28"
+   }
+  ]
+ },
+ "axlebolt.bolt.AuthFacebook": {
+  "write_rva": "0x1726e4c",
+  "tags": [
+   {
+    "field_no": 1,
+    "wire": 2,
+    "off": null
+   },
+   {
+    "field_no": 2,
+    "wire": 2,
+    "off": null
+   },
+   {
+    "field_no": 3,
+    "wire": 0,
+    "off": null
+   },
+   {
+    "field_no": 4,
+    "wire": 2,
+    "off": null
+   }
+  ],
+  "fields": [
+   {
+    "tag": 1,
+    "name": "gameId",
+    "cs_type": "string",
+    "offset": "0x10"
+   },
+   {
+    "tag": 2,
+    "name": "gameVersion",
+    "cs_type": "string",
+    "offset": "0x18"
+   },
+   {
+    "tag": 3,
+    "name": "platform",
+    "cs_type": "Platform",
+    "offset": "0x20"
+   },
+   {
+    "tag": 4,
+    "name": "token",
+    "cs_type": "string",
+    "offset": "0x28"
+   }
+  ]
+ },
+ "axlebolt.bolt.AppVerification": {
+  "write_rva": "0x1725230",
+  "tags": [
+   {
+    "field_no": 1,
+    "wire": 0,
+    "off": null
+   },
+   {
+    "field_no": 2,
+    "wire": 2,
+    "off": null
+   }
+  ],
+  "fields": [
+   {
+    "tag": 1,
+    "name": "isRooted",
+    "cs_type": "bool",
+    "offset": "0x10"
+   },
+   {
+    "tag": 2,
+    "name": "apkHash",
+    "cs_type": "string",
+    "offset": "0x18"
+   },
+   {
+    "tag": 3,
+    "name": "jsonForbiddenApps",
+    "cs_type": "RepeatedField<string>",
+    "offset": "0x20"
+   }
+  ]
+ },
+ "axlebolt.bolt.ChatUser": {
+  "write_rva": "0x172a558",
+  "tags": [
+   {
+    "field_no": 1,
+    "wire": 2,
+    "off": null
+   },
+   {
+    "field_no": 2,
+    "wire": 2,
+    "off": null
+   },
+   {
+    "field_no": 3,
+    "wire": 2,
+    "off": null
+   },
+   {
+    "field_no": 4,
+    "wire": 0,
+    "off": null
+   },
+   {
+    "field_no": 5,
+    "wire": 0,
+    "off": null
+   }
+  ],
+  "fields": [
+   {
+    "tag": 1,
+    "name": "player",
+    "cs_type": "PlayerFriend",
+    "offset": "0x10"
+   },
+   {
+    "tag": 2,
+    "name": "group",
+    "cs_type": "Group",
+    "offset": "0x18"
+   },
+   {
+    "tag": 3,
+    "name": "message",
+    "cs_type": "string",
+    "offset": "0x20"
+   },
+   {
+    "tag": 4,
+    "name": "timestamp",
+    "cs_type": "long",
+    "offset": "0x28"
+   },
+   {
+    "tag": 5,
+    "name": "unreadMsgsCount",
+    "cs_type": "int",
+    "offset": "0x30"
+   }
+  ]
+ },
+ "axlebolt.bolt.UserMessage": {
+  "write_rva": "0x1cd39c8",
+  "tags": [
+   {
+    "field_no": 1,
+    "wire": 2,
+    "off": null
+   },
+   {
+    "field_no": 2,
+    "wire": 2,
+    "off": null
+   },
+   {
+    "field_no": 3,
+    "wire": 0,
+    "off": null
+   },
+   {
+    "field_no": 4,
+    "wire": 0,
+    "off": null
+   }
+  ],
+  "fields": [
+   {
+    "tag": 1,
+    "name": "senderId",
+    "cs_type": "string",
+    "offset": "0x10"
+   },
+   {
+    "tag": 2,
+    "name": "message",
+    "cs_type": "string",
+    "offset": "0x18"
+   },
+   {
+    "tag": 3,
+    "name": "timestamp",
+    "cs_type": "long",
+    "offset": "0x20"
+   },
+   {
+    "tag": 4,
+    "name": "isRead",
+    "cs_type": "bool",
+    "offset": "0x28"
+   }
+  ]
+ },
+ "axlebolt.bolt.GlobalChatUserMessage": {
+  "write_rva": "0x178642c",
+  "tags": [
+   {
+    "field_no": 1,
+    "wire": 2,
+    "off": null
+   },
+   {
+    "field_no": 2,
+    "wire": 2,
+    "off": null
+   },
+   {
+    "field_no": 3,
+    "wire": 0,
+    "off": null
+   }
+  ],
+  "fields": [
+   {
+    "tag": 1,
+    "name": "message",
+    "cs_type": "string",
+    "offset": "0x10"
+   },
+   {
+    "tag": 2,
+    "name": "senderId",
+    "cs_type": "string",
+    "offset": "0x18"
+   },
+   {
+    "tag": 3,
+    "name": "timestamp",
+    "cs_type": "long",
+    "offset": "0x20"
+   }
+  ]
+ },
+ "axlebolt.bolt.Clan": {
+  "write_rva": "0x172b308",
+  "tags": [
+   {
+    "field_no": 1,
+    "wire": 2,
+    "off": null
+   },
+   {
+    "field_no": 2,
+    "wire": 2,
+    "off": null
+   },
+   {
+    "field_no": 3,
+    "wire": 2,
+    "off": null
+   },
+   {
+    "field_no": 4,
+    "wire": 0,
+    "off": null
+   },
+   {
+    "field_no": 5,
+    "wire": 2,
+    "off": null
+   },
+   {
+    "field_no": 6,
+    "wire": 0,
+    "off": null
+   },
+   {
+    "field_no": 7,
+    "wire": 0,
+    "off": null
+   },
+   {
+    "field_no": 8,
+    "wire": 0,
+    "off": null
+   },
+   {
+    "field_no": 9,
+    "wire": 2,
+    "off": null
+   }
+  ],
+  "fields": [
+   {
+    "tag": 1,
+    "name": "id",
+    "cs_type": "string",
+    "offset": "0x10"
+   },
+   {
+    "tag": 2,
+    "name": "name",
+    "cs_type": "string",
+    "offset": "0x18"
+   },
+   {
+    "tag": 3,
+    "name": "tag",
+    "cs_type": "string",
+    "offset": "0x20"
+   },
+   {
+    "tag": 4,
+    "name": "clanType",
+    "cs_type": "ClanType",
+    "offset": "0x28"
+   },
+   {
+    "tag": 5,
+    "name": "avatarId",
+    "cs_type": "string",
+    "offset": "0x30"
+   },
+   {
+    "tag": 6,
+    "name": "createDate",
+    "cs_type": "long",
+    "offset": "0x38"
+   },
+   {
+    "tag": 7,
+    "name": "mebersCount",
+    "cs_type": "int",
+    "offset": "0x40"
+   },
+   {
+    "tag": 8,
+    "name": "maxMemberCount",
+    "cs_type": "int",
+    "offset": "0x44"
+   },
+   {
+    "tag": 9,
+    "name": "description",
+    "cs_type": "string",
+    "offset": "0x48"
+   }
+  ]
+ },
+ "axlebolt.bolt.ClanMember": {
+  "write_rva": "0x172ecb4",
+  "tags": [
+   {
+    "field_no": 1,
+    "wire": 2,
+    "off": null
+   },
+   {
+    "field_no": 2,
+    "wire": 2,
+    "off": null
+   },
+   {
+    "field_no": 3,
+    "wire": 0,
+    "off": null
+   },
+   {
+    "field_no": 4,
+    "wire": 0,
+    "off": null
+   }
+  ],
+  "fields": [
+   {
+    "tag": 1,
+    "name": "playerFriend",
+    "cs_type": "PlayerFriend",
+    "offset": "0x10"
+   },
+   {
+    "tag": 2,
+    "name": "clanId",
+    "cs_type": "string",
+    "offset": "0x18"
+   },
+   {
+    "tag": 3,
+    "name": "roleId",
+    "cs_type": "int",
+    "offset": "0x20"
+   },
+   {
+    "tag": 4,
+    "name": "createDate",
+    "cs_type": "long",
+    "offset": "0x28"
+   }
+  ]
+ },
+ "axlebolt.bolt.ClanInviteRequest": {
+  "write_rva": "0x172c828",
+  "tags": [
+   {
+    "field_no": 1,
+    "wire": 2,
+    "off": null
+   },
+   {
+    "field_no": 2,
+    "wire": 2,
+    "off": null
+   },
+   {
+    "field_no": 3,
+    "wire": 2,
+    "off": null
+   },
+   {
+    "field_no": 4,
+    "wire": 0,
+    "off": null
+   },
+   {
+    "field_no": 5,
+    "wire": 0,
+    "off": null
+   },
+   {
+    "field_no": 6,
+    "wire": 0,
+    "off": null
+   },
+   {
+    "field_no": 7,
+    "wire": 2,
+    "off": null
+   }
+  ],
+  "fields": [
+   {
+    "tag": 1,
+    "name": "id",
+    "cs_type": "string",
+    "offset": "0x10"
+   },
+   {
+    "tag": 2,
+    "name": "clan",
+    "cs_type": "Clan",
+    "offset": "0x18"
+   },
+   {
+    "tag": 3,
+    "name": "requestSender",
+    "cs_type": "Player",
+    "offset": "0x20"
+   },
+   {
+    "tag": 4,
+    "name": "createDate",
+    "cs_type": "long",
+    "offset": "0x28"
+   },
+   {
+    "tag": 5,
+    "name": "closeDate",
+    "cs_type": "long",
+    "offset": "0x30"
+   },
+   {
+    "tag": 6,
+    "name": "requestType",
+    "cs_type": "RequestType",
+    "offset": "0x38"
+   },
+   {
+    "tag": 7,
+    "name": "invitedPlayer",
+    "cs_type": "Player",
+    "offset": "0x40"
+   }
+  ]
+ },
+ "axlebolt.bolt.ClanJoinRequest": {
+  "write_rva": "0x172d3fc",
+  "tags": [
+   {
+    "field_no": 1,
+    "wire": 2,
+    "off": null
+   },
+   {
+    "field_no": 2,
+    "wire": 2,
+    "off": null
+   },
+   {
+    "field_no": 3,
+    "wire": 2,
+    "off": null
+   },
+   {
+    "field_no": 4,
+    "wire": 0,
+    "off": null
+   },
+   {
+    "field_no": 5,
+    "wire": 0,
+    "off": null
+   },
+   {
+    "field_no": 6,
+    "wire": 0,
+    "off": null
+   }
+  ],
+  "fields": [
+   {
+    "tag": 1,
+    "name": "id",
+    "cs_type": "string",
+    "offset": "0x10"
+   },
+   {
+    "tag": 2,
+    "name": "clan",
+    "cs_type": "Clan",
+    "offset": "0x18"
+   },
+   {
+    "tag": 3,
+    "name": "requestSender",
+    "cs_type": "Player",
+    "offset": "0x20"
+   },
+   {
+    "tag": 4,
+    "name": "createDate",
+    "cs_type": "long",
+    "offset": "0x28"
+   },
+   {
+    "tag": 5,
+    "name": "closeDate",
+    "cs_type": "long",
+    "offset": "0x30"
+   },
+   {
+    "tag": 6,
+    "name": "requestType",
+    "cs_type": "RequestType",
+    "offset": "0x38"
+   }
+  ]
+ },
+ "axlebolt.bolt.ClanMemberRole": {
+  "write_rva": "0x172f764",
+  "tags": [
+   {
+    "field_no": 1,
+    "wire": 0,
+    "off": null
+   },
+   {
+    "field_no": 2,
+    "wire": 2,
+    "off": null
+   },
+   {
+    "field_no": 3,
+    "wire": 0,
+    "off": null
+   },
+   {
+    "field_no": 4,
+    "wire": 2,
+    "off": null
+   }
+  ],
+  "fields": [
+   {
+    "tag": 1,
+    "name": "id",
+    "cs_type": "int",
+    "offset": "0x10"
+   },
+   {
+    "tag": 2,
+    "name": "name",
+    "cs_type": "string",
+    "offset": "0x18"
+   },
+   {
+    "tag": 3,
+    "name": "level",
+    "cs_type": "int",
+    "offset": "0x20"
+   },
+   {
+    "tag": 4,
+    "name": "descripption",
+    "cs_type": "string",
+    "offset": "0x28"
+   },
+   {
+    "tag": 5,
+    "name": "permissions",
+    "cs_type": "RepeatedField<ClanMemberRolePermission>",
+    "offset": "0x30"
+   }
+  ]
+ },
+ "axlebolt.bolt.ClanSettings": {
+  "write_rva": "0x17335e4",
+  "tags": [
+   {
+    "field_no": 1,
+    "wire": 0,
+    "off": null
+   },
+   {
+    "field_no": 2,
+    "wire": 0,
+    "off": null
+   },
+   {
+    "field_no": 3,
+    "wire": 2,
+    "off": null
+   },
+   {
+    "field_no": 4,
+    "wire": 2,
+    "off": null
+   },
+   {
+    "field_no": 5,
+    "wire": 2,
+    "off": null
+   }
+  ],
+  "fields": [
+   {
+    "tag": 1,
+    "name": "initialMembersCount",
+    "cs_type": "int",
+    "offset": "0x10"
+   },
+   {
+    "tag": 2,
+    "name": "membersCountLimit",
+    "cs_type": "int",
+    "offset": "0x14"
+   },
+   {
+    "tag": 3,
+    "name": "membercCountUpgradeCost",
+    "cs_type": "CurrencyAmount",
+    "offset": "0x18"
+   },
+   {
+    "tag": 4,
+    "name": "changeClanNameOrTagCost",
+    "cs_type": "CurrencyAmount",
+    "offset": "0x20"
+   },
+   {
+    "tag": 5,
+    "name": "clanCreateCost",
+    "cs_type": "CurrencyAmount",
+    "offset": "0x28"
+   }
+  ]
+ },
+ "axlebolt.bolt.ClanUserMessage": {
+  "write_rva": "0x1733fdc",
+  "tags": [
+   {
+    "field_no": 1,
+    "wire": 2,
+    "off": null
+   },
+   {
+    "field_no": 2,
+    "wire": 0,
+    "off": null
+   },
+   {
+    "field_no": 3,
+    "wire": 0,
+    "off": null
+   },
+   {
+    "field_no": 4,
+    "wire": 2,
+    "off": null
+   },
+   {
+    "field_no": 6,
+    "wire": 2,
+    "off": null
+   }
+  ],
+  "fields": [
+   {
+    "tag": 1,
+    "name": "id",
+    "cs_type": "string",
+    "offset": "0x10"
+   },
+   {
+    "tag": 2,
+    "name": "timestamp",
+    "cs_type": "long",
+    "offset": "0x18"
+   },
+   {
+    "tag": 3,
+    "name": "messageType",
+    "cs_type": "MessageType",
+    "offset": "0x20"
+   },
+   {
+    "tag": 4,
+    "name": "chatMessage",
+    "cs_type": "ClanChatMessage",
+    "offset": "0x28"
+   },
+   {
+    "tag": 6,
+    "name": "logMessage",
+    "cs_type": "ClanLogMessage",
+    "offset": "0x30"
+   }
+  ]
+ },
+ "axlebolt.bolt.ClanChatMessage": {
+  "write_rva": "0x172bf44",
+  "tags": [
+   {
+    "field_no": 1,
+    "wire": 2,
+    "off": null
+   },
+   {
+    "field_no": 2,
+    "wire": 2,
+    "off": null
+   }
+  ],
+  "fields": [
+   {
+    "tag": 1,
+    "name": "senderId",
+    "cs_type": "string",
+    "offset": "0x10"
+   },
+   {
+    "tag": 2,
+    "name": "message",
+    "cs_type": "string",
+    "offset": "0x18"
+   }
+  ]
+ },
+ "axlebolt.bolt.ClanLogMessage": {
+  "write_rva": "0x172e110",
+  "tags": [
+   {
+    "field_no": 1,
+    "wire": 0,
+    "off": null
+   },
+   {
+    "field_no": 2,
+    "wire": 0,
+    "off": null
+   },
+   {
+    "field_no": 3,
+    "wire": 2,
+    "off": null
+   },
+   {
+    "field_no": 4,
+    "wire": 2,
+    "off": null
+   },
+   {
+    "field_no": 5,
+    "wire": 2,
+    "off": null
+   },
+   {
+    "field_no": 6,
+    "wire": 2,
+    "off": null
+   },
+   {
+    "field_no": 7,
+    "wire": 0,
+    "off": null
+   },
+   {
+    "field_no": 8,
+    "wire": 0,
+    "off": null
+   }
+  ],
+  "fields": [
+   {
+    "tag": 1,
+    "name": "clanLogType",
+    "cs_type": "int",
+    "offset": "0x10"
+   },
+   {
+    "tag": 2,
+    "name": "changedClanType",
+    "cs_type": "int",
+    "offset": "0x14"
+   },
+   {
+    "tag": 3,
+    "name": "changedClanName",
+    "cs_type": "string",
+    "offset": "0x18"
+   },
+   {
+    "tag": 4,
+    "name": "changedClanTag",
+    "cs_type": "string",
+    "offset": "0x20"
+   },
+   {
+    "tag": 5,
+    "name": "primaryMember",
+    "cs_type": "string",
+    "offset": "0x28"
+   },
+   {
+    "tag": 6,
+    "name": "secondaryMember",
+    "cs_type": "string",
+    "offset": "0x30"
+   },
+   {
+    "tag": 7,
+    "name": "changedMaxMemberCount",
+    "cs_type": "int",
+    "offset": "0x38"
+   },
+   {
+    "tag": 8,
+    "name": "assignedRole",
+    "cs_type": "int",
+    "offset": "0x3c"
+   }
+  ]
+ },
+ "axlebolt.bolt.OnJoinRequestTakenEvent": {
+  "write_rva": "0x171258c",
+  "tags": [
+   {
+    "field_no": 1,
+    "wire": 2,
+    "off": null
+   },
+   {
+    "field_no": 2,
+    "wire": 2,
+    "off": null
+   }
+  ],
+  "fields": [
+   {
+    "tag": 1,
+    "name": "requestId",
+    "cs_type": "string",
+    "offset": "0x10"
+   },
+   {
+    "tag": 2,
+    "name": "player",
+    "cs_type": "Player",
+    "offset": "0x18"
+   }
+  ]
+ },
+ "axlebolt.bolt.OnJoinedToClanEvent": {
+  "write_rva": "0x1712c78",
+  "tags": [
+   {
+    "field_no": 1,
+    "wire": 2,
+    "off": null
+   }
+  ],
+  "fields": [
+   {
+    "tag": 1,
+    "name": "clan",
+    "cs_type": "Clan",
+    "offset": "0x10"
+   }
+  ]
+ },
+ "axlebolt.bolt.OnInviteRequestAcceptedEvent": {
+  "write_rva": "0x17114f4",
+  "tags": [
+   {
+    "field_no": 1,
+    "wire": 2,
+    "off": null
+   }
+  ],
+  "fields": [
+   {
+    "tag": 1,
+    "name": "player",
+    "cs_type": "Player",
+    "offset": "0x10"
+   }
+  ]
+ },
+ "axlebolt.bolt.OnMemberJoinedToClanEvent": {
+  "write_rva": "0x1714a40",
+  "tags": [
+   {
+    "field_no": 1,
+    "wire": 2,
+    "off": null
+   },
+   {
+    "field_no": 2,
+    "wire": 0,
+    "off": null
+   },
+   {
+    "field_no": 3,
+    "wire": 2,
+    "off": null
+   }
+  ],
+  "fields": [
+   {
+    "tag": 1,
+    "name": "clanMember",
+    "cs_type": "ClanMember",
+    "offset": "0x10"
+   },
+   {
+    "tag": 2,
+    "name": "joinClanType",
+    "cs_type": "JoinClanType",
+    "offset": "0x18"
+   },
+   {
+    "tag": 3,
+    "name": "joinRequestAcceptor",
+    "cs_type": "string",
+    "offset": "0x20"
+   }
+  ]
+ },
+ "axlebolt.bolt.OnKickedMemberEvent": {
+  "write_rva": "0x1713b44",
+  "tags": [
+   {
+    "field_no": 1,
+    "wire": 2,
+    "off": null
+   },
+   {
+    "field_no": 2,
+    "wire": 2,
+    "off": null
+   }
+  ],
+  "fields": [
+   {
+    "tag": 1,
+    "name": "kickerMemberId",
+    "cs_type": "string",
+    "offset": "0x10"
+   },
+   {
+    "tag": 2,
+    "name": "kickedMemberId",
+    "cs_type": "string",
+    "offset": "0x18"
+   }
+  ]
+ },
+ "axlebolt.bolt.OnInvitedToClanEvent": {
+  "write_rva": "0x1711cdc",
+  "tags": [
+   {
+    "field_no": 1,
+    "wire": 2,
+    "off": null
+   },
+   {
+    "field_no": 2,
+    "wire": 2,
+    "off": null
+   },
+   {
+    "field_no": 3,
+    "wire": 2,
+    "off": null
+   }
+  ],
+  "fields": [
+   {
+    "tag": 1,
+    "name": "requestId",
+    "cs_type": "string",
+    "offset": "0x10"
+   },
+   {
+    "tag": 2,
+    "name": "clan",
+    "cs_type": "Clan",
+    "offset": "0x18"
+   },
+   {
+    "tag": 3,
+    "name": "player",
+    "cs_type": "Player",
+    "offset": "0x20"
+   }
+  ]
+ },
+ "axlebolt.bolt.OnAssignedRoleEvent": {
+  "write_rva": "0x170f320",
+  "tags": [
+   {
+    "field_no": 1,
+    "wire": 0,
+    "off": null
+   },
+   {
+    "field_no": 2,
+    "wire": 2,
+    "off": null
+   },
+   {
+    "field_no": 3,
+    "wire": 2,
+    "off": null
+   }
+  ],
+  "fields": [
+   {
+    "tag": 1,
+    "name": "newRoleId",
+    "cs_type": "int",
+    "offset": "0x10"
+   },
+   {
+    "tag": 2,
+    "name": "assignatorMemberId",
+    "cs_type": "string",
+    "offset": "0x18"
+   },
+   {
+    "tag": 3,
+    "name": "assigningMemberId",
+    "cs_type": "string",
+    "offset": "0x20"
+   }
+  ]
+ },
+ "axlebolt.bolt.OnAssignedLeaderRoleEvent": {
+  "write_rva": "0x17965f4",
+  "tags": [
+   {
+    "field_no": 1,
+    "wire": 0,
+    "off": null
+   },
+   {
+    "field_no": 2,
+    "wire": 2,
+    "off": null
+   }
+  ],
+  "fields": [
+   {
+    "tag": 1,
+    "name": "oldLeaderRole",
+    "cs_type": "int",
+    "offset": "0x10"
+   },
+   {
+    "tag": 2,
+    "name": "newLeaderId",
+    "cs_type": "string",
+    "offset": "0x18"
+   }
+  ]
+ },
+ "axlebolt.bolt.OnClanTypeChanged": {
+  "write_rva": "0x17108b0",
+  "tags": [
+   {
+    "field_no": 1,
+    "wire": 0,
+    "off": null
+   }
+  ],
+  "fields": [
+   {
+    "tag": 1,
+    "name": "newClanType",
+    "cs_type": "ClanType",
+    "offset": "0x10"
+   }
+  ]
+ },
+ "axlebolt.bolt.OnClanTagAndNameChanged": {
+  "write_rva": "0x17101f0",
+  "tags": [
+   {
+    "field_no": 1,
+    "wire": 2,
+    "off": null
+   },
+   {
+    "field_no": 2,
+    "wire": 2,
+    "off": null
+   }
+  ],
+  "fields": [
+   {
+    "tag": 1,
+    "name": "newClanTag",
+    "cs_type": "string",
+    "offset": "0x10"
+   },
+   {
+    "tag": 2,
+    "name": "newClanName",
+    "cs_type": "string",
+    "offset": "0x18"
+   }
+  ]
+ },
+ "axlebolt.bolt.OnKickedEvent": {
+  "write_rva": "0x17133a8",
+  "tags": [
+   {
+    "field_no": 1,
+    "wire": 2,
+    "off": null
+   }
+  ],
+  "fields": [
+   {
+    "tag": 1,
+    "name": "kickingReason",
+    "cs_type": "string",
+    "offset": "0x10"
+   }
+  ]
+ },
+ "axlebolt.bolt.OnLeftFromClan": {
+  "write_rva": "0x17142d8",
+  "tags": [
+   {
+    "field_no": 1,
+    "wire": 2,
+    "off": null
+   }
+  ],
+  "fields": [
+   {
+    "tag": 1,
+    "name": "memberId",
+    "cs_type": "string",
+    "offset": "0x10"
+   }
+  ]
+ },
+ "axlebolt.bolt.OnIncomingClanMessage": {
+  "write_rva": "0x1710ea8",
+  "tags": [
+   {
+    "field_no": 1,
+    "wire": 2,
+    "off": null
+   }
+  ],
+  "fields": [
+   {
+    "tag": 1,
+    "name": "message",
+    "cs_type": "ClanUserMessage",
+    "offset": "0x10"
+   }
+  ]
+ },
+ "axlebolt.bolt.OnClanMaxMembersCountIncreased": {
+  "write_rva": "0x170fa70",
+  "tags": [
+   {
+    "field_no": 1,
+    "wire": 0,
+    "off": null
+   }
+  ],
+  "fields": [
+   {
+    "tag": 1,
+    "name": "newMembersCountValue",
+    "cs_type": "int",
+    "offset": "0x10"
+   }
+  ]
+ },
+ "axlebolt.bolt.Dictionary": {
+  "write_rva": "0x17398b8",
+  "tags": [],
+  "fields": [
+   {
+    "tag": 1,
+    "name": "content",
+    "cs_type": "MapField<string, string>",
+    "offset": "0x10"
+   }
+  ]
+ },
+ "axlebolt.bolt.Page": {
+  "write_rva": "0x1718910",
+  "tags": [
+   {
+    "field_no": 1,
+    "wire": 0,
+    "off": null
+   },
+   {
+    "field_no": 2,
+    "wire": 0,
+    "off": null
+   }
+  ],
+  "fields": [
+   {
+    "tag": 1,
+    "name": "page",
+    "cs_type": "int",
+    "offset": "0x10"
+   },
+   {
+    "tag": 2,
+    "name": "size",
+    "cs_type": "int",
+    "offset": "0x14"
+   }
+  ]
+ },
+ "axlebolt.bolt.Offset": {
+  "write_rva": "0x1795e68",
+  "tags": [
+   {
+    "field_no": 1,
+    "wire": 0,
+    "off": null
+   },
+   {
+    "field_no": 2,
+    "wire": 0,
+    "off": null
+   }
+  ],
+  "fields": [
+   {
+    "tag": 1,
+    "name": "offset",
+    "cs_type": "int",
+    "offset": "0x10"
+   },
+   {
+    "tag": 2,
+    "name": "length",
+    "cs_type": "int",
+    "offset": "0x14"
+   }
+  ]
+ },
+ "axlebolt.bolt.Filter": {
+  "write_rva": "0x173aac8",
+  "tags": [
+   {
+    "field_no": 1,
+    "wire": 2,
+    "off": null
+   },
+   {
+    "field_no": 2,
+    "wire": 0,
+    "off": null
+   },
+   {
+    "field_no": 3,
+    "wire": 5,
+    "off": null
+   },
+   {
+    "field_no": 4,
+    "wire": 2,
+    "off": null
+   },
+   {
+    "field_no": 5,
+    "wire": 0,
+    "off": null
+   }
+  ],
+  "fields": [
+   {
+    "tag": 1,
+    "name": "name",
+    "cs_type": "string",
+    "offset": "0x10"
+   },
+   {
+    "tag": 2,
+    "name": "intValue",
+    "cs_type": "int",
+    "offset": "0x18"
+   },
+   {
+    "tag": 3,
+    "name": "floatValue",
+    "cs_type": "float",
+    "offset": "0x1c"
+   },
+   {
+    "tag": 4,
+    "name": "stringValue",
+    "cs_type": "string",
+    "offset": "0x20"
+   },
+   {
+    "tag": 5,
+    "name": "comparison",
+    "cs_type": "Comparison",
+    "offset": "0x28"
+   }
+  ]
+ },
+ "axlebolt.bolt.AvatarBinary": {
+  "write_rva": "0x1728c9c",
+  "tags": [
+   {
+    "field_no": 1,
+    "wire": 2,
+    "off": null
+   },
+   {
+    "field_no": 2,
+    "wire": 2,
+    "off": null
+   }
+  ],
+  "fields": [
+   {
+    "tag": 1,
+    "name": "id",
+    "cs_type": "string",
+    "offset": "0x10"
+   },
+   {
+    "tag": 2,
+    "name": "avatar",
+    "cs_type": "ByteString",
+    "offset": "0x18"
+   }
+  ]
+ },
+ "axlebolt.bolt.UserConfigBinary": {
+  "write_rva": "0x1cd2718",
+  "tags": [
+   {
+    "field_no": 1,
+    "wire": 2,
+    "off": null
+   }
+  ],
+  "fields": [
+   {
+    "tag": 1,
+    "name": "config",
+    "cs_type": "ByteString",
+    "offset": "0x10"
+   }
+  ]
+ },
+ "axlebolt.bolt.GameServer": {
+  "write_rva": "0x1780ab4",
+  "tags": [
+   {
+    "field_no": 1,
+    "wire": 2,
+    "off": null
+   },
+   {
+    "field_no": 2,
+    "wire": 2,
+    "off": null
+   },
+   {
+    "field_no": 3,
+    "wire": 0,
+    "off": null
+   }
+  ],
+  "fields": [
+   {
+    "tag": 1,
+    "name": "id",
+    "cs_type": "string",
+    "offset": "0x10"
+   },
+   {
+    "tag": 2,
+    "name": "ip",
+    "cs_type": "string",
+    "offset": "0x18"
+   },
+   {
+    "tag": 3,
+    "name": "port",
+    "cs_type": "int",
+    "offset": "0x20"
+   }
+  ]
+ },
+ "axlebolt.bolt.PhotonGame": {
+  "write_rva": "0x1719254",
+  "tags": [
+   {
+    "field_no": 1,
+    "wire": 2,
+    "off": null
+   },
+   {
+    "field_no": 2,
+    "wire": 2,
+    "off": null
+   },
+   {
+    "field_no": 3,
+    "wire": 2,
+    "off": null
+   }
+  ],
+  "fields": [
+   {
+    "tag": 1,
+    "name": "region",
+    "cs_type": "string",
+    "offset": "0x10"
+   },
+   {
+    "tag": 2,
+    "name": "roomId",
+    "cs_type": "string",
+    "offset": "0x18"
+   },
+   {
+    "tag": 3,
+    "name": "appVersion",
+    "cs_type": "string",
+    "offset": "0x20"
+   },
+   {
+    "tag": 4,
+    "name": "customProperties",
+    "cs_type": "MapField<string, string>",
+    "offset": "0x28"
+   }
+  ]
+ },
+ "axlebolt.bolt.Currency": {
+  "write_rva": "0x17383c4",
+  "tags": [
+   {
+    "field_no": 1,
+    "wire": 0,
+    "off": null
+   },
+   {
+    "field_no": 2,
+    "wire": 5,
+    "off": null
+   }
+  ],
+  "fields": [
+   {
+    "tag": 1,
+    "name": "id",
+    "cs_type": "int",
+    "offset": "0x10"
+   },
+   {
+    "tag": 2,
+    "name": "exchangeRatio",
+    "cs_type": "float",
+    "offset": "0x14"
+   },
+   {
+    "tag": 3,
+    "name": "exchangableCurrencies",
+    "cs_type": "RepeatedField<int>",
+    "offset": "0x18"
+   }
+  ]
+ },
+ "axlebolt.bolt.CurrencyAmount": {
+  "write_rva": "0x1738c4c",
+  "tags": [
+   {
+    "field_no": 1,
+    "wire": 0,
+    "off": null
+   },
+   {
+    "field_no": 2,
+    "wire": 0,
+    "off": null
+   },
+   {
+    "field_no": 3,
+    "wire": 5,
+    "off": null
+   }
+  ],
+  "fields": [
+   {
+    "tag": 1,
+    "name": "currencyId",
+    "cs_type": "int",
+    "offset": "0x10"
+   },
+   {
+    "tag": 2,
+    "name": "oldValue",
+    "cs_type": "int",
+    "offset": "0x14"
+   },
+   {
+    "tag": 3,
+    "name": "value",
+    "cs_type": "float",
+    "offset": "0x18"
+   }
+  ]
+ },
+ "axlebolt.bolt.PlayerFriend": {
+  "write_rva": "0x171b5cc",
+  "tags": [
+   {
+    "field_no": 1,
+    "wire": 2,
+    "off": null
+   },
+   {
+    "field_no": 2,
+    "wire": 0,
+    "off": null
+   },
+   {
+    "field_no": 3,
+    "wire": 0,
+    "off": null
+   }
+  ],
+  "fields": [
+   {
+    "tag": 1,
+    "name": "player",
+    "cs_type": "Player",
+    "offset": "0x10"
+   },
+   {
+    "tag": 2,
+    "name": "relationshipStatus",
+    "cs_type": "RelationshipStatus",
+    "offset": "0x18"
+   },
+   {
+    "tag": 3,
+    "name": "lastRelationshipUpdate",
+    "cs_type": "long",
+    "offset": "0x20"
+   }
+  ]
+ },
+ "axlebolt.bolt.ServerHandshake": {
+  "write_rva": "0x172156c",
+  "tags": [
+   {
+    "field_no": 1,
+    "wire": 2,
+    "off": null
+   },
+   {
+    "field_no": 2,
+    "wire": 2,
+    "off": null
+   },
+   {
+    "field_no": 3,
+    "wire": 2,
+    "off": null
+   }
+  ],
+  "fields": [
+   {
+    "tag": 1,
+    "name": "gameId",
+    "cs_type": "string",
+    "offset": "0x10"
+   },
+   {
+    "tag": 2,
+    "name": "apiKey",
+    "cs_type": "string",
+    "offset": "0x18"
+   },
+   {
+    "tag": 3,
+    "name": "version",
+    "cs_type": "string",
+    "offset": "0x20"
+   }
+  ]
+ },
+ "axlebolt.bolt.GameSetting": {
+  "write_rva": "0x1782480",
+  "tags": [
+   {
+    "field_no": 1,
+    "wire": 2,
+    "off": null
+   },
+   {
+    "field_no": 2,
+    "wire": 2,
+    "off": null
+   },
+   {
+    "field_no": 3,
+    "wire": 0,
+    "off": null
+   },
+   {
+    "field_no": 4,
+    "wire": 5,
+    "off": null
+   },
+   {
+    "field_no": 5,
+    "wire": 0,
+    "off": null
+   },
+   {
+    "field_no": 6,
+    "wire": 0,
+    "off": null
+   }
+  ],
+  "fields": [
+   {
+    "tag": 1,
+    "name": "key",
+    "cs_type": "string",
+    "offset": "0x10"
+   },
+   {
+    "tag": 2,
+    "name": "value",
+    "cs_type": "string",
+    "offset": "0x18"
+   },
+   {
+    "tag": 3,
+    "name": "intValue",
+    "cs_type": "int",
+    "offset": "0x20"
+   },
+   {
+    "tag": 4,
+    "name": "floatValue",
+    "cs_type": "float",
+    "offset": "0x24"
+   },
+   {
+    "tag": 5,
+    "name": "boolValue",
+    "cs_type": "bool",
+    "offset": "0x28"
+   },
+   {
+    "tag": 6,
+    "name": "type",
+    "cs_type": "SettingType",
+    "offset": "0x2c"
+   }
+  ]
+ },
+ "axlebolt.bolt.Group": {
+  "write_rva": "0x1786e9c",
+  "tags": [
+   {
+    "field_no": 1,
+    "wire": 2,
+    "off": null
+   },
+   {
+    "field_no": 2,
+    "wire": 2,
+    "off": null
+   },
+   {
+    "field_no": 3,
+    "wire": 2,
+    "off": null
+   }
+  ],
+  "fields": [
+   {
+    "tag": 1,
+    "name": "id",
+    "cs_type": "string",
+    "offset": "0x10"
+   },
+   {
+    "tag": 2,
+    "name": "name",
+    "cs_type": "string",
+    "offset": "0x18"
+   },
+   {
+    "tag": 3,
+    "name": "avatarId",
+    "cs_type": "string",
+    "offset": "0x20"
+   },
+   {
+    "tag": 4,
+    "name": "players",
+    "cs_type": "RepeatedField<Player>",
+    "offset": "0x28"
+   }
+  ]
+ },
+ "axlebolt.bolt.HackDetection": {
+  "write_rva": "0x1787e58",
+  "tags": [
+   {
+    "field_no": 1,
+    "wire": 2,
+    "off": null
+   },
+   {
+    "field_no": 2,
+    "wire": 0,
+    "off": null
+   },
+   {
+    "field_no": 4,
+    "wire": 0,
+    "off": null
+   }
+  ],
+  "fields": [
+   {
+    "tag": 1,
+    "name": "apkHash",
+    "cs_type": "string",
+    "offset": "0x10"
+   },
+   {
+    "tag": 2,
+    "name": "isRooted",
+    "cs_type": "bool",
+    "offset": "0x18"
+   },
+   {
+    "tag": 3,
+    "name": "json",
+    "cs_type": "RepeatedField<string>",
+    "offset": "0x20"
+   },
+   {
+    "tag": 4,
+    "name": "modDate",
+    "cs_type": "long",
+    "offset": "0x28"
+   }
+  ]
+ },
+ "axlebolt.bolt.PlayerInventory": {
+  "write_rva": "0x171be54",
+  "tags": [],
+  "fields": [
+   {
+    "tag": 1,
+    "name": "currencies",
+    "cs_type": "RepeatedField<CurrencyAmount>",
+    "offset": "0x10"
+   },
+   {
+    "tag": 2,
+    "name": "inventoryItems",
+    "cs_type": "RepeatedField<InventoryItem>",
+    "offset": "0x18"
+   }
+  ]
+ },
+ "axlebolt.bolt.InventoryItem": {
+  "write_rva": "0x178941c",
+  "tags": [
+   {
+    "field_no": 1,
+    "wire": 0,
+    "off": null
+   },
+   {
+    "field_no": 2,
+    "wire": 0,
+    "off": null
+   },
+   {
+    "field_no": 3,
+    "wire": 0,
+    "off": null
+   },
+   {
+    "field_no": 4,
+    "wire": 0,
+    "off": null
+   },
+   {
+    "field_no": 5,
+    "wire": 0,
+    "off": null
+   }
+  ],
+  "fields": [
+   {
+    "tag": 1,
+    "name": "id",
+    "cs_type": "int",
+    "offset": "0x10"
+   },
+   {
+    "tag": 2,
+    "name": "itemDefinitionId",
+    "cs_type": "int",
+    "offset": "0x14"
+   },
+   {
+    "tag": 3,
+    "name": "quantity",
+    "cs_type": "int",
+    "offset": "0x18"
+   },
+   {
+    "tag": 4,
+    "name": "flags",
+    "cs_type": "int",
+    "offset": "0x1c"
+   },
+   {
+    "tag": 5,
+    "name": "date",
+    "cs_type": "long",
+    "offset": "0x20"
+   },
+   {
+    "tag": 6,
+    "name": "properties",
+    "cs_type": "MapField<string, InventoryItemProperty>",
+    "offset": "0x28"
+   }
+  ]
+ },
+ "axlebolt.bolt.InventoryItemDefinition": {
+  "write_rva": "0x178a850",
+  "tags": [
+   {
+    "field_no": 1,
+    "wire": 0,
+    "off": null
+   },
+   {
+    "field_no": 2,
+    "wire": 2,
+    "off": null
+   },
+   {
+    "field_no": 6,
+    "wire": 0,
+    "off": null
+   }
+  ],
+  "fields": [
+   {
+    "tag": 1,
+    "name": "id",
+    "cs_type": "int",
+    "offset": "0x10"
+   },
+   {
+    "tag": 2,
+    "name": "displayName",
+    "cs_type": "string",
+    "offset": "0x18"
+   },
+   {
+    "tag": 3,
+    "name": "properties",
+    "cs_type": "MapField<string, string>",
+    "offset": "0x20"
+   },
+   {
+    "tag": 4,
+    "name": "buyPrice",
+    "cs_type": "RepeatedField<CurrencyAmount>",
+    "offset": "0x28"
+   },
+   {
+    "tag": 5,
+    "name": "sellPrice",
+    "cs_type": "RepeatedField<CurrencyAmount>",
+    "offset": "0x30"
+   },
+   {
+    "tag": 6,
+    "name": "canBeTraded",
+    "cs_type": "bool",
+    "offset": "0x38"
+   }
+  ]
+ },
+ "axlebolt.bolt.InventoryItemPropertyDefinitions": {
+  "write_rva": "0x178cf38",
+  "tags": [
+   {
+    "field_no": 1,
+    "wire": 0,
+    "off": null
+   }
+  ],
+  "fields": [
+   {
+    "tag": 1,
+    "name": "itemDefinitionId",
+    "cs_type": "int",
+    "offset": "0x10"
+   },
+   {
+    "tag": 2,
+    "name": "definitions",
+    "cs_type": "MapField<string, InventoryItemPropertyDefinition>",
+    "offset": "0x18"
+   }
+  ]
+ },
+ "axlebolt.bolt.InventoryItemPropertyDefinition": {
+  "write_rva": "0x178c6b4",
+  "tags": [
+   {
+    "field_no": 1,
+    "wire": 2,
+    "off": null
+   },
+   {
+    "field_no": 2,
+    "wire": 0,
+    "off": null
+   },
+   {
+    "field_no": 3,
+    "wire": 0,
+    "off": null
+   },
+   {
+    "field_no": 4,
+    "wire": 0,
+    "off": null
+   }
+  ],
+  "fields": [
+   {
+    "tag": 1,
+    "name": "name",
+    "cs_type": "string",
+    "offset": "0x10"
+   },
+   {
+    "tag": 2,
+    "name": "propertyType",
+    "cs_type": "PropertyType",
+    "offset": "0x18"
+   },
+   {
+    "tag": 3,
+    "name": "saveInTrade",
+    "cs_type": "bool",
+    "offset": "0x1c"
+   },
+   {
+    "tag": 4,
+    "name": "setByType",
+    "cs_type": "PropertySetByType",
+    "offset": "0x20"
+   }
+  ]
+ },
+ "axlebolt.bolt.InventoryItemAmount": {
+  "write_rva": "0x1789ef8",
+  "tags": [
+   {
+    "field_no": 1,
+    "wire": 0,
+    "off": null
+   },
+   {
+    "field_no": 2,
+    "wire": 0,
+    "off": null
+   }
+  ],
+  "fields": [
+   {
+    "tag": 1,
+    "name": "inventoryItemDefinitionId",
+    "cs_type": "int",
+    "offset": "0x10"
+   },
+   {
+    "tag": 2,
+    "name": "value",
+    "cs_type": "int",
+    "offset": "0x14"
+   }
+  ]
+ },
+ "axlebolt.bolt.ExchangeResult": {
+  "write_rva": "0x173a0f8",
+  "tags": [],
+  "fields": [
+   {
+    "tag": 1,
+    "name": "currencies",
+    "cs_type": "RepeatedField<CurrencyAmount>",
+    "offset": "0x10"
+   },
+   {
+    "tag": 2,
+    "name": "inventoryItems",
+    "cs_type": "RepeatedField<InventoryItem>",
+    "offset": "0x18"
+   }
+  ]
+ },
+ "axlebolt.bolt.InventoryItemProperties": {
+  "write_rva": "0x178b3b4",
+  "tags": [
+   {
+    "field_no": 1,
+    "wire": 0,
+    "off": null
+   }
+  ],
+  "fields": [
+   {
+    "tag": 1,
+    "name": "id",
+    "cs_type": "int",
+    "offset": "0x10"
+   },
+   {
+    "tag": 2,
+    "name": "properties",
+    "cs_type": "MapField<string, InventoryItemProperty>",
+    "offset": "0x18"
+   }
+  ]
+ },
+ "axlebolt.bolt.InventoryItemProperty": {
+  "write_rva": "0x178bd24",
+  "tags": [
+   {
+    "field_no": 1,
+    "wire": 0,
+    "off": null
+   },
+   {
+    "field_no": 2,
+    "wire": 0,
+    "off": null
+   },
+   {
+    "field_no": 3,
+    "wire": 5,
+    "off": null
+   },
+   {
+    "field_no": 4,
+    "wire": 2,
+    "off": null
+   },
+   {
+    "field_no": 5,
+    "wire": 0,
+    "off": null
+   }
+  ],
+  "fields": [
+   {
+    "tag": 1,
+    "name": "type",
+    "cs_type": "PropertyType",
+    "offset": "0x10"
+   },
+   {
+    "tag": 2,
+    "name": "intValue",
+    "cs_type": "int",
+    "offset": "0x14"
+   },
+   {
+    "tag": 3,
+    "name": "floatValue",
+    "cs_type": "float",
+    "offset": "0x18"
+   },
+   {
+    "tag": 4,
+    "name": "stringValue",
+    "cs_type": "string",
+    "offset": "0x20"
+   },
+   {
+    "tag": 5,
+    "name": "booleanValue",
+    "cs_type": "bool",
+    "offset": "0x28"
+   }
+  ]
+ },
+ "axlebolt.bolt.ItemFlags": {
+  "write_rva": "0x178f244",
+  "tags": [],
+  "fields": [
+   {
+    "tag": 1,
+    "name": "flags",
+    "cs_type": "MapField<int, int>",
+    "offset": "0x10"
+   }
+  ]
+ },
+ "axlebolt.bolt.OpenRequest": {
+  "write_rva": "0x1717d64",
+  "tags": [
+   {
+    "field_no": 1,
+    "wire": 2,
+    "off": null
+   },
+   {
+    "field_no": 2,
+    "wire": 2,
+    "off": null
+   },
+   {
+    "field_no": 3,
+    "wire": 0,
+    "off": null
+   },
+   {
+    "field_no": 4,
+    "wire": 5,
+    "off": null
+   },
+   {
+    "field_no": 5,
+    "wire": 0,
+    "off": null
+   },
+   {
+    "field_no": 6,
+    "wire": 0,
+    "off": null
+   },
+   {
+    "field_no": 7,
+    "wire": 0,
+    "off": null
+   }
+  ],
+  "fields": [
+   {
+    "tag": 1,
+    "name": "id",
+    "cs_type": "string",
+    "offset": "0x10"
+   },
+   {
+    "tag": 2,
+    "name": "creator",
+    "cs_type": "Player",
+    "offset": "0x18"
+   },
+   {
+    "tag": 3,
+    "name": "itemDefinitionId",
+    "cs_type": "int",
+    "offset": "0x20"
+   },
+   {
+    "tag": 4,
+    "name": "price",
+    "cs_type": "float",
+    "offset": "0x24"
+   },
+   {
+    "tag": 5,
+    "name": "createDate",
+    "cs_type": "long",
+    "offset": "0x28"
+   },
+   {
+    "tag": 6,
+    "name": "type",
+    "cs_type": "MarketRequestType",
+    "offset": "0x30"
+   },
+   {
+    "tag": 7,
+    "name": "quantity",
+    "cs_type": "int",
+    "offset": "0x34"
+   },
+   {
+    "tag": 8,
+    "name": "properties",
+    "cs_type": "MapField<string, InventoryItemProperty>",
+    "offset": "0x38"
+   }
+  ]
+ },
+ "axlebolt.bolt.ClosedRequest": {
+  "write_rva": "0x1734d78",
+  "tags": [
+   {
+    "field_no": 1,
+    "wire": 2,
+    "off": null
+   },
+   {
+    "field_no": 2,
+    "wire": 2,
+    "off": null
+   },
+   {
+    "field_no": 3,
+    "wire": 2,
+    "off": null
+   },
+   {
+    "field_no": 4,
+    "wire": 0,
+    "off": null
+   },
+   {
+    "field_no": 5,
+    "wire": 5,
+    "off": null
+   },
+   {
+    "field_no": 6,
+    "wire": 0,
+    "off": null
+   },
+   {
+    "field_no": 7,
+    "wire": 0,
+    "off": null
+   },
+   {
+    "field_no": 8,
+    "wire": 0,
+    "off": null
+   },
+   {
+    "field_no": 9,
+    "wire": 2,
+    "off": null
+   },
+   {
+    "field_no": 10,
+    "wire": 2,
+    "off": null
+   },
+   {
+    "field_no": 11,
+    "wire": 0,
+    "off": null
+   },
+   {
+    "field_no": 12,
+    "wire": 0,
+    "off": null
+   }
+  ],
+  "fields": [
+   {
+    "tag": 1,
+    "name": "id",
+    "cs_type": "string",
+    "offset": "0x10"
+   },
+   {
+    "tag": 2,
+    "name": "originId",
+    "cs_type": "string",
+    "offset": "0x18"
+   },
+   {
+    "tag": 3,
+    "name": "creator",
+    "cs_type": "Player",
+    "offset": "0x20"
+   },
+   {
+    "tag": 4,
+    "name": "itemDefinitionId",
+    "cs_type": "int",
+    "offset": "0x28"
+   },
+   {
+    "tag": 5,
+    "name": "price",
+    "cs_type": "float",
+    "offset": "0x2c"
+   },
+   {
+    "tag": 6,
+    "name": "createDate",
+    "cs_type": "long",
+    "offset": "0x30"
+   },
+   {
+    "tag": 7,
+    "name": "closeDate",
+    "cs_type": "long",
+    "offset": "0x38"
+   },
+   {
+    "tag": 8,
+    "name": "type",
+    "cs_type": "MarketRequestType",
+    "offset": "0x40"
+   },
+   {
+    "tag": 9,
+    "name": "partner",
+    "cs_type": "Player",
+    "offset": "0x48"
+   },
+   {
+    "tag": 10,
+    "name": "partnerRequestId",
+    "cs_type": "string",
+    "offset": "0x50"
+   },
+   {
+    "tag": 11,
+    "name": "reason",
+    "cs_type": "ClosingReason",
+    "offset": "0x58"
+   },
+   {
+    "tag": 12,
+    "name": "quantity",
+    "cs_type": "int",
+    "offset": "0x5c"
+   },
+   {
+    "tag": 13,
+    "name": "properties",
+    "cs_type": "MapField<string, InventoryItemProperty>",
+    "offset": "0x60"
+   }
+  ]
+ },
+ "axlebolt.bolt.ProcessingRequest": {
+  "write_rva": "0x1720780",
+  "tags": [
+   {
+    "field_no": 1,
+    "wire": 2,
+    "off": null
+   },
+   {
+    "field_no": 2,
+    "wire": 0,
+    "off": null
+   },
+   {
+    "field_no": 3,
+    "wire": 5,
+    "off": null
+   },
+   {
+    "field_no": 4,
+    "wire": 0,
+    "off": null
+   },
+   {
+    "field_no": 5,
+    "wire": 0,
+    "off": null
+   },
+   {
+    "field_no": 6,
+    "wire": 2,
+    "off": null
+   },
+   {
+    "field_no": 7,
+    "wire": 0,
+    "off": null
+   },
+   {
+    "field_no": 8,
+    "wire": 0,
+    "off": null
+   }
+  ],
+  "fields": [
+   {
+    "tag": 1,
+    "name": "id",
+    "cs_type": "string",
+    "offset": "0x10"
+   },
+   {
+    "tag": 2,
+    "name": "itemDefinitionId",
+    "cs_type": "int",
+    "offset": "0x18"
+   },
+   {
+    "tag": 3,
+    "name": "price",
+    "cs_type": "float",
+    "offset": "0x1c"
+   },
+   {
+    "tag": 4,
+    "name": "createDate",
+    "cs_type": "long",
+    "offset": "0x20"
+   },
+   {
+    "tag": 5,
+    "name": "type",
+    "cs_type": "MarketRequestType",
+    "offset": "0x28"
+   },
+   {
+    "tag": 6,
+    "name": "saleRequestId",
+    "cs_type": "string",
+    "offset": "0x30"
+   },
+   {
+    "tag": 7,
+    "name": "state",
+    "cs_type": "ProcessingState",
+    "offset": "0x38"
+   },
+   {
+    "tag": 8,
+    "name": "quantity",
+    "cs_type": "int",
+    "offset": "0x3c"
+   },
+   {
+    "tag": 9,
+    "name": "properties",
+    "cs_type": "MapField<string, InventoryItemProperty>",
+    "offset": "0x40"
+   }
+  ]
+ },
+ "axlebolt.bolt.Trade": {
+  "write_rva": "0x1cd1db8",
+  "tags": [
+   {
+    "field_no": 1,
+    "wire": 0,
+    "off": null
+   },
+   {
+    "field_no": 2,
+    "wire": 0,
+    "off": null
+   },
+   {
+    "field_no": 3,
+    "wire": 0,
+    "off": null
+   },
+   {
+    "field_no": 4,
+    "wire": 5,
+    "off": null
+   },
+   {
+    "field_no": 5,
+    "wire": 5,
+    "off": null
+   }
+  ],
+  "fields": [
+   {
+    "tag": 1,
+    "name": "id",
+    "cs_type": "int",
+    "offset": "0x10"
+   },
+   {
+    "tag": 2,
+    "name": "salesCount",
+    "cs_type": "int",
+    "offset": "0x14"
+   },
+   {
+    "tag": 3,
+    "name": "purchasesCount",
+    "cs_type": "int",
+    "offset": "0x18"
+   },
+   {
+    "tag": 4,
+    "name": "salesPrice",
+    "cs_type": "float",
+    "offset": "0x1c"
+   },
+   {
+    "tag": 5,
+    "name": "purchasesPrice",
+    "cs_type": "float",
+    "offset": "0x20"
+   }
+  ]
+ },
+ "axlebolt.bolt.GetClosedRequestsArgs": {
+  "write_rva": "0x17836e0",
+  "tags": [
+   {
+    "field_no": 1,
+    "wire": 0,
+    "off": null
+   },
+   {
+    "field_no": 2,
+    "wire": 0,
+    "off": null
+   },
+   {
+    "field_no": 3,
+    "wire": 0,
+    "off": null
+   },
+   {
+    "field_no": 4,
+    "wire": 0,
+    "off": null
+   }
+  ],
+  "fields": [
+   {
+    "tag": 1,
+    "name": "type",
+    "cs_type": "MarketRequestType",
+    "offset": "0x10"
+   },
+   {
+    "tag": 2,
+    "name": "reason",
+    "cs_type": "ClosingReason",
+    "offset": "0x14"
+   },
+   {
+    "tag": 3,
+    "name": "page",
+    "cs_type": "int",
+    "offset": "0x18"
+   },
+   {
+    "tag": 4,
+    "name": "size",
+    "cs_type": "int",
+    "offset": "0x1c"
+   }
+  ]
+ },
+ "axlebolt.bolt.GetClosedRequestsCountArgs": {
+  "write_rva": "0x1783ee0",
+  "tags": [
+   {
+    "field_no": 1,
+    "wire": 0,
+    "off": null
+   },
+   {
+    "field_no": 2,
+    "wire": 0,
+    "off": null
+   }
+  ],
+  "fields": [
+   {
+    "tag": 1,
+    "name": "type",
+    "cs_type": "MarketRequestType",
+    "offset": "0x10"
+   },
+   {
+    "tag": 2,
+    "name": "reason",
+    "cs_type": "ClosingReason",
+    "offset": "0x14"
+   }
+  ]
+ },
+ "axlebolt.bolt.CreateSaleRequestArgs": {
+  "write_rva": "0x1737c40",
+  "tags": [
+   {
+    "field_no": 1,
+    "wire": 0,
+    "off": null
+   }
+  ],
+  "fields": [
+   {
+    "tag": 1,
+    "name": "itemId",
+    "cs_type": "int",
+    "offset": "0x10"
+   },
+   {
+    "tag": 2,
+    "name": "price",
+    "cs_type": "float",
+    "offset": "0x14"
+   }
+  ]
+ },
+ "axlebolt.bolt.CreatePurchaseRequestArgs": {
+  "write_rva": "0x17374ec",
+  "tags": [
+   {
+    "field_no": 1,
+    "wire": 0,
+    "off": null
+   },
+   {
+    "field_no": 2,
+    "wire": 5,
+    "off": null
+   },
+   {
+    "field_no": 3,
+    "wire": 0,
+    "off": null
+   }
+  ],
+  "fields": [
+   {
+    "tag": 1,
+    "name": "itemDefinitionId",
+    "cs_type": "int",
+    "offset": "0x10"
+   },
+   {
+    "tag": 2,
+    "name": "price",
+    "cs_type": "float",
+    "offset": "0x14"
+   },
+   {
+    "tag": 3,
+    "name": "quantity",
+    "cs_type": "int",
+    "offset": "0x18"
+   }
+  ]
+ },
+ "axlebolt.bolt.CreatePurchaseBySaleArgs": {
+  "write_rva": "0x1736e1c",
+  "tags": [
+   {
+    "field_no": 1,
+    "wire": 2,
+    "off": null
+   }
+  ],
+  "fields": [
+   {
+    "tag": 1,
+    "name": "saleId",
+    "cs_type": "string",
+    "offset": "0x10"
+   }
+  ]
+ },
+ "axlebolt.bolt.GetTradeOpenSaleRequestsArgs": {
+  "write_rva": "0x17853dc",
+  "tags": [
+   {
+    "field_no": 1,
+    "wire": 0,
+    "off": null
+   },
+   {
+    "field_no": 2,
+    "wire": 0,
+    "off": null
+   },
+   {
+    "field_no": 3,
+    "wire": 0,
+    "off": null
+   }
+  ],
+  "fields": [
+   {
+    "tag": 1,
+    "name": "id",
+    "cs_type": "int",
+    "offset": "0x10"
+   },
+   {
+    "tag": 2,
+    "name": "page",
+    "cs_type": "int",
+    "offset": "0x14"
+   },
+   {
+    "tag": 3,
+    "name": "size",
+    "cs_type": "int",
+    "offset": "0x18"
+   }
+  ]
+ },
+ "axlebolt.bolt.GetTradeOpenPurchaseRequestsArgs": {
+  "write_rva": "0x1784c14",
+  "tags": [
+   {
+    "field_no": 1,
+    "wire": 0,
+    "off": null
+   },
+   {
+    "field_no": 2,
+    "wire": 0,
+    "off": null
+   },
+   {
+    "field_no": 3,
+    "wire": 0,
+    "off": null
+   }
+  ],
+  "fields": [
+   {
+    "tag": 1,
+    "name": "id",
+    "cs_type": "int",
+    "offset": "0x10"
+   },
+   {
+    "tag": 2,
+    "name": "page",
+    "cs_type": "int",
+    "offset": "0x14"
+   },
+   {
+    "tag": 3,
+    "name": "size",
+    "cs_type": "int",
+    "offset": "0x18"
+   }
+  ]
+ },
+ "axlebolt.bolt.CancelRequestArgs": {
+  "write_rva": "0x172943c",
+  "tags": [
+   {
+    "field_no": 1,
+    "wire": 2,
+    "off": null
+   }
+  ],
+  "fields": [
+   {
+    "tag": 1,
+    "name": "id",
+    "cs_type": "string",
+    "offset": "0x10"
+   }
+  ]
+ },
+ "axlebolt.bolt.GetTradeArgs": {
+  "write_rva": "0x1784568",
+  "tags": [
+   {
+    "field_no": 1,
+    "wire": 0,
+    "off": null
+   }
+  ],
+  "fields": [
+   {
+    "tag": 1,
+    "name": "id",
+    "cs_type": "int",
+    "offset": "0x10"
+   }
+  ]
+ },
+ "axlebolt.bolt.GetTradesArgs": {
+  "write_rva": "0x1785b8c",
+  "tags": [],
+  "fields": [
+   {
+    "tag": 1,
+    "name": "itemDefinitionIds",
+    "cs_type": "RepeatedField<int>",
+    "offset": "0x10"
+   }
+  ]
+ },
+ "axlebolt.bolt.MarketplaceSettings": {
+  "write_rva": "0x17945ec",
+  "tags": [
+   {
+    "field_no": 1,
+    "wire": 5,
+    "off": null
+   },
+   {
+    "field_no": 2,
+    "wire": 5,
+    "off": null
+   },
+   {
+    "field_no": 3,
+    "wire": 0,
+    "off": null
+   },
+   {
+    "field_no": 4,
+    "wire": 0,
+    "off": null
+   }
+  ],
+  "fields": [
+   {
+    "tag": 1,
+    "name": "commissionPercent",
+    "cs_type": "float",
+    "offset": "0x10"
+   },
+   {
+    "tag": 2,
+    "name": "minCommission",
+    "cs_type": "float",
+    "offset": "0x14"
+   },
+   {
+    "tag": 3,
+    "name": "currencyId",
+    "cs_type": "int",
+    "offset": "0x18"
+   },
+   {
+    "tag": 4,
+    "name": "enabled",
+    "cs_type": "bool",
+    "offset": "0x1c"
+   }
+  ]
+ },
+ "axlebolt.bolt.OnPlayerRequestOpenedEvent": {
+  "write_rva": "0x1716150",
+  "tags": [
+   {
+    "field_no": 1,
+    "wire": 2,
+    "off": null
+   }
+  ],
+  "fields": [
+   {
+    "tag": 1,
+    "name": "request",
+    "cs_type": "OpenRequest",
+    "offset": "0x10"
+   }
+  ]
+ },
+ "axlebolt.bolt.OnPlayerRequestClosedEvent": {
+  "write_rva": "0x1715a64",
+  "tags": [
+   {
+    "field_no": 1,
+    "wire": 2,
+    "off": null
+   },
+   {
+    "field_no": 2,
+    "wire": 2,
+    "off": null
+   }
+  ],
+  "fields": [
+   {
+    "tag": 1,
+    "name": "request",
+    "cs_type": "ClosedRequest",
+    "offset": "0x10"
+   },
+   {
+    "tag": 2,
+    "name": "item",
+    "cs_type": "InventoryItem",
+    "offset": "0x18"
+   }
+  ]
+ },
+ "axlebolt.bolt.OnTradeRequestOpenedEvent": {
+  "write_rva": "0x1716e68",
+  "tags": [
+   {
+    "field_no": 1,
+    "wire": 2,
+    "off": null
+   }
+  ],
+  "fields": [
+   {
+    "tag": 1,
+    "name": "request",
+    "cs_type": "OpenRequest",
+    "offset": "0x10"
+   }
+  ]
+ },
+ "axlebolt.bolt.OnTradeRequestClosedEvent": {
+  "write_rva": "0x171681c",
+  "tags": [
+   {
+    "field_no": 1,
+    "wire": 2,
+    "off": null
+   }
+  ],
+  "fields": [
+   {
+    "tag": 1,
+    "name": "request",
+    "cs_type": "ClosedRequest",
+    "offset": "0x10"
+   }
+  ]
+ },
+ "axlebolt.bolt.OnTradeUpdatedEvent": {
+  "write_rva": "0x17174b0",
+  "tags": [
+   {
+    "field_no": 1,
+    "wire": 2,
+    "off": null
+   }
+  ],
+  "fields": [
+   {
+    "tag": 1,
+    "name": "trade",
+    "cs_type": "Trade",
+    "offset": "0x10"
+   }
+  ]
+ },
+ "axlebolt.bolt.GameServerDetails": {
+  "write_rva": "0x178168c",
+  "tags": [
+   {
+    "field_no": 1,
+    "wire": 2,
+    "off": null
+   },
+   {
+    "field_no": 2,
+    "wire": 2,
+    "off": null
+   },
+   {
+    "field_no": 3,
+    "wire": 2,
+    "off": null
+   },
+   {
+    "field_no": 4,
+    "wire": 0,
+    "off": null
+   },
+   {
+    "field_no": 5,
+    "wire": 0,
+    "off": null
+   },
+   {
+    "field_no": 6,
+    "wire": 0,
+    "off": null
+   },
+   {
+    "field_no": 7,
+    "wire": 0,
+    "off": null
+   },
+   {
+    "field_no": 8,
+    "wire": 2,
+    "off": null
+   },
+   {
+    "field_no": 9,
+    "wire": 0,
+    "off": null
+   },
+   {
+    "field_no": 10,
+    "wire": 0,
+    "off": null
+   }
+  ],
+  "fields": [
+   {
+    "tag": 1,
+    "name": "id",
+    "cs_type": "string",
+    "offset": "0x10"
+   },
+   {
+    "tag": 2,
+    "name": "gameServer",
+    "cs_type": "GameServer",
+    "offset": "0x18"
+   },
+   {
+    "tag": 3,
+    "name": "map",
+    "cs_type": "string",
+    "offset": "0x20"
+   },
+   {
+    "tag": 4,
+    "name": "currentPlayers",
+    "cs_type": "int",
+    "offset": "0x28"
+   },
+   {
+    "tag": 5,
+    "name": "maxPlayers",
+    "cs_type": "int",
+    "offset": "0x2c"
+   },
+   {
+    "tag": 6,
+    "name": "botPlayers",
+    "cs_type": "int",
+    "offset": "0x30"
+   },
+   {
+    "tag": 7,
+    "name": "requirePassword",
+    "cs_type": "bool",
+    "offset": "0x34"
+   },
+   {
+    "tag": 8,
+    "name": "version",
+    "cs_type": "string",
+    "offset": "0x38"
+   },
+   {
+    "tag": 9,
+    "name": "successfulResponse",
+    "cs_type": "bool",
+    "offset": "0x40"
+   },
+   {
+    "tag": 10,
+    "name": "doNotRefresh",
+    "cs_type": "bool",
+    "offset": "0x41"
+   }
+  ]
+ },
+ "axlebolt.bolt.Lobby": {
+  "write_rva": "0x178ff30",
+  "tags": [
+   {
+    "field_no": 1,
+    "wire": 2,
+    "off": null
+   },
+   {
+    "field_no": 2,
+    "wire": 2,
+    "off": null
+   },
+   {
+    "field_no": 3,
+    "wire": 2,
+    "off": null
+   },
+   {
+    "field_no": 4,
+    "wire": 0,
+    "off": null
+   },
+   {
+    "field_no": 5,
+    "wire": 0,
+    "off": null
+   },
+   {
+    "field_no": 6,
+    "wire": 0,
+    "off": null
+   },
+   {
+    "field_no": 10,
+    "wire": 2,
+    "off": null
+   },
+   {
+    "field_no": 11,
+    "wire": 2,
+    "off": null
+   },
+   {
+    "field_no": 12,
+    "wire": 0,
+    "off": null
+   }
+  ],
+  "fields": [
+   {
+    "tag": 1,
+    "name": "id",
+    "cs_type": "string",
+    "offset": "0x10"
+   },
+   {
+    "tag": 2,
+    "name": "ownerPlayerId",
+    "cs_type": "string",
+    "offset": "0x18"
+   },
+   {
+    "tag": 3,
+    "name": "name",
+    "cs_type": "string",
+    "offset": "0x20"
+   },
+   {
+    "tag": 4,
+    "name": "lobbyType",
+    "cs_type": "LobbyType",
+    "offset": "0x28"
+   },
+   {
+    "tag": 5,
+    "name": "joinable",
+    "cs_type": "bool",
+    "offset": "0x2c"
+   },
+   {
+    "tag": 6,
+    "name": "maxMembers",
+    "cs_type": "int",
+    "offset": "0x30"
+   },
+   {
+    "tag": 7,
+    "name": "data",
+    "cs_type": "MapField<string, string>",
+    "offset": "0x38"
+   },
+   {
+    "tag": 8,
+    "name": "members",
+    "cs_type": "RepeatedField<PlayerFriend>",
+    "offset": "0x40"
+   },
+   {
+    "tag": 9,
+    "name": "invites",
+    "cs_type": "RepeatedField<PlayerFriend>",
+    "offset": "0x48"
+   },
+   {
+    "tag": 10,
+    "name": "gameServer",
+    "cs_type": "GameServer",
+    "offset": "0x50"
+   },
+   {
+    "tag": 11,
+    "name": "photonGame",
+    "cs_type": "PhotonGame",
+    "offset": "0x58"
+   },
+   {
+    "tag": 12,
+    "name": "maxSpectators",
+    "cs_type": "int",
+    "offset": "0x60"
+   },
+   {
+    "tag": 13,
+    "name": "spectators",
+    "cs_type": "RepeatedField<PlayerFriend>",
+    "offset": "0x68"
+   },
+   {
+    "tag": 14,
+    "name": "spectatorInvites",
+    "cs_type": "RepeatedField<PlayerFriend>",
+    "offset": "0x70"
+   }
+  ]
+ },
+ "axlebolt.bolt.LobbyInvite": {
+  "write_rva": "0x1791040",
+  "tags": [
+   {
+    "field_no": 1,
+    "wire": 2,
+    "off": null
+   },
+   {
+    "field_no": 2,
+    "wire": 2,
+    "off": null
+   },
+   {
+    "field_no": 3,
+    "wire": 0,
+    "off": null
+   },
+   {
+    "field_no": 4,
+    "wire": 0,
+    "off": null
+   }
+  ],
+  "fields": [
+   {
+    "tag": 1,
+    "name": "lobbyId",
+    "cs_type": "string",
+    "offset": "0x10"
+   },
+   {
+    "tag": 2,
+    "name": "inviteCreator",
+    "cs_type": "PlayerFriend",
+    "offset": "0x18"
+   },
+   {
+    "tag": 3,
+    "name": "date",
+    "cs_type": "long",
+    "offset": "0x20"
+   },
+   {
+    "tag": 4,
+    "name": "playerType",
+    "cs_type": "LobbyPlayerType",
+    "offset": "0x28"
+   }
+  ]
+ },
+ "axlebolt.bolt.PlayInGame": {
+  "write_rva": "0x1719dd0",
+  "tags": [
+   {
+    "field_no": 1,
+    "wire": 2,
+    "off": null
+   },
+   {
+    "field_no": 2,
+    "wire": 2,
+    "off": null
+   },
+   {
+    "field_no": 3,
+    "wire": 2,
+    "off": null
+   },
+   {
+    "field_no": 4,
+    "wire": 2,
+    "off": null
+   }
+  ],
+  "fields": [
+   {
+    "tag": 1,
+    "name": "gameCode",
+    "cs_type": "string",
+    "offset": "0x10"
+   },
+   {
+    "tag": 2,
+    "name": "gameVersion",
+    "cs_type": "string",
+    "offset": "0x18"
+   },
+   {
+    "tag": 3,
+    "name": "lobbyId",
+    "cs_type": "string",
+    "offset": "0x20"
+   },
+   {
+    "tag": 4,
+    "name": "photonGame",
+    "cs_type": "PhotonGame",
+    "offset": "0x28"
+   }
+  ]
+ },
+ "axlebolt.bolt.PlayerStatus": {
+  "write_rva": "0x171fc64",
+  "tags": [
+   {
+    "field_no": 1,
+    "wire": 2,
+    "off": null
+   },
+   {
+    "field_no": 2,
+    "wire": 2,
+    "off": null
+   },
+   {
+    "field_no": 3,
+    "wire": 0,
+    "off": null
+   }
+  ],
+  "fields": [
+   {
+    "tag": 1,
+    "name": "playerId",
+    "cs_type": "string",
+    "offset": "0x10"
+   },
+   {
+    "tag": 2,
+    "name": "playInGame",
+    "cs_type": "PlayInGame",
+    "offset": "0x18"
+   },
+   {
+    "tag": 3,
+    "name": "onlineStatus",
+    "cs_type": "OnlineStatus",
+    "offset": "0x20"
+   }
+  ]
+ },
+ "axlebolt.bolt.Attributes": {
+  "write_rva": "0x172647c",
+  "tags": [],
+  "fields": [
+   {
+    "tag": 1,
+    "name": "map",
+    "cs_type": "MapField<string, Attribute>",
+    "offset": "0x10"
+   }
+  ]
+ },
+ "axlebolt.bolt.Attribute": {
+  "write_rva": "0x1725bf8",
+  "tags": [
+   {
+    "field_no": 1,
+    "wire": 0,
+    "off": null
+   },
+   {
+    "field_no": 2,
+    "wire": 0,
+    "off": null
+   },
+   {
+    "field_no": 3,
+    "wire": 5,
+    "off": null
+   },
+   {
+    "field_no": 4,
+    "wire": 2,
+    "off": null
+   },
+   {
+    "field_no": 5,
+    "wire": 0,
+    "off": null
+   }
+  ],
+  "fields": [
+   {
+    "tag": 1,
+    "name": "type",
+    "cs_type": "PropertyType",
+    "offset": "0x10"
+   },
+   {
+    "tag": 2,
+    "name": "int",
+    "cs_type": "int",
+    "offset": "0x14"
+   },
+   {
+    "tag": 3,
+    "name": "float",
+    "cs_type": "float",
+    "offset": "0x18"
+   },
+   {
+    "tag": 4,
+    "name": "string",
+    "cs_type": "string",
+    "offset": "0x20"
+   },
+   {
+    "tag": 5,
+    "name": "boolean",
+    "cs_type": "bool",
+    "offset": "0x28"
+   }
+  ]
+ },
+ "axlebolt.bolt.Player": {
+  "write_rva": "0x171a9c0",
+  "tags": [
+   {
+    "field_no": 1,
+    "wire": 2,
+    "off": null
+   },
+   {
+    "field_no": 2,
+    "wire": 2,
+    "off": null
+   },
+   {
+    "field_no": 3,
+    "wire": 2,
+    "off": null
+   },
+   {
+    "field_no": 4,
+    "wire": 2,
+    "off": null
+   },
+   {
+    "field_no": 5,
+    "wire": 0,
+    "off": null
+   },
+   {
+    "field_no": 6,
+    "wire": 2,
+    "off": null
+   },
+   {
+    "field_no": 7,
+    "wire": 0,
+    "off": null
+   },
+   {
+    "field_no": 8,
+    "wire": 0,
+    "off": null
+   },
+   {
+    "field_no": 9,
+    "wire": 2,
+    "off": null
+   }
+  ],
+  "fields": [
+   {
+    "tag": 1,
+    "name": "id",
+    "cs_type": "string",
+    "offset": "0x10"
+   },
+   {
+    "tag": 2,
+    "name": "uid",
+    "cs_type": "string",
+    "offset": "0x18"
+   },
+   {
+    "tag": 3,
+    "name": "name",
+    "cs_type": "string",
+    "offset": "0x20"
+   },
+   {
+    "tag": 4,
+    "name": "avatarId",
+    "cs_type": "string",
+    "offset": "0x28"
+   },
+   {
+    "tag": 5,
+    "name": "timeInGame",
+    "cs_type": "int",
+    "offset": "0x30"
+   },
+   {
+    "tag": 6,
+    "name": "playerStatus",
+    "cs_type": "PlayerStatus",
+    "offset": "0x38"
+   },
+   {
+    "tag": 7,
+    "name": "logoutDate",
+    "cs_type": "long",
+    "offset": "0x40"
+   },
+   {
+    "tag": 8,
+    "name": "registrationDate",
+    "cs_type": "long",
+    "offset": "0x48"
+   },
+   {
+    "tag": 9,
+    "name": "attributes",
+    "cs_type": "Attributes",
+    "offset": "0x50"
+   }
+  ]
+ },
+ "axlebolt.bolt.OnPlayerAttributesChanged": {
+  "write_rva": "0x1715330",
+  "tags": [
+   {
+    "field_no": 1,
+    "wire": 2,
+    "off": null
+   },
+   {
+    "field_no": 2,
+    "wire": 2,
+    "off": null
+   }
+  ],
+  "fields": [
+   {
+    "tag": 1,
+    "name": "playerId",
+    "cs_type": "string",
+    "offset": "0x10"
+   },
+   {
+    "tag": 2,
+    "name": "attributes",
+    "cs_type": "Attributes",
+    "offset": "0x18"
+   }
+  ]
+ },
+ "axlebolt.bolt.Stats": {
+  "write_rva": "0x1721d7c",
+  "tags": [],
+  "fields": [
+   {
+    "tag": 1,
+    "name": "stat",
+    "cs_type": "RepeatedField<PlayerStat>",
+    "offset": "0x10"
+   },
+   {
+    "tag": 2,
+    "name": "achievement",
+    "cs_type": "RepeatedField<Achievement>",
+    "offset": "0x18"
+   }
+  ]
+ },
+ "axlebolt.bolt.PlayerStat": {
+  "write_rva": "0x171da54",
+  "tags": [
+   {
+    "field_no": 1,
+    "wire": 2,
+    "off": null
+   },
+   {
+    "field_no": 2,
+    "wire": 0,
+    "off": null
+   },
+   {
+    "field_no": 3,
+    "wire": 5,
+    "off": null
+   },
+   {
+    "field_no": 4,
+    "wire": 5,
+    "off": null
+   },
+   {
+    "field_no": 5,
+    "wire": 0,
+    "off": null
+   }
+  ],
+  "fields": [
+   {
+    "tag": 1,
+    "name": "name",
+    "cs_type": "string",
+    "offset": "0x10"
+   },
+   {
+    "tag": 2,
+    "name": "intValue",
+    "cs_type": "int",
+    "offset": "0x18"
+   },
+   {
+    "tag": 3,
+    "name": "floatValue",
+    "cs_type": "float",
+    "offset": "0x1c"
+   },
+   {
+    "tag": 4,
+    "name": "window",
+    "cs_type": "float",
+    "offset": "0x20"
+   },
+   {
+    "tag": 5,
+    "name": "type",
+    "cs_type": "StatDefType",
+    "offset": "0x24"
+   }
+  ]
+ },
+ "axlebolt.bolt.PlayerStats": {
+  "write_rva": "0x171e40c",
+  "tags": [
+   {
+    "field_no": 1,
+    "wire": 2,
+    "off": null
+   }
+  ],
+  "fields": [
+   {
+    "tag": 1,
+    "name": "playerId",
+    "cs_type": "string",
+    "offset": "0x10"
+   },
+   {
+    "tag": 2,
+    "name": "stats",
+    "cs_type": "RepeatedField<StorePlayerStat>",
+    "offset": "0x18"
+   },
+   {
+    "tag": 3,
+    "name": "achievements",
+    "cs_type": "RepeatedField<StoreAchievement>",
+    "offset": "0x20"
+   }
+  ]
+ },
+ "axlebolt.bolt.Achievement": {
+  "write_rva": "0xef0880",
+  "tags": [
+   {
+    "field_no": 1,
+    "wire": 2,
+    "off": null
+   },
+   {
+    "field_no": 2,
+    "wire": 2,
+    "off": null
+   },
+   {
+    "field_no": 3,
+    "wire": 2,
+    "off": null
+   },
+   {
+    "field_no": 4,
+    "wire": 0,
+    "off": null
+   },
+   {
+    "field_no": 5,
+    "wire": 0,
+    "off": null
+   },
+   {
+    "field_no": 6,
+    "wire": 2,
+    "off": null
+   },
+   {
+    "field_no": 7,
+    "wire": 0,
+    "off": null
+   }
+  ],
+  "fields": [
+   {
+    "tag": 1,
+    "name": "name",
+    "cs_type": "string",
+    "offset": "0x10"
+   },
+   {
+    "tag": 2,
+    "name": "displayName",
+    "cs_type": "string",
+    "offset": "0x18"
+   },
+   {
+    "tag": 3,
+    "name": "displayDescription",
+    "cs_type": "string",
+    "offset": "0x20"
+   },
+   {
+    "tag": 4,
+    "name": "unlockTime",
+    "cs_type": "long",
+    "offset": "0x28"
+   },
+   {
+    "tag": 5,
+    "name": "achieved",
+    "cs_type": "bool",
+    "offset": "0x30"
+   },
+   {
+    "tag": 6,
+    "name": "icon",
+    "cs_type": "ByteString",
+    "offset": "0x38"
+   },
+   {
+    "tag": 7,
+    "name": "hidden",
+    "cs_type": "bool",
+    "offset": "0x40"
+   }
+  ]
+ },
+ "axlebolt.bolt.StorePlayerStat": {
+  "write_rva": "0x17239c4",
+  "tags": [
+   {
+    "field_no": 1,
+    "wire": 2,
+    "off": null
+   },
+   {
+    "field_no": 2,
+    "wire": 0,
+    "off": null
+   },
+   {
+    "field_no": 3,
+    "wire": 5,
+    "off": null
+   }
+  ],
+  "fields": [
+   {
+    "tag": 1,
+    "name": "name",
+    "cs_type": "string",
+    "offset": "0x10"
+   },
+   {
+    "tag": 2,
+    "name": "storeInt",
+    "cs_type": "int",
+    "offset": "0x18"
+   },
+   {
+    "tag": 3,
+    "name": "storeFloat",
+    "cs_type": "float",
+    "offset": "0x1c"
+   }
+  ]
+ },
+ "axlebolt.bolt.StoreAchievement": {
+  "write_rva": "0x1723268",
+  "tags": [
+   {
+    "field_no": 1,
+    "wire": 2,
+    "off": null
+   },
+   {
+    "field_no": 2,
+    "wire": 0,
+    "off": null
+   }
+  ],
+  "fields": [
+   {
+    "tag": 1,
+    "name": "name",
+    "cs_type": "string",
+    "offset": "0x10"
+   },
+   {
+    "tag": 2,
+    "name": "achieved",
+    "cs_type": "bool",
+    "offset": "0x18"
+   }
+  ]
+ },
+ "axlebolt.bolt.Storage": {
+  "write_rva": "0x172282c",
+  "tags": [
+   {
+    "field_no": 1,
+    "wire": 2,
+    "off": null
+   },
+   {
+    "field_no": 2,
+    "wire": 2,
+    "off": null
+   }
+  ],
+  "fields": [
+   {
+    "tag": 1,
+    "name": "filename",
+    "cs_type": "string",
+    "offset": "0x10"
+   },
+   {
+    "tag": 2,
+    "name": "file",
+    "cs_type": "ByteString",
+    "offset": "0x18"
+   }
+  ]
+ }
+}

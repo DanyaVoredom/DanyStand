@@ -1,0 +1,16 @@
+# Local game artifacts, extracted dumps and tool binaries (not tracked)
+artifacts/
+analysis/dump-0.11.0/
+analysis/ghidra/
+tools/cpp2il/
+tools/dotnet-tools/
+tools/il2cppdumper-net7/
+
+# Runtime data and caches
+server/data/
+__pycache__/
+*.py[cod]
+.ruff_cache/
+.venv/
+*.log
+.DS_Store

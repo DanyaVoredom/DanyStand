@@ -1,0 +1,2831 @@
+[
+ {
+  "service": "AccountLinkRemoteService",
+  "wire_service": "AccountLinkRemoteService",
+  "method": "GetPlayerByTicket",
+  "wire_method": "getPlayerByTicket",
+  "return": "Player",
+  "params": [
+   {
+    "type": "string",
+    "name": "ticket"
+   }
+  ],
+  "rva": 15484484
+ },
+ {
+  "service": "AccountLinkRemoteService",
+  "wire_service": "AccountLinkRemoteService",
+  "method": "LinkAccount",
+  "wire_method": "linkAccount",
+  "return": "void",
+  "params": [
+   {
+    "type": "string",
+    "name": "ticket"
+   }
+  ],
+  "rva": 15484760
+ },
+ {
+  "service": "AccountLinkRemoteService",
+  "wire_service": "AccountLinkRemoteService",
+  "method": "CreateLinkTicket",
+  "wire_method": "createLinkTicket",
+  "return": "string",
+  "params": [],
+  "rva": 15485000
+ },
+ {
+  "service": "AccountLinkRemoteService",
+  "wire_service": "AccountLinkRemoteService",
+  "method": "UnlinkAccount",
+  "wire_method": "unlinkAccount",
+  "return": "void",
+  "params": [
+   {
+    "type": "string",
+    "name": "playerId"
+   },
+   {
+    "type": "AuthType",
+    "name": "authType"
+   }
+  ],
+  "rva": 15485192
+ },
+ {
+  "service": "AdsRemoteService",
+  "wire_service": "AdsRemoteService",
+  "method": "GiveAdReward",
+  "wire_method": "giveAdReward",
+  "return": "void",
+  "params": [
+   {
+    "type": "string",
+    "name": "conditions"
+   }
+  ],
+  "rva": 15485524
+ },
+ {
+  "service": "AmazonInAppRemoteService",
+  "wire_service": "AmazonInAppRemoteService",
+  "method": "BuyInApp",
+  "wire_method": "buyInApp",
+  "return": "PlayerInventory",
+  "params": [
+   {
+    "type": "string",
+    "name": "transactionId"
+   }
+  ],
+  "rva": 15485772
+ },
+ {
+  "service": "AnalyticsRemoteService",
+  "wire_service": "AnalyticsRemoteService",
+  "method": "Event",
+  "wire_method": "event",
+  "return": "void",
+  "params": [
+   {
+    "type": "UserEvent[]",
+    "name": "userEvents"
+   }
+  ],
+  "rva": 15484236
+ },
+ {
+  "service": "AppStoreInAppRemoteService",
+  "wire_service": "AppStoreInAppRemoteService",
+  "method": "BuyInApp",
+  "wire_method": "buyInApp",
+  "return": "PlayerInventory",
+  "params": [
+   {
+    "type": "string",
+    "name": "base64"
+   }
+  ],
+  "rva": 15486056
+ },
+ {
+  "service": "AvatarRemoteService",
+  "wire_service": "AvatarRemoteService",
+  "method": "GetAvatars",
+  "wire_method": "getAvatars",
+  "return": "AvatarBinary[]",
+  "params": [
+   {
+    "type": "string[]",
+    "name": "avatarIds"
+   }
+  ],
+  "rva": 15486340
+ },
+ {
+  "service": "BoltRemoteService",
+  "wire_service": "BoltRemoteService",
+  "method": "Unsubscribe",
+  "wire_method": "unsubscribe",
+  "return": "void",
+  "params": [
+   {
+    "type": "string",
+    "name": "topic"
+   }
+  ],
+  "rva": 15486640
+ },
+ {
+  "service": "BoltRemoteService",
+  "wire_service": "BoltRemoteService",
+  "method": "SystemTime",
+  "wire_method": "systemTime",
+  "return": "long",
+  "params": [],
+  "rva": 15486880
+ },
+ {
+  "service": "BoltRemoteService",
+  "wire_service": "BoltRemoteService",
+  "method": "Subscribe",
+  "wire_method": "subscribe",
+  "return": "void",
+  "params": [
+   {
+    "type": "string",
+    "name": "topic"
+   }
+  ],
+  "rva": 15487092
+ },
+ {
+  "service": "ChatRemoteService",
+  "wire_service": "ChatRemoteService",
+  "method": "GetGroupMsgs",
+  "wire_method": "getGroupMsgs",
+  "return": "UserMessage[]",
+  "params": [
+   {
+    "type": "string",
+    "name": "groupId"
+   },
+   {
+    "type": "int",
+    "name": "page"
+   },
+   {
+    "type": "int",
+    "name": "pageSize"
+   }
+  ],
+  "rva": 15487340
+ },
+ {
+  "service": "ChatRemoteService",
+  "wire_service": "ChatRemoteService",
+  "method": "GetFriendMsgs",
+  "wire_method": "getFriendMsgsByPage",
+  "return": "UserMessage[]",
+  "params": [
+   {
+    "type": "string",
+    "name": "friendId"
+   },
+   {
+    "type": "Page",
+    "name": "page"
+   }
+  ],
+  "rva": 15487776
+ },
+ {
+  "service": "ChatRemoteService",
+  "wire_service": "ChatRemoteService",
+  "method": "ReadFriendMsgs",
+  "wire_method": "readFriendMsgs",
+  "return": "void",
+  "params": [
+   {
+    "type": "string",
+    "name": "friendId"
+   }
+  ],
+  "rva": 15488112
+ },
+ {
+  "service": "ChatRemoteService",
+  "wire_service": "ChatRemoteService",
+  "method": "GetFriendMsgs",
+  "wire_method": "getFriendMsgs",
+  "return": "UserMessage[]",
+  "params": [
+   {
+    "type": "string",
+    "name": "friendId"
+   },
+   {
+    "type": "int",
+    "name": "page"
+   },
+   {
+    "type": "int",
+    "name": "size"
+   }
+  ],
+  "rva": 15488352
+ },
+ {
+  "service": "ChatRemoteService",
+  "wire_service": "ChatRemoteService",
+  "method": "GetChatUsers",
+  "wire_method": "getChatUsers",
+  "return": "ChatUser[]",
+  "params": [],
+  "rva": 15488788
+ },
+ {
+  "service": "ChatRemoteService",
+  "wire_service": "ChatRemoteService",
+  "method": "DeleteGroupMsgs",
+  "wire_method": "deleteGroupMsgs",
+  "return": "void",
+  "params": [
+   {
+    "type": "string",
+    "name": "groupId"
+   }
+  ],
+  "rva": 15488996
+ },
+ {
+  "service": "ChatRemoteService",
+  "wire_service": "ChatRemoteService",
+  "method": "ReadGroupMsgs",
+  "wire_method": "readGroupMsgs",
+  "return": "void",
+  "params": [
+   {
+    "type": "string",
+    "name": "groupId"
+   }
+  ],
+  "rva": 15489236
+ },
+ {
+  "service": "ChatRemoteService",
+  "wire_service": "ChatRemoteService",
+  "method": "SendGroupMsg",
+  "wire_method": "sendGroupMsg",
+  "return": "void",
+  "params": [
+   {
+    "type": "string",
+    "name": "groupId"
+   },
+   {
+    "type": "string",
+    "name": "msg"
+   }
+  ],
+  "rva": 15489476
+ },
+ {
+  "service": "ChatRemoteService",
+  "wire_service": "ChatRemoteService",
+  "method": "GetFriendMsgs",
+  "wire_method": "getFriendMsgsByOffset",
+  "return": "UserMessage[]",
+  "params": [
+   {
+    "type": "string",
+    "name": "friendId"
+   },
+   {
+    "type": "Offset",
+    "name": "offset"
+   }
+  ],
+  "rva": 15489760
+ },
+ {
+  "service": "ChatRemoteService",
+  "wire_service": "ChatRemoteService",
+  "method": "GetUnreadChatUsersCount",
+  "wire_method": "getUnreadChatUsersCount",
+  "return": "int",
+  "params": [],
+  "rva": 15490096
+ },
+ {
+  "service": "ChatRemoteService",
+  "wire_service": "ChatRemoteService",
+  "method": "DeleteFriendMsgs",
+  "wire_method": "deleteFriendMsgs",
+  "return": "void",
+  "params": [
+   {
+    "type": "string",
+    "name": "friendId"
+   }
+  ],
+  "rva": 15490308
+ },
+ {
+  "service": "ChatRemoteService",
+  "wire_service": "ChatRemoteService",
+  "method": "SendFriendMsg",
+  "wire_method": "sendFriendMsg",
+  "return": "void",
+  "params": [
+   {
+    "type": "string",
+    "name": "friendId"
+   },
+   {
+    "type": "string",
+    "name": "msg"
+   }
+  ],
+  "rva": 15490548
+ },
+ {
+  "service": "ClanMessagesRemoteService",
+  "wire_service": "ClanMessagesRemoteService",
+  "method": "ReadClanChatMessages",
+  "wire_method": "readClanChatMessages",
+  "return": "void",
+  "params": [],
+  "rva": 15490840
+ },
+ {
+  "service": "ClanMessagesRemoteService",
+  "wire_service": "ClanMessagesRemoteService",
+  "method": "SendClanChatMessage",
+  "wire_method": "sendClanChatMessage",
+  "return": "void",
+  "params": [
+   {
+    "type": "string",
+    "name": "message"
+   }
+  ],
+  "rva": 15490996
+ },
+ {
+  "service": "ClanMessagesRemoteService",
+  "wire_service": "ClanMessagesRemoteService",
+  "method": "ReadClanLogMessages",
+  "wire_method": "readClanLogMessages",
+  "return": "void",
+  "params": [],
+  "rva": 15491236
+ },
+ {
+  "service": "ClanMessagesRemoteService",
+  "wire_service": "ClanMessagesRemoteService",
+  "method": "GetClanLogMessages",
+  "wire_method": "getClanLogMessages",
+  "return": "ClanUserMessage[]",
+  "params": [
+   {
+    "type": "int",
+    "name": "from"
+   },
+   {
+    "type": "int",
+    "name": "count"
+   }
+  ],
+  "rva": 15491392
+ },
+ {
+  "service": "ClanMessagesRemoteService",
+  "wire_service": "ClanMessagesRemoteService",
+  "method": "GetClanMessages",
+  "wire_method": "getClanMessages",
+  "return": "ClanUserMessage[]",
+  "params": [
+   {
+    "type": "int",
+    "name": "from"
+   },
+   {
+    "type": "int",
+    "name": "count"
+   }
+  ],
+  "rva": 15491788
+ },
+ {
+  "service": "ClanMessagesRemoteService",
+  "wire_service": "ClanMessagesRemoteService",
+  "method": "GetUnreadLogMessagesCount",
+  "wire_method": "getUnreadLogMessagesCount",
+  "return": "int",
+  "params": [],
+  "rva": 15492184
+ },
+ {
+  "service": "ClanMessagesRemoteService",
+  "wire_service": "ClanMessagesRemoteService",
+  "method": "GetUnreadChatMessagesCount",
+  "wire_method": "getUnreadChatMessagesCount",
+  "return": "int",
+  "params": [],
+  "rva": 15492396
+ },
+ {
+  "service": "ClanMessagesRemoteService",
+  "wire_service": "ClanMessagesRemoteService",
+  "method": "GetClanChatMessages",
+  "wire_method": "getClanChatMessages",
+  "return": "ClanUserMessage[]",
+  "params": [
+   {
+    "type": "int",
+    "name": "from"
+   },
+   {
+    "type": "int",
+    "name": "count"
+   }
+  ],
+  "rva": 15492608
+ },
+ {
+  "service": "ClanRemoteService",
+  "wire_service": "ClanRemoteService",
+  "method": "GetRoles",
+  "wire_method": "getRoles",
+  "return": "ClanMemberRole[]",
+  "params": [],
+  "rva": 15493012
+ },
+ {
+  "service": "ClanRemoteService",
+  "wire_service": "ClanRemoteService",
+  "method": "LeaveClan",
+  "wire_method": "leaveClan",
+  "return": "void",
+  "params": [],
+  "rva": 15493220
+ },
+ {
+  "service": "ClanRemoteService",
+  "wire_service": "ClanRemoteService",
+  "method": "SetClanDescription",
+  "wire_method": "setClanDescription",
+  "return": "void",
+  "params": [
+   {
+    "type": "string",
+    "name": "description"
+   }
+  ],
+  "rva": 15493376
+ },
+ {
+  "service": "ClanRemoteService",
+  "wire_service": "ClanRemoteService",
+  "method": "GetClanJoinRequestsCount",
+  "wire_method": "getClanJoinRequestsCount",
+  "return": "int",
+  "params": [],
+  "rva": 15493616
+ },
+ {
+  "service": "ClanRemoteService",
+  "wire_service": "ClanRemoteService",
+  "method": "GetClanUnreadInviteRequestsCount",
+  "wire_method": "getClanClosedInviteRequestsCount",
+  "return": "int",
+  "params": [],
+  "rva": 15493828
+ },
+ {
+  "service": "ClanRemoteService",
+  "wire_service": "ClanRemoteService",
+  "method": "DeclineInviteRequest",
+  "wire_method": "declineInviteRequest",
+  "return": "void",
+  "params": [
+   {
+    "type": "string",
+    "name": "requestId"
+   }
+  ],
+  "rva": 15494040
+ },
+ {
+  "service": "ClanRemoteService",
+  "wire_service": "ClanRemoteService",
+  "method": "IncreaseMaxMembersCount",
+  "wire_method": "increaseMaxMembersCount",
+  "return": "void",
+  "params": [
+   {
+    "type": "int",
+    "name": "increaseValue"
+   }
+  ],
+  "rva": 15494280
+ },
+ {
+  "service": "ClanRemoteService",
+  "wire_service": "ClanRemoteService",
+  "method": "GetClanById",
+  "wire_method": "getClanById",
+  "return": "Clan",
+  "params": [
+   {
+    "type": "string",
+    "name": "clanId"
+   }
+  ],
+  "rva": 15494556
+ },
+ {
+  "service": "ClanRemoteService",
+  "wire_service": "ClanRemoteService",
+  "method": "ChangeClanType",
+  "wire_method": "changeClanType",
+  "return": "void",
+  "params": [
+   {
+    "type": "ClanType",
+    "name": "clanType"
+   }
+  ],
+  "rva": 15494832
+ },
+ {
+  "service": "ClanRemoteService",
+  "wire_service": "ClanRemoteService",
+  "method": "DeleteClosedJoinRequest",
+  "wire_method": "DeleteClosedJoinRequest",
+  "return": "void",
+  "params": [
+   {
+    "type": "string",
+    "name": "requestId"
+   }
+  ],
+  "rva": 15495108
+ },
+ {
+  "service": "ClanRemoteService",
+  "wire_service": "ClanRemoteService",
+  "method": "CancelJoinRequest",
+  "wire_method": "cancelJoinRequest",
+  "return": "void",
+  "params": [
+   {
+    "type": "string",
+    "name": "requestId"
+   }
+  ],
+  "rva": 15495348
+ },
+ {
+  "service": "ClanRemoteService",
+  "wire_service": "ClanRemoteService",
+  "method": "GetPlayerUnreadJoinRequestsCount",
+  "wire_method": "getPlayerClosedJoinRequestsCount",
+  "return": "int",
+  "params": [],
+  "rva": 15495588
+ },
+ {
+  "service": "ClanRemoteService",
+  "wire_service": "ClanRemoteService",
+  "method": "RequestToJoinClan",
+  "wire_method": "requestToJoinClan",
+  "return": "void",
+  "params": [
+   {
+    "type": "string",
+    "name": "clanId"
+   }
+  ],
+  "rva": 15495800
+ },
+ {
+  "service": "ClanRemoteService",
+  "wire_service": "ClanRemoteService",
+  "method": "GetRecommendedClans",
+  "wire_method": "getRecommendedClans",
+  "return": "Clan[]",
+  "params": [
+   {
+    "type": "int",
+    "name": "count"
+   }
+  ],
+  "rva": 15496040
+ },
+ {
+  "service": "ClanRemoteService",
+  "wire_service": "ClanRemoteService",
+  "method": "KickMember",
+  "wire_method": "kickMember",
+  "return": "void",
+  "params": [
+   {
+    "type": "string",
+    "name": "memberId"
+   },
+   {
+    "type": "string",
+    "name": "kickingReason"
+   }
+  ],
+  "rva": 15496364
+ },
+ {
+  "service": "ClanRemoteService",
+  "wire_service": "ClanRemoteService",
+  "method": "ValidateClanTag",
+  "wire_method": "validateClanTag",
+  "return": "void",
+  "params": [
+   {
+    "type": "string",
+    "name": "tag"
+   }
+  ],
+  "rva": 15496648
+ },
+ {
+  "service": "ClanRemoteService",
+  "wire_service": "ClanRemoteService",
+  "method": "GetClanMembersByClanId",
+  "wire_method": "getClanMembersById",
+  "return": "ClanMember[]",
+  "params": [
+   {
+    "type": "string",
+    "name": "clanId"
+   }
+  ],
+  "rva": 15496888
+ },
+ {
+  "service": "ClanRemoteService",
+  "wire_service": "ClanRemoteService",
+  "method": "GetClanSettings",
+  "wire_method": "getClanSettings",
+  "return": "ClanSettings",
+  "params": [],
+  "rva": 15497180
+ },
+ {
+  "service": "ClanRemoteService",
+  "wire_service": "ClanRemoteService",
+  "method": "GetClanMembers",
+  "wire_method": "getClanMembers",
+  "return": "ClanMember[]",
+  "params": [],
+  "rva": 15497372
+ },
+ {
+  "service": "ClanRemoteService",
+  "wire_service": "ClanRemoteService",
+  "method": "ValidateClanName",
+  "wire_method": "validateClanName",
+  "return": "void",
+  "params": [
+   {
+    "type": "string",
+    "name": "name"
+   }
+  ],
+  "rva": 15497580
+ },
+ {
+  "service": "ClanRemoteService",
+  "wire_service": "ClanRemoteService",
+  "method": "GetClan",
+  "wire_method": "getClan",
+  "return": "Clan",
+  "params": [],
+  "rva": 15497820
+ },
+ {
+  "service": "ClanRemoteService",
+  "wire_service": "ClanRemoteService",
+  "method": "GetPlayerJoinRequests",
+  "wire_method": "getPlayerJoinRequests",
+  "return": "ClanJoinRequest[]",
+  "params": [
+   {
+    "type": "int",
+    "name": "page"
+   },
+   {
+    "type": "int",
+    "name": "size"
+   }
+  ],
+  "rva": 15498012
+ },
+ {
+  "service": "ClanRemoteService",
+  "wire_service": "ClanRemoteService",
+  "method": "GetClanInviteRequests",
+  "wire_method": "getClanInviteRequests",
+  "return": "ClanInviteRequest[]",
+  "params": [
+   {
+    "type": "int",
+    "name": "page"
+   },
+   {
+    "type": "int",
+    "name": "size"
+   }
+  ],
+  "rva": 15498408
+ },
+ {
+  "service": "ClanRemoteService",
+  "wire_service": "ClanRemoteService",
+  "method": "GetPlayerInviteRequestsCount",
+  "wire_method": "getPlayerInviteRequestsCount",
+  "return": "int",
+  "params": [],
+  "rva": 15498804
+ },
+ {
+  "service": "ClanRemoteService",
+  "wire_service": "ClanRemoteService",
+  "method": "GetClanJoinRequests",
+  "wire_method": "getClanJoinRequests",
+  "return": "ClanJoinRequest[]",
+  "params": [
+   {
+    "type": "int",
+    "name": "page"
+   },
+   {
+    "type": "int",
+    "name": "size"
+   }
+  ],
+  "rva": 15499016
+ },
+ {
+  "service": "ClanRemoteService",
+  "wire_service": "ClanRemoteService",
+  "method": "DeleteClosedInviteRequest",
+  "wire_method": "DeleteClosedInviteRequest",
+  "return": "void",
+  "params": [
+   {
+    "type": "string",
+    "name": "requestId"
+   }
+  ],
+  "rva": 15499412
+ },
+ {
+  "service": "ClanRemoteService",
+  "wire_service": "ClanRemoteService",
+  "method": "AssignRoleToMember",
+  "wire_method": "assignRoleToMember",
+  "return": "void",
+  "params": [
+   {
+    "type": "string",
+    "name": "memberId"
+   },
+   {
+    "type": "Nullable<int>",
+    "name": "roleId"
+   }
+  ],
+  "rva": 15499652
+ },
+ {
+  "service": "ClanRemoteService",
+  "wire_service": "ClanRemoteService",
+  "method": "CreateClan",
+  "wire_method": "createClan",
+  "return": "Clan",
+  "params": [
+   {
+    "type": "string",
+    "name": "tag"
+   },
+   {
+    "type": "string",
+    "name": "name"
+   },
+   {
+    "type": "ClanType",
+    "name": "clanType"
+   }
+  ],
+  "rva": 15499976
+ },
+ {
+  "service": "ClanRemoteService",
+  "wire_service": "ClanRemoteService",
+  "method": "FindClan",
+  "wire_method": "findClan",
+  "return": "Clan[]",
+  "params": [
+   {
+    "type": "string",
+    "name": "filter"
+   },
+   {
+    "type": "int",
+    "name": "page"
+   },
+   {
+    "type": "int",
+    "name": "size"
+   }
+  ],
+  "rva": 15500376
+ },
+ {
+  "service": "ClanRemoteService",
+  "wire_service": "ClanRemoteService",
+  "method": "AssignLeaderRole",
+  "wire_method": "assignLeaderRole",
+  "return": "void",
+  "params": [
+   {
+    "type": "string",
+    "name": "newLeaderMemberId"
+   },
+   {
+    "type": "Nullable<int>",
+    "name": "roleId"
+   }
+  ],
+  "rva": 15500812
+ },
+ {
+  "service": "ClanRemoteService",
+  "wire_service": "ClanRemoteService",
+  "method": "RenameClan",
+  "wire_method": "renameClan",
+  "return": "void",
+  "params": [
+   {
+    "type": "string",
+    "name": "tag"
+   },
+   {
+    "type": "string",
+    "name": "name"
+   }
+  ],
+  "rva": 15501136
+ },
+ {
+  "service": "ClanRemoteService",
+  "wire_service": "ClanRemoteService",
+  "method": "InviteToClan",
+  "wire_method": "inviteToClan",
+  "return": "void",
+  "params": [
+   {
+    "type": "string",
+    "name": "playerId"
+   }
+  ],
+  "rva": 15501420
+ },
+ {
+  "service": "ClanRemoteService",
+  "wire_service": "ClanRemoteService",
+  "method": "SetClanAvatar",
+  "wire_method": "setClanAvatar",
+  "return": "string",
+  "params": [
+   {
+    "type": "byte[]",
+    "name": "avatar"
+   }
+  ],
+  "rva": 15501660
+ },
+ {
+  "service": "ClanRemoteService",
+  "wire_service": "ClanRemoteService",
+  "method": "GetPlayerInviteRequests",
+  "wire_method": "getPlayerInviteRequests",
+  "return": "ClanInviteRequest[]",
+  "params": [
+   {
+    "type": "int",
+    "name": "page"
+   },
+   {
+    "type": "int",
+    "name": "size"
+   }
+  ],
+  "rva": 15501936
+ },
+ {
+  "service": "ClanRemoteService",
+  "wire_service": "ClanRemoteService",
+  "method": "DeclineJoinRequest",
+  "wire_method": "declineJoinRequest",
+  "return": "void",
+  "params": [
+   {
+    "type": "string",
+    "name": "requestId"
+   }
+  ],
+  "rva": 15502332
+ },
+ {
+  "service": "ClanRemoteService",
+  "wire_service": "ClanRemoteService",
+  "method": "CancelInviteRequest",
+  "wire_method": "cancelInviteRequest",
+  "return": "void",
+  "params": [
+   {
+    "type": "string",
+    "name": "requestId"
+   }
+  ],
+  "rva": 15502572
+ },
+ {
+  "service": "FacebookAuthRemoteService",
+  "wire_service": "FacebookAuthRemoteService",
+  "method": "Auth",
+  "wire_method": "protoAuth",
+  "return": "string",
+  "params": [
+   {
+    "type": "AuthFacebook",
+    "name": "auth"
+   }
+  ],
+  "rva": 15504308
+ },
+ {
+  "service": "FacebookAuthRemoteService",
+  "wire_service": "FacebookAuthRemoteService",
+  "method": "Auth",
+  "wire_method": "auth",
+  "return": "string",
+  "params": [
+   {
+    "type": "string",
+    "name": "gameId"
+   },
+   {
+    "type": "string",
+    "name": "gameVersion"
+   },
+   {
+    "type": "Platform",
+    "name": "platform"
+   },
+   {
+    "type": "string",
+    "name": "token"
+   }
+  ],
+  "rva": 15504584
+ },
+ {
+  "service": "FacebookAuthRemoteService",
+  "wire_service": "FacebookAuthRemoteService",
+  "method": "Auth",
+  "wire_method": "protoAuthSecured",
+  "return": "string",
+  "params": [
+   {
+    "type": "AuthFacebook",
+    "name": "auth"
+   },
+   {
+    "type": "AppVerification",
+    "name": "verification"
+   }
+  ],
+  "rva": 15505036
+ },
+ {
+  "service": "FriendsRemoteService",
+  "wire_service": "FriendsRemoteService",
+  "method": "RemoveFriend",
+  "wire_method": "removeFriend",
+  "return": "RelationshipStatus",
+  "params": [
+   {
+    "type": "string",
+    "name": "friendId"
+   }
+  ],
+  "rva": 15505364
+ },
+ {
+  "service": "FriendsRemoteService",
+  "wire_service": "FriendsRemoteService",
+  "method": "BlockFriend",
+  "wire_method": "blockFriend",
+  "return": "RelationshipStatus",
+  "params": [
+   {
+    "type": "string",
+    "name": "friendId"
+   }
+  ],
+  "rva": 15505656
+ },
+ {
+  "service": "FriendsRemoteService",
+  "wire_service": "FriendsRemoteService",
+  "method": "GetOnlineStatus",
+  "wire_method": "getOnlineStatus",
+  "return": "OnlineStatus",
+  "params": [
+   {
+    "type": "string",
+    "name": "playerId"
+   }
+  ],
+  "rva": 15505948
+ },
+ {
+  "service": "FriendsRemoteService",
+  "wire_service": "FriendsRemoteService",
+  "method": "SearchPlayers",
+  "wire_method": "searchPlayers",
+  "return": "PlayerFriend[]",
+  "params": [
+   {
+    "type": "string",
+    "name": "value"
+   },
+   {
+    "type": "int",
+    "name": "page"
+   },
+   {
+    "type": "int",
+    "name": "size"
+   }
+  ],
+  "rva": 15506240
+ },
+ {
+  "service": "FriendsRemoteService",
+  "wire_service": "FriendsRemoteService",
+  "method": "GetPlayersCount",
+  "wire_method": "getPlayersCount",
+  "return": "long",
+  "params": [
+   {
+    "type": "string",
+    "name": "value"
+   }
+  ],
+  "rva": 15506676
+ },
+ {
+  "service": "FriendsRemoteService",
+  "wire_service": "FriendsRemoteService",
+  "method": "SendFriendRequest",
+  "wire_method": "sendFriendRequest",
+  "return": "RelationshipStatus",
+  "params": [
+   {
+    "type": "string",
+    "name": "friendId"
+   }
+  ],
+  "rva": 15506968
+ },
+ {
+  "service": "FriendsRemoteService",
+  "wire_service": "FriendsRemoteService",
+  "method": "GetAvatars",
+  "wire_method": "getAvatars",
+  "return": "AvatarBinary[]",
+  "params": [
+   {
+    "type": "string[]",
+    "name": "avatarIds"
+   }
+  ],
+  "rva": 15507260
+ },
+ {
+  "service": "FriendsRemoteService",
+  "wire_service": "FriendsRemoteService",
+  "method": "GetPlayer",
+  "wire_method": "getPlayerById",
+  "return": "Player",
+  "params": [
+   {
+    "type": "string",
+    "name": "playerId"
+   }
+  ],
+  "rva": 15507552
+ },
+ {
+  "service": "FriendsRemoteService",
+  "wire_service": "FriendsRemoteService",
+  "method": "GetPlayerFriends",
+  "wire_method": "getPlayerFriends",
+  "return": "PlayerFriend[]",
+  "params": [
+   {
+    "type": "RelationshipStatus[]",
+    "name": "relationshipStatuses"
+   },
+   {
+    "type": "int",
+    "name": "page"
+   },
+   {
+    "type": "int",
+    "name": "size"
+   }
+  ],
+  "rva": 15507828
+ },
+ {
+  "service": "FriendsRemoteService",
+  "wire_service": "FriendsRemoteService",
+  "method": "GetPlayerFriendsCount",
+  "wire_method": "getPlayerFriendsCount",
+  "return": "long",
+  "params": [
+   {
+    "type": "RelationshipStatus[]",
+    "name": "relationshipStatuses"
+   }
+  ],
+  "rva": 15508264
+ },
+ {
+  "service": "FriendsRemoteService",
+  "wire_service": "FriendsRemoteService",
+  "method": "GetPlayerFriend",
+  "wire_method": "getPlayerFriendById",
+  "return": "PlayerFriend",
+  "params": [
+   {
+    "type": "string",
+    "name": "playerId"
+   }
+  ],
+  "rva": 15508556
+ },
+ {
+  "service": "FriendsRemoteService",
+  "wire_service": "FriendsRemoteService",
+  "method": "GetPlayerFriendsIds",
+  "wire_method": "getPlayerFriendsIds",
+  "return": "string[]",
+  "params": [
+   {
+    "type": "RelationshipStatus[]",
+    "name": "relationshipStatuses"
+   }
+  ],
+  "rva": 15508832
+ },
+ {
+  "service": "FriendsRemoteService",
+  "wire_service": "FriendsRemoteService",
+  "method": "AcceptFriendRequest",
+  "wire_method": "acceptFriendRequest",
+  "return": "RelationshipStatus",
+  "params": [
+   {
+    "type": "string",
+    "name": "friendId"
+   }
+  ],
+  "rva": 15509124
+ },
+ {
+  "service": "FriendsRemoteService",
+  "wire_service": "FriendsRemoteService",
+  "method": "IgnoreFriendRequest",
+  "wire_method": "ignoreFriendRequest",
+  "return": "RelationshipStatus",
+  "params": [
+   {
+    "type": "string",
+    "name": "friendId"
+   }
+  ],
+  "rva": 15509416
+ },
+ {
+  "service": "FriendsRemoteService",
+  "wire_service": "FriendsRemoteService",
+  "method": "UnblockFriend",
+  "wire_method": "unblockFriend",
+  "return": "RelationshipStatus",
+  "params": [
+   {
+    "type": "string",
+    "name": "friendId"
+   }
+  ],
+  "rva": 15509708
+ },
+ {
+  "service": "FriendsRemoteService",
+  "wire_service": "FriendsRemoteService",
+  "method": "RevokeFriendRequest",
+  "wire_method": "revokeFriendRequest",
+  "return": "RelationshipStatus",
+  "params": [
+   {
+    "type": "string",
+    "name": "friendId"
+   }
+  ],
+  "rva": 15510000
+ },
+ {
+  "service": "GameCenterAuthRemoteService",
+  "wire_service": "GameCenterAuthRemoteService",
+  "method": "Auth",
+  "wire_method": "auth",
+  "return": "string",
+  "params": [
+   {
+    "type": "string",
+    "name": "gameId"
+   },
+   {
+    "type": "string",
+    "name": "gameVersion"
+   },
+   {
+    "type": "Platform",
+    "name": "platform"
+   },
+   {
+    "type": "string",
+    "name": "playerId"
+   },
+   {
+    "type": "string",
+    "name": "bundleId"
+   },
+   {
+    "type": "string",
+    "name": "publicKeyUrl"
+   },
+   {
+    "type": "byte[]",
+    "name": "signature"
+   },
+   {
+    "type": "byte[]",
+    "name": "salt"
+   },
+   {
+    "type": "long",
+    "name": "timestamp"
+   },
+   {
+    "type": "string",
+    "name": "defaultName"
+   }
+  ],
+  "rva": 15510300
+ },
+ {
+  "service": "GameServerPlayerRemoteService",
+  "wire_service": "GameServerPlayerRemoteService",
+  "method": "SetPhotonGame",
+  "wire_method": "setPhotonGame",
+  "return": "void",
+  "params": [
+   {
+    "type": "string",
+    "name": "playerId"
+   },
+   {
+    "type": "PhotonGame",
+    "name": "photonGame"
+   }
+  ],
+  "rva": 15511056
+ },
+ {
+  "service": "GameServerRemoteService",
+  "wire_service": "GameServerRemoteService",
+  "method": "ServerHandshake",
+  "wire_method": "serverHandshake",
+  "return": "void",
+  "params": [
+   {
+    "type": "ServerHandshake",
+    "name": "handshake"
+   }
+  ],
+  "rva": 15511348
+ },
+ {
+  "service": "GameServerRemoteService",
+  "wire_service": "GameServerRemoteService",
+  "method": "Logout",
+  "wire_method": "logout",
+  "return": "void",
+  "params": [],
+  "rva": 15511588
+ },
+ {
+  "service": "GameServerStatsRemoteService",
+  "wire_service": "GameServerStatsRemoteService",
+  "method": "GetStats",
+  "wire_method": "getStats",
+  "return": "Stats",
+  "params": [
+   {
+    "type": "string",
+    "name": "playerId"
+   },
+   {
+    "type": "string[]",
+    "name": "apiNames"
+   }
+  ],
+  "rva": 15511752
+ },
+ {
+  "service": "GameServerStatsRemoteService",
+  "wire_service": "GameServerStatsRemoteService",
+  "method": "StoreStats",
+  "wire_method": "storeStats",
+  "return": "void",
+  "params": [
+   {
+    "type": "PlayerStats[]",
+    "name": "stats"
+   }
+  ],
+  "rva": 15512072
+ },
+ {
+  "service": "GameServerStatsRemoteService",
+  "wire_service": "GameServerStatsRemoteService",
+  "method": "GetPlayersStats",
+  "wire_method": "getPlayersStats",
+  "return": "PlayerStats[]",
+  "params": [
+   {
+    "type": "string[]",
+    "name": "playerIds"
+   },
+   {
+    "type": "string[]",
+    "name": "apiNames"
+   }
+  ],
+  "rva": 15512312
+ },
+ {
+  "service": "GameSettingsGameServerRemoteService",
+  "wire_service": "GameSettingsGameServerRemoteService",
+  "method": "UpdateGameSettings",
+  "wire_method": "updateGameSettings",
+  "return": "void",
+  "params": [
+   {
+    "type": "string",
+    "name": "settingsId"
+   },
+   {
+    "type": "string",
+    "name": "value"
+   }
+  ],
+  "rva": 15512656
+ },
+ {
+  "service": "GameSettingsGameServerRemoteService",
+  "wire_service": "GameSettingsGameServerRemoteService",
+  "method": "DeleteGameSettings",
+  "wire_method": "deleteGameSettings",
+  "return": "void",
+  "params": [
+   {
+    "type": "string",
+    "name": "settingsId"
+   }
+  ],
+  "rva": 15512940
+ },
+ {
+  "service": "GameSettingsGameServerRemoteService",
+  "wire_service": "GameSettingsGameServerRemoteService",
+  "method": "GetGameSettings",
+  "wire_method": "getGameSettings",
+  "return": "GameSetting[]",
+  "params": [],
+  "rva": 15513180
+ },
+ {
+  "service": "GameSettingsPlayerRemoteService",
+  "wire_service": "GameSettingsPlayerRemoteService",
+  "method": "UpdateGameSettings",
+  "wire_method": "updateGameSettings",
+  "return": "void",
+  "params": [
+   {
+    "type": "string",
+    "name": "settingsId"
+   },
+   {
+    "type": "GameSetting",
+    "name": "settings"
+   }
+  ],
+  "rva": 15513396
+ },
+ {
+  "service": "GameSettingsPlayerRemoteService",
+  "wire_service": "GameSettingsPlayerRemoteService",
+  "method": "GetGameSettings",
+  "wire_method": "getGameSettings",
+  "return": "GameSetting[]",
+  "params": [],
+  "rva": 15513680
+ },
+ {
+  "service": "GameSettingsPlayerRemoteService",
+  "wire_service": "GameSettingsPlayerRemoteService",
+  "method": "DeleteGameSettings",
+  "wire_method": "deleteGameSettings",
+  "return": "void",
+  "params": [
+   {
+    "type": "string",
+    "name": "settingsId"
+   }
+  ],
+  "rva": 15513888
+ },
+ {
+  "service": "GameSettingsRemoteService",
+  "wire_service": "GameSettingsRemoteService",
+  "method": "GetGameSettings",
+  "wire_method": "getGameSettings",
+  "return": "GameSetting[]",
+  "params": [],
+  "rva": 15514136
+ },
+ {
+  "service": "GameSettingsRemoteService",
+  "wire_service": "GameSettingsRemoteService",
+  "method": "DeleteGameSettings",
+  "wire_method": "deleteGameSettings",
+  "return": "void",
+  "params": [
+   {
+    "type": "string",
+    "name": "settingsId"
+   }
+  ],
+  "rva": 15514344
+ },
+ {
+  "service": "GameSettingsRemoteService",
+  "wire_service": "GameSettingsRemoteService",
+  "method": "UpdateGameSettings",
+  "wire_method": "updateGameSettings",
+  "return": "void",
+  "params": [
+   {
+    "type": "GameSetting",
+    "name": "settings"
+   }
+  ],
+  "rva": 15514584
+ },
+ {
+  "service": "GlobalChatRemoteService",
+  "wire_service": "GlobalChatRemoteService",
+  "method": "SendGlobalChatMessage",
+  "wire_method": "sendGlobalChatMessage",
+  "return": "void",
+  "params": [
+   {
+    "type": "string",
+    "name": "topic"
+   },
+   {
+    "type": "string",
+    "name": "message"
+   }
+  ],
+  "rva": 15514832
+ },
+ {
+  "service": "GoogleAuthRemoteService",
+  "wire_service": "GoogleAuthRemoteService",
+  "method": "Auth",
+  "wire_method": "auth",
+  "return": "string",
+  "params": [
+   {
+    "type": "string",
+    "name": "gameId"
+   },
+   {
+    "type": "string",
+    "name": "gameVersion"
+   },
+   {
+    "type": "Platform",
+    "name": "platform"
+   },
+   {
+    "type": "string",
+    "name": "authCode"
+   }
+  ],
+  "rva": 15515124
+ },
+ {
+  "service": "GoogleAuthRemoteService",
+  "wire_service": "GoogleAuthRemoteService",
+  "method": "Auth",
+  "wire_method": "protoAuth",
+  "return": "string",
+  "params": [
+   {
+    "type": "AuthGoogle",
+    "name": "auth"
+   }
+  ],
+  "rva": 15515576
+ },
+ {
+  "service": "GoogleAuthRemoteService",
+  "wire_service": "GoogleAuthRemoteService",
+  "method": "Auth",
+  "wire_method": "protoAuthSecured",
+  "return": "string",
+  "params": [
+   {
+    "type": "AuthGoogle",
+    "name": "auth"
+   },
+   {
+    "type": "AppVerification",
+    "name": "verification"
+   }
+  ],
+  "rva": 15515852
+ },
+ {
+  "service": "GoogleInAppRemoteService",
+  "wire_service": "GoogleInAppRemoteService",
+  "method": "BuyInApp",
+  "wire_method": "buyInApp",
+  "return": "PlayerInventory",
+  "params": [
+   {
+    "type": "string",
+    "name": "json"
+   },
+   {
+    "type": "string",
+    "name": "signature"
+   }
+  ],
+  "rva": 15516180
+ },
+ {
+  "service": "GroupRemoteService",
+  "wire_service": "GroupRemoteService",
+  "method": "LeaveGroup",
+  "wire_method": "leaveGroup",
+  "return": "void",
+  "params": [
+   {
+    "type": "string",
+    "name": "groupId"
+   }
+  ],
+  "rva": 15516508
+ },
+ {
+  "service": "GroupRemoteService",
+  "wire_service": "GroupRemoteService",
+  "method": "JoinGroup",
+  "wire_method": "joinGroup",
+  "return": "Group",
+  "params": [
+   {
+    "type": "string",
+    "name": "groupId"
+   }
+  ],
+  "rva": 15516748
+ },
+ {
+  "service": "GroupRemoteService",
+  "wire_service": "GroupRemoteService",
+  "method": "CreateGroup",
+  "wire_method": "createGroup",
+  "return": "Group",
+  "params": [
+   {
+    "type": "string[]",
+    "name": "friendIds"
+   }
+  ],
+  "rva": 15517024
+ },
+ {
+  "service": "HackDetectionRemoteService",
+  "wire_service": "HackDetectionRemoteService",
+  "method": "HackDetection",
+  "wire_method": "hackDetection",
+  "return": "void",
+  "params": [
+   {
+    "type": "HackDetection",
+    "name": "hackDetection"
+   }
+  ],
+  "rva": 15517308
+ },
+ {
+  "service": "HackDetectionRemoteService",
+  "wire_service": "HackDetectionRemoteService",
+  "method": "SystemTime",
+  "wire_method": "systemTime",
+  "return": "long",
+  "params": [],
+  "rva": 15517548
+ },
+ {
+  "service": "HandshakeRemoteService",
+  "wire_service": "HandshakeRemoteService",
+  "method": "Handshake",
+  "wire_method": "protoHandshake",
+  "return": "void",
+  "params": [
+   {
+    "type": "Handshake",
+    "name": "handshake"
+   }
+  ],
+  "rva": 15517768
+ },
+ {
+  "service": "HandshakeRemoteService",
+  "wire_service": "HandshakeRemoteService",
+  "method": "Logout",
+  "wire_method": "logout",
+  "return": "void",
+  "params": [],
+  "rva": 15518008
+ },
+ {
+  "service": "HandshakeRemoteService",
+  "wire_service": "HandshakeRemoteService",
+  "method": "Handshake",
+  "wire_method": "handshake",
+  "return": "void",
+  "params": [
+   {
+    "type": "string",
+    "name": "ticket"
+   }
+  ],
+  "rva": 15518164
+ },
+ {
+  "service": "InventoryRemoteService",
+  "wire_service": "InventoryRemoteService",
+  "method": "SetInventoryItemFlags",
+  "wire_method": "setInventoryItemFlags",
+  "return": "void",
+  "params": [
+   {
+    "type": "ItemFlags",
+    "name": "itemFlags"
+   }
+  ],
+  "rva": 15518412
+ },
+ {
+  "service": "InventoryRemoteService",
+  "wire_service": "InventoryRemoteService",
+  "method": "BuyInventoryItem",
+  "wire_method": "buyInventoryItem",
+  "return": "InventoryItem[]",
+  "params": [
+   {
+    "type": "int",
+    "name": "inventoryItemId"
+   },
+   {
+    "type": "int",
+    "name": "quantity"
+   },
+   {
+    "type": "int",
+    "name": "currencyId"
+   },
+   {
+    "type": "bool",
+    "name": "toManyItems"
+   }
+  ],
+  "rva": 15518652
+ },
+ {
+  "service": "InventoryRemoteService",
+  "wire_service": "InventoryRemoteService",
+  "method": "GetPlayerInventory",
+  "wire_method": "getOtherPlayerItems",
+  "return": "InventoryItem[]",
+  "params": [
+   {
+    "type": "string",
+    "name": "playerId"
+   },
+   {
+    "type": "int[]",
+    "name": "itemDefinitionIds"
+   }
+  ],
+  "rva": 15519204
+ },
+ {
+  "service": "InventoryRemoteService",
+  "wire_service": "InventoryRemoteService",
+  "method": "GetPlayerInventory",
+  "wire_method": "getPlayerInventory",
+  "return": "PlayerInventory",
+  "params": [],
+  "rva": 15519540
+ },
+ {
+  "service": "InventoryRemoteService",
+  "wire_service": "InventoryRemoteService",
+  "method": "GetInventoryItemPropertyDefinitions",
+  "wire_method": "getInventoryItemPropertyDefinitions",
+  "return": "InventoryItemPropertyDefinitions[]",
+  "params": [],
+  "rva": 15519732
+ },
+ {
+  "service": "InventoryRemoteService",
+  "wire_service": "InventoryRemoteService",
+  "method": "SellInventoryItem",
+  "wire_method": "sellInventoryItem",
+  "return": "InventoryItem",
+  "params": [
+   {
+    "type": "int",
+    "name": "inventoryItemId"
+   },
+   {
+    "type": "int",
+    "name": "quantity"
+   },
+   {
+    "type": "int",
+    "name": "currencyId"
+   }
+  ],
+  "rva": 15519940
+ },
+ {
+  "service": "InventoryRemoteService",
+  "wire_service": "InventoryRemoteService",
+  "method": "TransferInventoryItems",
+  "wire_method": "transferInventoryItems",
+  "return": "InventoryItem[]",
+  "params": [
+   {
+    "type": "int",
+    "name": "fromItemId"
+   },
+   {
+    "type": "int",
+    "name": "toItemId"
+   },
+   {
+    "type": "int",
+    "name": "quantity"
+   }
+  ],
+  "rva": 15520392
+ },
+ {
+  "service": "InventoryRemoteService",
+  "wire_service": "InventoryRemoteService",
+  "method": "ConsumeInventoryItem",
+  "wire_method": "consumeInventoryItem",
+  "return": "InventoryItem",
+  "params": [
+   {
+    "type": "int",
+    "name": "inventoryItemId"
+   },
+   {
+    "type": "int",
+    "name": "quantity"
+   }
+  ],
+  "rva": 15520860
+ },
+ {
+  "service": "InventoryRemoteService",
+  "wire_service": "InventoryRemoteService",
+  "method": "ExchangeInventoryItems",
+  "wire_method": "exchangeInventoryItems",
+  "return": "ExchangeResult",
+  "params": [
+   {
+    "type": "string",
+    "name": "recipeCode"
+   },
+   {
+    "type": "CurrencyAmount[]",
+    "name": "currencies"
+   },
+   {
+    "type": "int[]",
+    "name": "inventoryItemIds"
+   }
+  ],
+  "rva": 15521240
+ },
+ {
+  "service": "InventoryRemoteService",
+  "wire_service": "InventoryRemoteService",
+  "method": "SetInventoryItemsProperties",
+  "wire_method": "setInventoryItemsProperties",
+  "return": "void",
+  "params": [
+   {
+    "type": "InventoryItemProperties[]",
+    "name": "args"
+   }
+  ],
+  "rva": 15521612
+ },
+ {
+  "service": "InventoryRemoteService",
+  "wire_service": "InventoryRemoteService",
+  "method": "TradeInventoryItems",
+  "wire_method": "tradeInventoryItems",
+  "return": "InventoryItem[]",
+  "params": [
+   {
+    "type": "int[]",
+    "name": "localItemId"
+   },
+   {
+    "type": "CurrencyAmount[]",
+    "name": "localCurrencyAmount"
+   },
+   {
+    "type": "Nullable<long>",
+    "name": "remotePlayerId"
+   },
+   {
+    "type": "int[]",
+    "name": "remoteItemId"
+   },
+   {
+    "type": "CurrencyAmount[]",
+    "name": "remoteCurrencyAmount"
+   }
+  ],
+  "rva": 15521852
+ },
+ {
+  "service": "InventoryRemoteService",
+  "wire_service": "InventoryRemoteService",
+  "method": "GetInventoryItemDefinitions",
+  "wire_method": "getInventoryItemDefinitions",
+  "return": "InventoryItemDefinition[]",
+  "params": [],
+  "rva": 15522376
+ },
+ {
+  "service": "MarketplaceRemoteService",
+  "wire_service": "MarketplaceRemoteService",
+  "method": "CreatePurchaseRequestBySale",
+  "wire_method": "createPurchaseRequestBySale",
+  "return": "string",
+  "params": [
+   {
+    "type": "CreatePurchaseBySaleArgs",
+    "name": "args"
+   }
+  ],
+  "rva": 15522592
+ },
+ {
+  "service": "MarketplaceRemoteService",
+  "wire_service": "MarketplaceRemoteService",
+  "method": "CreateSaleRequest",
+  "wire_method": "createSaleRequest",
+  "return": "string",
+  "params": [
+   {
+    "type": "CreateSaleRequestArgs",
+    "name": "args"
+   }
+  ],
+  "rva": 15522868
+ },
+ {
+  "service": "MarketplaceRemoteService",
+  "wire_service": "MarketplaceRemoteService",
+  "method": "GetPlayerClosedRequests",
+  "wire_method": "getPlayerClosedRequests",
+  "return": "ClosedRequest[]",
+  "params": [
+   {
+    "type": "GetClosedRequestsArgs",
+    "name": "args"
+   }
+  ],
+  "rva": 15523144
+ },
+ {
+  "service": "MarketplaceRemoteService",
+  "wire_service": "MarketplaceRemoteService",
+  "method": "GetTradeOpenPurchaseRequests",
+  "wire_method": "getTradeOpenPurchaseRequests",
+  "return": "OpenRequest[]",
+  "params": [
+   {
+    "type": "GetTradeOpenPurchaseRequestsArgs",
+    "name": "args"
+   }
+  ],
+  "rva": 15523436
+ },
+ {
+  "service": "MarketplaceRemoteService",
+  "wire_service": "MarketplaceRemoteService",
+  "method": "GetPlayerOpenRequests",
+  "wire_method": "getPlayerOpenRequests",
+  "return": "OpenRequest[]",
+  "params": [],
+  "rva": 15523728
+ },
+ {
+  "service": "MarketplaceRemoteService",
+  "wire_service": "MarketplaceRemoteService",
+  "method": "GetTrade",
+  "wire_method": "getTrade",
+  "return": "Trade",
+  "params": [
+   {
+    "type": "GetTradeArgs",
+    "name": "args"
+   }
+  ],
+  "rva": 15523936
+ },
+ {
+  "service": "MarketplaceRemoteService",
+  "wire_service": "MarketplaceRemoteService",
+  "method": "GetPlayerProcessingRequests",
+  "wire_method": "getPlayerProcessingRequest",
+  "return": "ProcessingRequest[]",
+  "params": [],
+  "rva": 15524212
+ },
+ {
+  "service": "MarketplaceRemoteService",
+  "wire_service": "MarketplaceRemoteService",
+  "method": "CreatePurchaseRequest",
+  "wire_method": "createPurchaseRequest",
+  "return": "string",
+  "params": [
+   {
+    "type": "CreatePurchaseRequestArgs",
+    "name": "args"
+   }
+  ],
+  "rva": 15524420
+ },
+ {
+  "service": "MarketplaceRemoteService",
+  "wire_service": "MarketplaceRemoteService",
+  "method": "GetTrades",
+  "wire_method": "getTrades",
+  "return": "Trade[]",
+  "params": [
+   {
+    "type": "GetTradesArgs",
+    "name": "args"
+   }
+  ],
+  "rva": 15524696
+ },
+ {
+  "service": "MarketplaceRemoteService",
+  "wire_service": "MarketplaceRemoteService",
+  "method": "GetTradeOpenSaleRequests",
+  "wire_method": "getTradeOpenSaleRequests",
+  "return": "OpenRequest[]",
+  "params": [
+   {
+    "type": "GetTradeOpenSaleRequestsArgs",
+    "name": "args"
+   }
+  ],
+  "rva": 15524988
+ },
+ {
+  "service": "MarketplaceRemoteService",
+  "wire_service": "MarketplaceRemoteService",
+  "method": "GetPlayerClosedRequestsCount",
+  "wire_method": "getPlayerClosedRequestsCount",
+  "return": "int",
+  "params": [
+   {
+    "type": "GetClosedRequestsCountArgs",
+    "name": "args"
+   }
+  ],
+  "rva": 15525280
+ },
+ {
+  "service": "MarketplaceRemoteService",
+  "wire_service": "MarketplaceRemoteService",
+  "method": "GetMarketplaceSettings",
+  "wire_method": "getMarketplaceSettings",
+  "return": "MarketplaceSettings",
+  "params": [],
+  "rva": 15525572
+ },
+ {
+  "service": "MarketplaceRemoteService",
+  "wire_service": "MarketplaceRemoteService",
+  "method": "CancelRequest",
+  "wire_method": "cancelRequest",
+  "return": "void",
+  "params": [
+   {
+    "type": "CancelRequestArgs",
+    "name": "args"
+   }
+  ],
+  "rva": 15525764
+ },
+ {
+  "service": "MatchmakingRemoteService",
+  "wire_service": "MatchmakingRemoteService",
+  "method": "JoinLobby",
+  "wire_method": "joinLobbyAs",
+  "return": "Lobby",
+  "params": [
+   {
+    "type": "string",
+    "name": "lobbyId"
+   },
+   {
+    "type": "LobbyPlayerType",
+    "name": "playerType"
+   }
+  ],
+  "rva": 15526012
+ },
+ {
+  "service": "MatchmakingRemoteService",
+  "wire_service": "MatchmakingRemoteService",
+  "method": "SetLobbyOwner",
+  "wire_method": "setLobbyOwner",
+  "return": "void",
+  "params": [
+   {
+    "type": "string",
+    "name": "playerId"
+   }
+  ],
+  "rva": 15526368
+ },
+ {
+  "service": "MatchmakingRemoteService",
+  "wire_service": "MatchmakingRemoteService",
+  "method": "ChangeLobbyPlayerType",
+  "wire_method": "changeLobbyPlayerType",
+  "return": "void",
+  "params": [
+   {
+    "type": "LobbyPlayerType",
+    "name": "playerType"
+   }
+  ],
+  "rva": 15526608
+ },
+ {
+  "service": "MatchmakingRemoteService",
+  "wire_service": "MatchmakingRemoteService",
+  "method": "GetLobbyMembers",
+  "wire_method": "getLobbyMembers",
+  "return": "Player[]",
+  "params": [
+   {
+    "type": "string",
+    "name": "lobbyId"
+   }
+  ],
+  "rva": 15526884
+ },
+ {
+  "service": "MatchmakingRemoteService",
+  "wire_service": "MatchmakingRemoteService",
+  "method": "InvitePlayerToLobby",
+  "wire_method": "invitePlayerToLobby",
+  "return": "void",
+  "params": [
+   {
+    "type": "string",
+    "name": "invitedPlayerId"
+   }
+  ],
+  "rva": 15527176
+ },
+ {
+  "service": "MatchmakingRemoteService",
+  "wire_service": "MatchmakingRemoteService",
+  "method": "CreateLobby",
+  "wire_method": "createLobby",
+  "return": "Lobby",
+  "params": [
+   {
+    "type": "string",
+    "name": "name"
+   },
+   {
+    "type": "LobbyType",
+    "name": "lobbyType"
+   },
+   {
+    "type": "int",
+    "name": "maxMembers"
+   }
+  ],
+  "rva": 15527416
+ },
+ {
+  "service": "MatchmakingRemoteService",
+  "wire_service": "MatchmakingRemoteService",
+  "method": "SetLobbyData",
+  "wire_method": "setLobbyData",
+  "return": "void",
+  "params": [
+   {
+    "type": "Dictionary",
+    "name": "data"
+   }
+  ],
+  "rva": 15527844
+ },
+ {
+  "service": "MatchmakingRemoteService",
+  "wire_service": "MatchmakingRemoteService",
+  "method": "GetGameServerDetails",
+  "wire_method": "getGameServerDetails",
+  "return": "GameServerDetails",
+  "params": [
+   {
+    "type": "string",
+    "name": "gameServerId"
+   }
+  ],
+  "rva": 15528084
+ },
+ {
+  "service": "MatchmakingRemoteService",
+  "wire_service": "MatchmakingRemoteService",
+  "method": "SetLobbyType",
+  "wire_method": "setLobbyType",
+  "return": "void",
+  "params": [
+   {
+    "type": "LobbyType",
+    "name": "lobbyType"
+   }
+  ],
+  "rva": 15528360
+ },
+ {
+  "service": "MatchmakingRemoteService",
+  "wire_service": "MatchmakingRemoteService",
+  "method": "RequestLobbyList",
+  "wire_method": "requestLobbyList",
+  "return": "Lobby[]",
+  "params": [
+   {
+    "type": "LobbyDistanceFilter",
+    "name": "distanceFilter"
+   },
+   {
+    "type": "Filter[]",
+    "name": "filters"
+   }
+  ],
+  "rva": 15528636
+ },
+ {
+  "service": "MatchmakingRemoteService",
+  "wire_service": "MatchmakingRemoteService",
+  "method": "GetGameServerPlayers",
+  "wire_method": "getGameServerPlayers",
+  "return": "Player[]",
+  "params": [
+   {
+    "type": "string",
+    "name": "gameServerId"
+   }
+  ],
+  "rva": 15529012
+ },
+ {
+  "service": "MatchmakingRemoteService",
+  "wire_service": "MatchmakingRemoteService",
+  "method": "SetLobbyGameServer",
+  "wire_method": "setLobbyGameServer",
+  "return": "void",
+  "params": [
+   {
+    "type": "string",
+    "name": "gameServerId"
+   }
+  ],
+  "rva": 15529304
+ },
+ {
+  "service": "MatchmakingRemoteService",
+  "wire_service": "MatchmakingRemoteService",
+  "method": "SetLobbyName",
+  "wire_method": "setLobbyName",
+  "return": "void",
+  "params": [
+   {
+    "type": "string",
+    "name": "name"
+   }
+  ],
+  "rva": 15529544
+ },
+ {
+  "service": "MatchmakingRemoteService",
+  "wire_service": "MatchmakingRemoteService",
+  "method": "RequestInternetServerList",
+  "wire_method": "requestInternetServerList",
+  "return": "GameServer[]",
+  "params": [
+   {
+    "type": "string",
+    "name": "map"
+   },
+   {
+    "type": "Nullable<byte>",
+    "name": "freePlayerSlots"
+   },
+   {
+    "type": "Nullable<byte>",
+    "name": "maxPlayers"
+   },
+   {
+    "type": "bool",
+    "name": "withPassword"
+   }
+  ],
+  "rva": 15529784
+ },
+ {
+  "service": "MatchmakingRemoteService",
+  "wire_service": "MatchmakingRemoteService",
+  "method": "GetLobbyOwner",
+  "wire_method": "getLobbyOwner",
+  "return": "Player",
+  "params": [
+   {
+    "type": "string",
+    "name": "lobbyId"
+   }
+  ],
+  "rva": 15530304
+ },
+ {
+  "service": "MatchmakingRemoteService",
+  "wire_service": "MatchmakingRemoteService",
+  "method": "LeaveLobby",
+  "wire_method": "leaveLobby",
+  "return": "void",
+  "params": [],
+  "rva": 15530580
+ },
+ {
+  "service": "MatchmakingRemoteService",
+  "wire_service": "MatchmakingRemoteService",
+  "method": "SetLobbyJoinable",
+  "wire_method": "setLobbyJoinable",
+  "return": "void",
+  "params": [
+   {
+    "type": "bool",
+    "name": "joinable"
+   }
+  ],
+  "rva": 15530736
+ },
+ {
+  "service": "MatchmakingRemoteService",
+  "wire_service": "MatchmakingRemoteService",
+  "method": "ChangeLobbyPlayerType",
+  "wire_method": "changeLobbyOtherPlayerType",
+  "return": "void",
+  "params": [
+   {
+    "type": "string",
+    "name": "playerId"
+   },
+   {
+    "type": "LobbyPlayerType",
+    "name": "playerType"
+   }
+  ],
+  "rva": 15531012
+ },
+ {
+  "service": "MatchmakingRemoteService",
+  "wire_service": "MatchmakingRemoteService",
+  "method": "SendLobbyChatMsg",
+  "wire_method": "sendLobbyChatMsg",
+  "return": "void",
+  "params": [
+   {
+    "type": "string",
+    "name": "message"
+   }
+  ],
+  "rva": 15531336
+ },
+ {
+  "service": "MatchmakingRemoteService",
+  "wire_service": "MatchmakingRemoteService",
+  "method": "KickPlayerFromLobby",
+  "wire_method": "kickPlayerFromLobby",
+  "return": "void",
+  "params": [
+   {
+    "type": "string",
+    "name": "kickedPlayerId"
+   }
+  ],
+  "rva": 15531576
+ },
+ {
+  "service": "MatchmakingRemoteService",
+  "wire_service": "MatchmakingRemoteService",
+  "method": "InvitePlayerToLobby",
+  "wire_method": "invitePlayerToLobbyAs",
+  "return": "void",
+  "params": [
+   {
+    "type": "string",
+    "name": "invitedPlayerId"
+   },
+   {
+    "type": "LobbyPlayerType",
+    "name": "playerType"
+   }
+  ],
+  "rva": 15531816
+ },
+ {
+  "service": "MatchmakingRemoteService",
+  "wire_service": "MatchmakingRemoteService",
+  "method": "RefuseInvitationToLobby",
+  "wire_method": "refuseInvitationToLobby",
+  "return": "void",
+  "params": [
+   {
+    "type": "string",
+    "name": "lobbyId"
+   }
+  ],
+  "rva": 15532140
+ },
+ {
+  "service": "MatchmakingRemoteService",
+  "wire_service": "MatchmakingRemoteService",
+  "method": "SetLobbyMaxMembers",
+  "wire_method": "setLobbyMaxMembers",
+  "return": "void",
+  "params": [
+   {
+    "type": "int",
+    "name": "maxMembers"
+   }
+  ],
+  "rva": 15532380
+ },
+ {
+  "service": "MatchmakingRemoteService",
+  "wire_service": "MatchmakingRemoteService",
+  "method": "CreateLobby",
+  "wire_method": "createLobbyWithSpectators",
+  "return": "Lobby",
+  "params": [
+   {
+    "type": "string",
+    "name": "name"
+   },
+   {
+    "type": "LobbyType",
+    "name": "lobbyType"
+   },
+   {
+    "type": "int",
+    "name": "maxMembers"
+   },
+   {
+    "type": "int",
+    "name": "maxSpectators"
+   }
+  ],
+  "rva": 15532656
+ },
+ {
+  "service": "MatchmakingRemoteService",
+  "wire_service": "MatchmakingRemoteService",
+  "method": "GetInvitesToLobby",
+  "wire_method": "getInvitesToLobby",
+  "return": "LobbyInvite[]",
+  "params": [],
+  "rva": 15533156
+ },
+ {
+  "service": "MatchmakingRemoteService",
+  "wire_service": "MatchmakingRemoteService",
+  "method": "SetLobbyPhotonGame",
+  "wire_method": "setLobbyPhotonGame",
+  "return": "void",
+  "params": [
+   {
+    "type": "PhotonGame",
+    "name": "photonGame"
+   }
+  ],
+  "rva": 15533364
+ },
+ {
+  "service": "MatchmakingRemoteService",
+  "wire_service": "MatchmakingRemoteService",
+  "method": "GetLobbyGameServer",
+  "wire_method": "getLobbyGameServer",
+  "return": "GameServerDetails",
+  "params": [
+   {
+    "type": "string",
+    "name": "lobbyId"
+   }
+  ],
+  "rva": 15533604
+ },
+ {
+  "service": "MatchmakingRemoteService",
+  "wire_service": "MatchmakingRemoteService",
+  "method": "RevokePlayerInvitationToLobby",
+  "wire_method": "revokePlayerInvitationToLobby",
+  "return": "void",
+  "params": [
+   {
+    "type": "string",
+    "name": "revokedPlayerId"
+   }
+  ],
+  "rva": 15533880
+ },
+ {
+  "service": "MatchmakingRemoteService",
+  "wire_service": "MatchmakingRemoteService",
+  "method": "DeleteLobbyData",
+  "wire_method": "deleteLobbyData",
+  "return": "void",
+  "params": [
+   {
+    "type": "string[]",
+    "name": "keys"
+   }
+  ],
+  "rva": 15534120
+ },
+ {
+  "service": "MatchmakingRemoteService",
+  "wire_service": "MatchmakingRemoteService",
+  "method": "GetLobby",
+  "wire_method": "getLobby",
+  "return": "Lobby",
+  "params": [
+   {
+    "type": "string",
+    "name": "lobbyId"
+   }
+  ],
+  "rva": 15534360
+ },
+ {
+  "service": "MatchmakingRemoteService",
+  "wire_service": "MatchmakingRemoteService",
+  "method": "JoinLobby",
+  "wire_method": "joinLobby",
+  "return": "Lobby",
+  "params": [
+   {
+    "type": "string",
+    "name": "lobbyId"
+   }
+  ],
+  "rva": 15534636
+ },
+ {
+  "service": "MatchmakingRemoteService",
+  "wire_service": "MatchmakingRemoteService",
+  "method": "GetLobbyPhotonGame",
+  "wire_method": "getLobbyPhotonGame",
+  "return": "PhotonGame",
+  "params": [
+   {
+    "type": "string",
+    "name": "lobbyId"
+   }
+  ],
+  "rva": 15534912
+ },
+ {
+  "service": "MatchmakingRemoteService",
+  "wire_service": "MatchmakingRemoteService",
+  "method": "SetLobbyMaxSpectators",
+  "wire_method": "setLobbyMaxSpectators",
+  "return": "void",
+  "params": [
+   {
+    "type": "int",
+    "name": "maxSpectators"
+   }
+  ],
+  "rva": 15535188
+ },
+ {
+  "service": "PlayerRemoteService",
+  "wire_service": "PlayerRemoteService",
+  "method": "SetPlayerAvatar",
+  "wire_method": "setPlayerAvatar",
+  "return": "string",
+  "params": [
+   {
+    "type": "byte[]",
+    "name": "avatar"
+   }
+  ],
+  "rva": 15535472
+ },
+ {
+  "service": "PlayerRemoteService",
+  "wire_service": "PlayerRemoteService",
+  "method": "GetCurrentPlayer",
+  "wire_method": "getPlayer",
+  "return": "Player",
+  "params": [],
+  "rva": 15535748
+ },
+ {
+  "service": "PlayerRemoteService",
+  "wire_service": "PlayerRemoteService",
+  "method": "SetPlayerFirebaseToken",
+  "wire_method": "setPlayerFirebaseToken",
+  "return": "void",
+  "params": [
+   {
+    "type": "string",
+    "name": "token"
+   }
+  ],
+  "rva": 15535940
+ },
+ {
+  "service": "PlayerRemoteService",
+  "wire_service": "PlayerRemoteService",
+  "method": "SetPlayerName",
+  "wire_method": "setPlayerName",
+  "return": "void",
+  "params": [
+   {
+    "type": "string",
+    "name": "newName"
+   }
+  ],
+  "rva": 15536180
+ },
+ {
+  "service": "PlayerRemoteService",
+  "wire_service": "PlayerRemoteService",
+  "method": "SetAwayStatus",
+  "wire_method": "setAwayStatus",
+  "return": "void",
+  "params": [],
+  "rva": 15536420
+ },
+ {
+  "service": "PlayerRemoteService",
+  "wire_service": "PlayerRemoteService",
+  "method": "SetOnlineStatus",
+  "wire_method": "setOnlineStatus",
+  "return": "void",
+  "params": [],
+  "rva": 15536576
+ },
+ {
+  "service": "PlayerRemoteService",
+  "wire_service": "PlayerRemoteService",
+  "method": "BanMe",
+  "wire_method": "banMe",
+  "return": "void",
+  "params": [
+   {
+    "type": "int",
+    "name": "code"
+   },
+   {
+    "type": "string",
+    "name": "reason"
+   }
+  ],
+  "rva": 15536732
+ },
+ {
+  "service": "PlayerStatsRemoteService",
+  "wire_service": "PlayerStatsRemoteService",
+  "method": "ResetStats",
+  "wire_method": "resetAllStats",
+  "return": "void",
+  "params": [],
+  "rva": 15537068
+ },
+ {
+  "service": "PlayerStatsRemoteService",
+  "wire_service": "PlayerStatsRemoteService",
+  "method": "GetPlayerStats",
+  "wire_method": "getPlayerStats",
+  "return": "Stats",
+  "params": [
+   {
+    "type": "string",
+    "name": "playerId"
+   }
+  ],
+  "rva": 15537224
+ },
+ {
+  "service": "PlayerStatsRemoteService",
+  "wire_service": "PlayerStatsRemoteService",
+  "method": "GetStats",
+  "wire_method": "getStats",
+  "return": "Stats",
+  "params": [],
+  "rva": 15537500
+ },
+ {
+  "service": "PlayerStatsRemoteService",
+  "wire_service": "PlayerStatsRemoteService",
+  "method": "StoreStats",
+  "wire_method": "storeStats",
+  "return": "void",
+  "params": [
+   {
+    "type": "StorePlayerStat[]",
+    "name": "storeStats"
+   },
+   {
+    "type": "StoreAchievement[]",
+    "name": "storeAchievements"
+   }
+  ],
+  "rva": 15537692
+ },
+ {
+  "service": "PlayerStatsRemoteService",
+  "wire_service": "PlayerStatsRemoteService",
+  "method": "GetGlobalStats",
+  "wire_method": "getGlobalStats",
+  "return": "PlayerStat[]",
+  "params": [
+   {
+    "type": "Nullable<int>",
+    "name": "historicDays"
+   }
+  ],
+  "rva": 15537976
+ },
+ {
+  "service": "StorageRemoteService",
+  "wire_service": "StorageRemoteService",
+  "method": "WriteFile",
+  "wire_method": "writeFile",
+  "return": "void",
+  "params": [
+   {
+    "type": "string",
+    "name": "filename"
+   },
+   {
+    "type": "byte[]",
+    "name": "file"
+   }
+  ],
+  "rva": 15538308
+ },
+ {
+  "service": "StorageRemoteService",
+  "wire_service": "StorageRemoteService",
+  "method": "DeleteFile",
+  "wire_method": "deleteFile",
+  "return": "void",
+  "params": [
+   {
+    "type": "string",
+    "name": "filename"
+   }
+  ],
+  "rva": 15538592
+ },
+ {
+  "service": "StorageRemoteService",
+  "wire_service": "StorageRemoteService",
+  "method": "ReadAllFiles",
+  "wire_method": "readAllFiles",
+  "return": "Storage[]",
+  "params": [],
+  "rva": 15538832
+ },
+ {
+  "service": "StorageRemoteService",
+  "wire_service": "StorageRemoteService",
+  "method": "ReadFile",
+  "wire_method": "readFile",
+  "return": "byte[]",
+  "params": [
+   {
+    "type": "string",
+    "name": "filename"
+   }
+  ],
+  "rva": 15539040
+ },
+ {
+  "service": "TestAuthRemoteService",
+  "wire_service": "TestAuthRemoteService",
+  "method": "Auth",
+  "wire_method": "auth",
+  "return": "string",
+  "params": [
+   {
+    "type": "string",
+    "name": "gameId"
+   },
+   {
+    "type": "string",
+    "name": "gameVersion"
+   },
+   {
+    "type": "Platform",
+    "name": "platform"
+   },
+   {
+    "type": "string",
+    "name": "token"
+   }
+  ],
+  "rva": 15539340
+ }
+]
