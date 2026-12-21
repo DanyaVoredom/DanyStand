@@ -145,17 +145,41 @@ class Handlers:
         return C.bv_long(int(time.time() * 1000))
 
     # ---- auth ----
-    def _issue_ticket(self, sess, key: str):
-        p = self.store.player_by_token(key)
+    def _ticket_for(self, sess, p):
         ticket = self.store.create_ticket(p["id"])
         sess.ticket_player = p["id"]
-        log.info("issued ticket for player %s (%s)", p["id"], p["name"])
+        sess.is_admin = bool(p.get("is_admin"))
+        log.info(
+            "issued ticket for player %s (%s)%s",
+            p["id"],
+            p["name"],
+            " [admin]" if sess.is_admin else "",
+        )
         return C.bv_str(ticket)
+
+    def _issue_ticket(self, sess, key: str):
+        return self._ticket_for(sess, self.store.player_by_token(key))
+
+    def _try_admin_login(self, sess, token: str):
+        if not token or not self.store.admin:
+            return None
+        nick = self.store.admin_nickname()
+        password = token
+        if ":" in token:
+            left, password = token.split(":", 1)
+            if nick and left != nick:
+                return None
+        if self.store.verify_admin(password):
+            return self.store.admin_player()
+        return None
 
     def auth_test(self, sess, req, params):
         # auth(gameId, gameVersion, platform, token)
         token = C.parse_str(params[3]) if len(params) > 3 else "test"
-        p = self.store.player_by_token(f"test:{token}")
+        admin = self._try_admin_login(sess, token or "")
+        if admin is not None:
+            log.info("admin login as %s", admin["name"])
+            return self._ticket_for(sess, admin)
         return self._issue_ticket(sess, f"test:{token}")
 
     def auth_google(self, sess, req, params):
@@ -209,7 +233,10 @@ class Handlers:
             )
         sess.player_id = p["id"]
         sess.authenticated = True
-        log.info("handshake ok: player %s", p["id"])
+        sess.is_admin = bool(p.get("is_admin"))
+        log.info(
+            "handshake ok: player %s%s", p["id"], " [admin]" if sess.is_admin else ""
+        )
         return C.bv_null()
 
     def logout(self, sess, req, params):
@@ -240,7 +267,9 @@ class Handlers:
     def set_player_name(self, sess, req, params):
         name = C.parse_str(params[0]) if params else ""
         p = self.store.get_player(sess.player_id) if sess.player_id else None
-        if p and name:
+        if p and name and p.get("is_admin") and name != p.get("name"):
+            log.info("admin %s rename blocked (requested %r)", p["id"], name)
+        elif p and name:
             p["name"] = name[:32]
             self.store.save()
             log.info("player %s renamed to %r", p["id"], p["name"])

@@ -31,6 +31,7 @@
 | Protobuf-схемы                                   | сгенерированы, компилируются                     | `server/proto/*.proto`, `server/proto_gen/*_pb2.py`, генератор `tools/gen_proto.py`                                                                 |
 | RPC-каталог                                      | 32 сервиса, 191 метод с wire-именами             | `analysis/rpc-catalog.json`                                                                                                                         |
 | RPC-прототип                                     | работает на симулированном клиенте               | `server/run.py`, `server/so2/*`, `tools/test_rpc_client.py`                                                                                         |
+| Админ-аккаунт                                    | готов (локально, в git не входит)                | ник `DanyaVoredom`, scrypt-хеш пароля в `server/data/admin.json`, управление `tools/admin.py`, вход через TestAuth token = пароль или `<ник>:<пароль>` |
 | Auth/handshake                                   | разобраны                                        | `analysis/01-protocol.md`                                                                                                                           |
 | Photon/PUN 1.96                                  | протокол и операции разобраны, сервер не написан | `analysis/02-photon.md`, декомпиляция в `/tmp/opencode/so2-research/pun196/`                                                                        |
 | rizin + rz-ghidra                                | собраны нативно, `pdg` работает                  | `/opt/rizin-full`, копия ELF без релокаций `/tmp/opencode/libil2cpp_rz.so`                                                                          |
@@ -67,6 +68,7 @@
 - `PlayerStatsRemoteService.getStats` -> `Stats` (115 базовых статов, список в `server/so2/handlers.py`); `storeStats`, `getPlayerStats`, `getGlobalStats`, `resetAllStats`.
 - `InventoryRemoteService.getPlayerInventory` -> `PlayerInventory{currencies, inventoryItems}`; `getInventoryItemDefinitions`, `getInventoryItemPropertyDefinitions`; в прототипе пока пустые списки предметов, валюты 101=10000, 102=1000.
 - `StorageRemoteService`: `readAllFiles`, `readFile`, `writeFile`, `deleteFile`.
+- Админ-аккаунт: в `server/so2/store.py` хранится один админ-игрок (`is_admin=true`, ник из `server/data/admin.json`). `tools/admin.py set-password <ник> <пароль>` пишет scrypt-хеш в `server/data/admin.json` (файл в `.gitignore`, пароль в коде/репозитории не хранится). Вход: `TestAuthRemoteService.auth(..., token)` с `token` = пароль или `<ник>:<пароль>`; далее обычный `protoHandshake`. Признак `is_admin` ставится в сессии и профиле; смена ника админа через `setPlayerName` игнорируется. Проверено на симулированном клиенте: вход по паролю и по `<ник>:<пароль>` даёт одного и того же игрока `DanyaVoredom`, неверный пароль создаёт обычного игрока.
 
 ### GameSettings и Photon
 

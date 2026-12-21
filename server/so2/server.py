@@ -19,6 +19,7 @@ class Session:
         self.player_id = None
         self.ticket_player = None
         self.authenticated = False
+        self.is_admin = False
         self.closed = False
 
     async def send_message(self, msg: rpc.ResponseMessage):
