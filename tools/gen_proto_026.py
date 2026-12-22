@@ -114,9 +114,23 @@ CONST_RE = re.compile(r"^\tpublic const int \w+ = (\d+);$")
 FIELD_RE = re.compile(
     r"^\tprivate (static )?(readonly )?(.+?) (\w+); // 0x[0-9A-Fa-f]+$"
 )
+PROP_RE = re.compile(r"^\tpublic (.+?) (\S+) \{ get; set; \}$")
 
 
 def parse_message(block):
+    """Field numbers from consts, member types from settable properties.
+
+    Properties are emitted in field declaration order and cover regular fields
+    as well as oneof members (whose storage is a shared `object` field), so the
+    n-th const pairs with the n-th `{ get; set; }` property.
+    """
+    numbers = [int(m.group(1)) for m in map(CONST_RE.match, block) if m]
+    prop_types = [m.group(1).strip() for m in map(PROP_RE.match, block) if m]
+    if numbers and len(numbers) == len(prop_types):
+        return [
+            {"number": n, "type": t, "name": f"p_{n}"}
+            for n, t in zip(numbers, prop_types)
+        ]
     fields = []
     cur = None
     for ln in block:

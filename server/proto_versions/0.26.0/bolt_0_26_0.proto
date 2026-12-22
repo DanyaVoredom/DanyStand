@@ -196,6 +196,7 @@ message GAEBAEBHCEBAAED {
 }
 
 message BHHECFBABDHGBHC {
+  string f_1 = 1;
   bytes f_2 = 2;
 }
 
@@ -206,6 +207,7 @@ message DDBAHDBEGCBHAHB {
 }
 
 message GEBDEFACAAGDFAB {
+  string f_1 = 1;
   bytes f_2 = 2;
 }
 
@@ -220,6 +222,7 @@ message ECBAFGADFGBCFCH {
 }
 
 message BEADAAHABBFECCA {
+  string f_1 = 1;
   bytes f_2 = 2;
 }
 
@@ -234,6 +237,7 @@ message DGACADHACGDAEFF {
 }
 
 message DDHGHBBDBEEHHCB {
+  string f_1 = 1;
   bytes f_2 = 2;
 }
 
@@ -248,6 +252,7 @@ message FDCHCFCEBHHECHA {
 }
 
 message BGAGECEAGEHDABG {
+  string f_1 = 1;
   bytes f_2 = 2;
 }
 
@@ -262,6 +267,7 @@ message ACHHAHDDEBFGGBC {
 }
 
 message ACFCFECCBABDAHB {
+  string f_1 = 1;
   bytes f_2 = 2;
 }
 
@@ -276,6 +282,7 @@ message FBACBDHDHHDHHAA {
 }
 
 message GDHBAEFAEAGABED {
+  string f_1 = 1;
   bytes f_2 = 2;
 }
 
@@ -290,6 +297,7 @@ message CDEDDGHHHGHCECG {
 }
 
 message DGGGFCEAGGCDABE {
+  string f_1 = 1;
   bytes f_2 = 2;
 }
 
@@ -937,7 +945,11 @@ message DBHGHFHEDDACABA {
 message HBFEBEDDAFFBEGC {
   string f_1 = 1;
   int32 f_2 = 2;
-  bytes f_7 = 7;
+  int32 f_3 = 3;
+  float f_4 = 4;
+  int64 f_5 = 5;
+  string f_6 = 6;
+  bool f_7 = 7;
 }
 
 message FHHEDGGHAFFBABF {
@@ -957,7 +969,14 @@ message BEGHFBCFBGDGFEC {
 message GBBHCEFCEGAGGFC {
   string f_1 = 1;
   int32 f_5 = 5;
-  bytes f_6 = 6;
+  int32 f_2 = 2;
+  float f_3 = 3;
+  string f_4 = 4;
+  FFFECBBEBFFDCFC f_6 = 6;
+}
+
+message FFFECBBEBFFDCFC {
+  repeated string f_1 = 1;
 }
 
 message EABGFHGAEGBFECH {
@@ -2027,7 +2046,8 @@ message EEEBHEECCGBAEGA {
 
 message EHHBBFGCEFHEBAE {
   bytes f_2 = 2;
-  bytes f_4 = 4;
+  int32 f_3 = 3;
+  bool f_4 = 4;
 }
 
 message HEEBECFGDGEHHBH {
