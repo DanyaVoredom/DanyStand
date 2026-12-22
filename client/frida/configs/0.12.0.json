@@ -1,0 +1,19 @@
+{
+  "version": "0.12.0",
+  "bots": false,
+  "tokenCtor": 16452940,
+  "resultSuccess": 14824988,
+  "providerBaseSignIn": 14823880,
+  "providerCallback": 14824032,
+  "boltManagerInstance": 14832768,
+  "boltPlayerApiInstance": 16388532,
+  "unityFrameAddr": 23862956,
+  "boltUnityInit": 23858012,
+  "googleSignIn": 14829004,
+  "accountClick": 14822532,
+  "accountClickSymbol": "Axlebolt.Standoff.Main.Account.AccountManager$$<Init>b__8_4",
+  "ipOffset": 16,
+  "dnsOffset": 24,
+  "accountManagerOffset": 64,
+  "ticketOffset": 168
+}
