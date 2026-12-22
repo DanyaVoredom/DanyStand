@@ -1,0 +1,129 @@
+syntax = "proto3";
+
+package v0_26_0_rpc;
+
+message FEAACCECCEAAHDC {
+  bytes f_1 = 1;
+  bytes f_2 = 2;
+  bytes f_3 = 3;
+}
+
+message BHABCBCCABFHDDF {
+  bytes f_1 = 1;
+  string f_2 = 2;
+}
+
+message FCCEBEHHDHEFFHG {
+  uint32 f_1 = 1;
+  bytes f_2 = 2;
+}
+
+message AEHDABFFHGBCCBF {
+  string f_1 = 1;
+  string f_2 = 2;
+  string f_3 = 3;
+  repeated BDHHDDGHBFAECBC f_4 = 4;
+  uint32 f_5 = 5;
+  FCCEBEHHDHEFFHG f_6 = 6;
+}
+
+message GCCHFAHGBADGHAA {
+  FFBCHHFHDFHFACD f_1 = 1;
+  GHEHEDCHDGHAEBF f_2 = 2;
+  FCCEBEHHDHEFFHG f_3 = 3;
+}
+
+message DHEADBFDFBBAFFD {
+  GCCHFAHGBADGHAA f_1 = 1;
+  string f_2 = 2;
+  int64 f_3 = 3;
+  repeated string f_4 = 4;
+  string f_5 = 5;
+  bool f_6 = 6;
+  string f_7 = 7;
+}
+
+message FFBCHHFHDFHFACD {
+  string f_1 = 1;
+  BBBGAFHCBHBBBGA f_2 = 2;
+  BDHHDDGHBFAECBC f_3 = 3;
+}
+
+message BBBGAFHCBHBBBGA {
+  int64 f_1 = 1;
+  int32 f_2 = 2;
+  map<string, string> f_3 = 3;
+}
+
+message GHEHEDCHDGHAEBF {
+  string f_1 = 1;
+  string f_2 = 2;
+  repeated BDHHDDGHBFAECBC f_3 = 3;
+  uint32 f_4 = 4;
+}
+
+message BDHHDDGHBFAECBC {
+  bool f_1 = 1;
+  repeated bytes f_2 = 2;
+  bytes f_3 = 3;
+}
+
+message DBDEGCFABEEHAEB {
+  string f_1 = 1;
+}
+
+message CEBHBHGHAEFFDEC {
+  repeated string f_1 = 1;
+}
+
+message GFHCECFHEAECDDH {
+  int32 f_1 = 1;
+}
+
+message EHFDAHAAFFGHAFE {
+  repeated int32 f_1 = 1;
+}
+
+message BECADAAEAFACCFE {
+  int64 f_1 = 1;
+}
+
+message ABGDHCHBCBBGAEF {
+  repeated int64 f_1 = 1;
+}
+
+message HDHAEECDBGHHCHE {
+  double f_1 = 1;
+}
+
+message BHCDCFDBGEACFAH {
+  repeated double f_1 = 1;
+}
+
+message BFAFFGBDCEHAEEC {
+  float f_1 = 1;
+}
+
+message DHCFFBHDDAEEABF {
+  repeated float f_1 = 1;
+}
+
+message HECFGBACABFDGGD {
+  bool f_1 = 1;
+}
+
+message GEFDCEFEFGGGFCA {
+  repeated bool f_1 = 1;
+}
+
+message GCHGCEHBGHDHCGA {
+  bytes f_1 = 1;
+}
+
+message GAGHBAAFCEHFHDD {
+  bytes f_1 = 1;
+}
+
+message DHHFAHDBHHAHHCC {
+  int32 f_1 = 1;
+}
