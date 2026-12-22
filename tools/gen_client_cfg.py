@@ -30,6 +30,11 @@ BOTS_VERSIONS = {"0.11.0"}
 # offset 8, i.e. the Instance backing field) - see analysis/03-requirements...
 OVERRIDES = {
     "0.15.6": {"boltManagerInstance": 0x1F9F604},
+    # 0.10.11 has no BoltPlayerApi; BoltApi owns Instance, Dns, Ip and _ticket.
+    "0.10.11": {
+        "boltPlayerApiInstance": 0x1698690,
+        "unityFrameAddr": 0x149D878,
+    },
 }
 
 
@@ -108,7 +113,9 @@ def main():
 
     api = parse_class_fields(os.path.join(args.dump_dir, "dump.cs"), "BoltApi")
     mgr = parse_class_fields(os.path.join(args.dump_dir, "dump.cs"), "BoltManager")
-    player = parse_class_fields(os.path.join(args.dump_dir, "dump.cs"), "BoltPlayerApi")
+    player = parse_class_fields(
+        os.path.join(args.dump_dir, "dump.cs"), "BoltPlayerApi"
+    ) or parse_class_fields(os.path.join(args.dump_dir, "dump.cs"), "BoltApi")
     cfg["ipOffset"] = api.get("<Ip>k__BackingField")
     cfg["dnsOffset"] = api.get("<Dns>k__BackingField")
     cfg["accountManagerOffset"] = mgr.get("_accountManager")

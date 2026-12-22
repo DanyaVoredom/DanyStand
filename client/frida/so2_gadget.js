@@ -279,7 +279,7 @@ function checkAuthSaved() {
     if (!inst.isNull()) {
       const ticket = inst.add(VERSION_CFG.ticketOffset).readPointer();
       if (!ticket.isNull()) {
-        const len = ticket.add(0x10).readS32();
+        const len = ticket.add(2 * VERSION_CFG.ptrSize).readS32();
         if (len > 0) {
           log("auth confirmed, ticket len=" + len);
           authSaved = true;
