@@ -896,6 +896,15 @@ class Handlers:
         # Real InventoryId values extracted from the 0.11.0 OBB assets.
         for skin_id, name, _weapon, coll, rarity, _st in SKINS:
             defs.append(self._make_item_def(skin_id, name, coll, rarity=rarity))
+        for def_id, name, value in (
+            (109, "Veteran 2019 Bronze", 3),
+            (110, "Veteran 2019 Silver", 4),
+            (111, "Veteran 2019 Gold", 5),
+            (112, "Veteran 2019 Platinum", 6),
+        ):
+            defs.append(
+                self._make_item_def(def_id, name, 7, rarity=value, can_be_traded=False)
+            )
         return defs
 
     def get_item_definitions(self, sess, req, params):
@@ -1200,6 +1209,79 @@ class Handlers:
         if not recipe.startswith("RECIPE_"):
             log.info("exchange %s ignored recipe=%r ids=%s", p["id"], recipe, input_ids)
             return C.bv_msg(bolt.ExchangeResult())
+
+        veteran_rewards = {
+            "RECIPE_MEDAL_VETERAN2019_BRONZE": (109, None),
+            "RECIPE_MEDAL_VETERAN2019_SILVER": (110, 109),
+            "RECIPE_MEDAL_VETERAN2019_GOLD": (111, 110),
+            "RECIPE_MEDAL_VETERAN2019_PLATINUM": (112, 111),
+        }
+        if recipe in veteran_rewards:
+            reward_id, required_def = veteran_rewards[recipe]
+            items = p.setdefault("items", [])
+            owned_ids = {int(it.get("def_id", 0)) for it in items}
+            if any(d in owned_ids for d in range(reward_id, 113)):
+                log.info(
+                    "exchange %s recipe=%s: veteran medal already owned",
+                    p["id"],
+                    recipe,
+                )
+                return C.bv_msg(bolt.ExchangeResult())
+            if required_def is not None:
+                consumed = None
+                wanted_ids = {int(x) for x in input_ids}
+                for it in list(items):
+                    if (
+                        int(it.get("id", 0)) in wanted_ids
+                        and int(it.get("def_id", 0)) == required_def
+                    ):
+                        consumed = it
+                        items.remove(it)
+                        break
+                if consumed is None:
+                    log.info(
+                        "exchange %s recipe=%s: required medal %s not found in %s",
+                        p["id"],
+                        recipe,
+                        required_def,
+                        input_ids,
+                    )
+                    self.store.save()
+                    return C.bv_msg(bolt.ExchangeResult())
+            now = int(time.time() * 1000)
+            item_id = int(self.store.data.get("next_item", 1))
+            self.store.data["next_item"] = item_id + 1
+            new_item = {
+                "id": item_id,
+                "def_id": int(reward_id),
+                "quantity": 1,
+                "flags": 2,
+                "date": now,
+            }
+            items.append(new_item)
+            self.store.save()
+            log.info(
+                "exchange player=%s recipe=%r inputs=%s -> medal def %s (item %s)",
+                p["id"],
+                recipe,
+                input_ids,
+                reward_id,
+                item_id,
+            )
+            return C.bv_msg(
+                bolt.ExchangeResult(
+                    currencies=[],
+                    inventoryItems=[
+                        bolt.InventoryItem(
+                            id=item_id,
+                            itemDefinitionId=reward_id,
+                            quantity=1,
+                            flags=2,
+                            date=now,
+                        )
+                    ],
+                )
+            )
 
         recipe_def_id = 0
         try:
@@ -1992,9 +2074,7 @@ class Handlers:
             pp = self.store.get_player(pid)
             if pp is not None:
                 players.append(
-                    self._player_msg(
-                        pp, play_in_game=self._play_in_game_msg(lobby_id)
-                    )
+                    self._player_msg(pp, play_in_game=self._play_in_game_msg(lobby_id))
                 )
         return C.bv_msg_array(players)
 
@@ -2007,9 +2087,7 @@ class Handlers:
         if pp is None:
             return C.bv_null()
         return C.bv_msg(
-            self._player_msg(
-                pp, play_in_game=self._play_in_game_msg(lob.get("id", ""))
-            )
+            self._player_msg(pp, play_in_game=self._play_in_game_msg(lob.get("id", "")))
         )
 
     def _own_lobby(self, sess):
