@@ -21,6 +21,7 @@ class Session:
         self.authenticated = False
         self.is_admin = False
         self.closed = False
+        self.pending_events = []
 
     async def send_message(self, msg: rpc.ResponseMessage):
         data = msg.SerializeToString()
@@ -31,6 +32,17 @@ class Session:
         self.writer.write(C.frame(payload))
         await self.writer.drain()
 
+    async def flush_events(self):
+        if not self.pending_events or self.closed:
+            return
+        events, self.pending_events = self.pending_events, []
+        for msg in events:
+            try:
+                await self.send_message(msg)
+            except Exception:
+                self.closed = True
+                return
+
 
 class RpcServer:
     def __init__(self, handlers, host="0.0.0.0", port=2222):
@@ -38,12 +50,58 @@ class RpcServer:
         self.host = host
         self.port = port
         self.server = None
+        self.sessions = set()
+        self._current_session = None
+        try:
+            handlers.rpc_server = self
+        except Exception:
+            pass
+
+    def push_event(self, player_ids, listener, event, params):
+        wanted = set(player_ids or [])
+        if not wanted:
+            return
+        msg = C.make_event(listener, event, list(params or []))
+        loop = None
+        for s in list(self.sessions):
+            if s.closed or s.player_id not in wanted:
+                continue
+            s.pending_events.append(msg)
+            if s is not self._current_session:
+                if loop is None:
+                    try:
+                        loop = asyncio.get_running_loop()
+                    except Exception:
+                        loop = None
+                if loop is not None:
+                    loop.create_task(s.flush_events())
+
+    def push_event_to_all(self, listener, event, params):
+        ids = [s.player_id for s in self.sessions if s.player_id and not s.closed]
+        # dedupe while sending to every session (even multiple sessions per player)
+        if not ids:
+            return
+        msg = C.make_event(listener, event, list(params or []))
+        loop = None
+        for s in list(self.sessions):
+            if s.closed or not s.player_id:
+                continue
+            s.pending_events.append(msg)
+            if s is not self._current_session:
+                if loop is None:
+                    try:
+                        loop = asyncio.get_running_loop()
+                    except Exception:
+                        loop = None
+                if loop is not None:
+                    loop.create_task(s.flush_events())
 
     async def handle_client(
         self, reader: asyncio.StreamReader, writer: asyncio.StreamWriter
     ):
         peer = writer.get_extra_info("peername")
         sess = Session(reader, writer, peer)
+        self.sessions.add(sess)
         log.info("client connected: %s", peer)
         try:
             while True:
@@ -74,9 +132,14 @@ class RpcServer:
                     req.id,
                     [self._short(p) for p in req.params],
                 )
-                ret = self.handlers.dispatch(sess, req)
+                self._current_session = sess
+                try:
+                    ret = self.handlers.dispatch(sess, req)
+                finally:
+                    self._current_session = None
                 resp = C.make_response(req.id, ret)
                 await sess.send_message(resp)
+                await sess.flush_events()
         except asyncio.IncompleteReadError:
             pass
         except ConnectionResetError:
@@ -84,6 +147,7 @@ class RpcServer:
         except Exception:
             log.exception("connection error %s", peer)
         finally:
+            self.sessions.discard(sess)
             try:
                 writer.close()
                 await writer.wait_closed()

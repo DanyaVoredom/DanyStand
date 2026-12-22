@@ -8,7 +8,7 @@
 - Встроенное в приватный клиент чит-меню (не внешний оверлей).
 - По умолчанию все скины разблокированы.
 - Одиночный режим: свободное перемещение по карте без игроков и ботов.
-- Хостинг серверной части: `ssh fold` и/или `ssh j6` (записи в `~/.ssh/config`; fold проверен, j6 на проверке дал таймаут banner exchange).
+- Хостинг: `vpsru` (Debian 13, root, публичный IP `185.105.117.230`) проверен и задеплоен: `/opt/danystand` (venv `/opt/danystand/venv`, protobuf 7.37.1), systemd `danystand.service`, RPC TCP `185.105.117.230:2222`, Photon UDP `0.0.0.0:5055` (advertise `185.105.117.230:5055`). Привязка RPC только к публичному IP, т.к. `127.0.0.1:2222` на VPS занят sshd-session пользователя phone. Деплой: `python3 scripts/deploy_vps.py --public-ip 185.105.117.230` (данные только с `--with-data`). `fold`/`j6` по-прежнему недоступны (таймаут banner exchange).
 - Полный список требований, статус, результаты реверса и планы: `analysis/03-requirements-and-status.md`.
 
 ## Артефакты и факты
@@ -22,17 +22,19 @@
 
 ## Протокол (детали: analysis/01-protocol.md, analysis/02-photon.md)
 
-- RPC: plain TCP 2222, кадр = 4 байта BE длины + protobuf; ping = кадр длины 1, pong `00 00 00 01 01`. `RpcRequest{id,serviceName,methodName,params}`, `ResponseMessage{rpcResponse|eventResponse}`. Примитивы в `BinaryValue` упакованы в `axlebolt.rpc.{String,Integer,Long,Float,Double,Boolean,Byte,ByteArray,Enum,*Array}`, сообщения — сырыми байтами.
+- RPC: plain TCP 2222, кадр = 4 байта BE длины + protobuf; ping = кадр длины 1, pong `00 00 00 01 01`. `RpcRequest{id,serviceName,methodName,params}`, `ResponseMessage{rpcResponse|eventResponse}`. Примитивы в `BinaryValue` упакованы в `axlebolt.rpc.{String,Integer,Long,Float,Double,Boolean,Byte,ByteArray,Enum,*Array}`, сообщения — сырыми байтами. Массивы примитивов (например `int[]`) приходят в `BinaryValue.one` как `rpc.IntegerArray`; массивы сообщений (например `CurrencyAmount[]`) — в `BinaryValue.array` сырыми сообщениями.
 - В Python protobuf поле `return` нельзя задать через kwargs/attr: `getattr(rr, "return").CopyFrom(bv)`; имена полей в сгенерированных pb2 — camelCase (`isNull`, `serviceName`).
 - RPC-хосты клиента: `ams01..ams10.boltgaming.io` (10 IP) : 2222; литералы в `global-metadata.dat`.
 - Вход: TestAuth/GoogleAuth/FacebookAuth/GameCenterAuth -> ticket -> `protoHandshake(Handshake{ticket})`. В дампе только провайдеры Google/Facebook/GameCenter; Token-провайдера нет. `GoogleCredentialProvider.SignIn` RVA `0xD09168`, `GooglePlugin.SignIn` RVA `0xD093B8`. Флоу проверен симулированным клиентом на прототипе.
 - Админ-аккаунт: ник `DanyaVoredom`; пароль хранится только как scrypt-хеш в `server/data/admin.json` (gitignored), задаётся `python3 tools/admin.py set-password <ник> <пароль>`, проверка `python3 tools/admin.py verify <пароль>`. Вход в игре: TestAuth token = пароль или `<ник>:<пароль>`; игрок получает `is_admin=true`, `setPlayerName` для админа игнорируется.
 - GameSettings: `regions` (JSON `{"Servers":[{"Dns","Location","DisplayName","Ip","Online","Enabled"}]}`) задаёт адрес Photon (`Dns`), `ranked_client_matchmaking_config` (JSON: `SearchRange, CalibrationMathces, PlayerTTL, BanDurations, SearchRoomCreateInterval, SearchRoomSizeStep, SearchStepDelay, RequiredLevel`).
-- Photon: PUN 1.96, UDP 5055, appId-кандидат `d93f4564c41d463ed3d3cd207594ee1b`; `MatchmakingManager.ConnectTo` -> `PhotonAsync.Connect(server.Dns, 5055, appId, ApplicationManager.Version)`. EG UDP заголовок 12 байт (не 16, как в Plugin.Photon), payload `[0xF3, msgType]`, Protocol16; сервер ещё не написан.
+- Photon: PUN 1.96, UDP 5055, appId-кандидат `d93f4564c41d463ed3d3cd207594ee1b`; EG UDP заголовок 12 байт, payload `[0xF3, msgType]`, Protocol16. Сервер `server/so2/photon_server.py` (Connect/Init/Auth/JoinLobby/Create/Join/JoinRandom/RaiseEvent/Properties/FindFriends/GameList). Комнату с одним игроком через 1 с после создания добивает filler-актор `DanyaStand`, иначе клиентский `WaitOtherPlayers` (3-9 с) отменяет матч; при входе реального игрока filler удаляется.
 
 ## Команды
 
-- Прототип RPC-сервера: `cd server && python3 run.py --host 0.0.0.0 --port 2222 --photon-host <ip>`; данные в `server/data/players.json`; смоук: `python3 tools/test_rpc_client.py 127.0.0.1 2222`.
+- Прототип RPC-сервера: `cd server && python3 run.py --host 0.0.0.0 --port 2222 --photon-host <ip>`; данные в `server/data/players.json`; смоук: `python3 tools/test_rpc_client.py 127.0.0.1 2222`, `python3 tools/test_photon_client.py 127.0.0.1 5055`.
+- Публичный сервер: `185.105.117.230` (RPC 2222/TCP, Photon 5055/UDP), управление `ssh vpsru 'systemctl status danystand; journalctl -u danystand -n 50 --no-pager'`.
+- Сборка Frida-бандла: скопировать `client/frida/so2_gadget.js` в `/tmp/opencode/frida-build2/so2_gadget_src.js` с первой строкой `import Java from "frida-java-bridge";` и выполнить `./node_modules/.bin/esbuild so2_gadget_src.js --bundle --platform=neutral --format=iife --outfile=so2_gadget_compiled.js`; затем заменить `lib/arm64-v8a/libfrida-gadget.script.so` в APK, пропатчить metadata `tools/patch_client.py`, `zipalign -p -f 4`, подписать `apksigner` ключом `artifacts/keys/danystand.keystore` (alias/pass `danystand`).
 - Перегенерация схем/каталога: `python3 tools/gen_proto.py`, затем `python3 -m grpc_tools.protoc -I server/proto --python_out=server/proto_gen server/proto/axlebolt_rpc.proto server/proto/axlebolt_bolt.proto`.
 - Дизасм по RVA: `python3 tools/a64dis.py artifacts/apk-0.11.0/lib/arm64-v8a/libil2cpp.so <rva> --size 0x200`; поиск вызовов: `python3 tools/xrefs.py <elf> analysis/dump-0.11.0/dump.cs <rva...>`.
 - Декомпиляция: `PATH=/opt/rizin-full/bin:$PATH rizin -q -c 'e scr.color=false; s <rva>; af; pdg' /tmp/opencode/libil2cpp_rz.so`. Обычный `libil2cpp.so` в rizin зависает из-за ~450k релокаций; копия без релокаций делается обнулением `.rela.*` и DT_* тегов в `.dynamic`.
@@ -48,6 +50,7 @@
 
 ## Статус
 
-- Готово: дамп, proto+каталог, прототип RPC-сервера (проверен тестом), разбор auth/GameSettings/Photon, rizin+rz-ghidra, обновление инструментов.
-- Не сделано: Photon-сервер (EG UDP/Protocol16/комнаты/события), патч клиента (RPC-хост, обход Play Games через TokenCredential/TestAuth, подпись/установка), встроенное чит-меню, все скины, одиночный free roam, хостинг fold/j6, тест на реальном устройстве.
-- Следующее: реализовать Photon-сервер в `server/`, затем патч клиента и установка через `ssh termux` + `su`/`pm install`, проверить лог запросов реального клиента.
+- Готово: дамп, proto+каталог, RPC-сервер с лобби/кланом/чатами/инвентарём/кейсами, Photon-сервер с filler-актором, деплой на `vpsru` (`185.105.117.230`), патченный клиент DanyStand с Frida-входом по нику/паролю, авто-входом, встроенным чит-меню (3 пальца: бесконечные патроны, без отдачи, x2 время, заморозка таймера матча), все 164 скина из OBB выдаются автоматически, SQL-фильтр комнат и 4P-комнаты (дуэли через приватное лобби), free roam одиночным DeathMatch, OBB с привязанным счётчиком предметов (`artifacts/main.100.com.danystand.standoff2.obb`), установка APK+OBB на устройство. APK: `artifacts/patched/standoff2-0.11.0-private.apk` SHA256 `dfe221eec6d7e9c3fedccece39c7be851349f120f5956994aab687e85638dc6e`.
+- Store (`server/data/players.json`): только `dev` (ник `DanyaVoredom`, админ, клан `c_dev`), 164 уникальных скина + кейсы/боксы, лобби пустые. VPS store синхронизирован.
+- Не подтверждено пользователем в UI (он тестирует сам, игру не запускать): жест и диалог чит-меню, эффекты хуков, отображение всех скинов, старт матча из лобби после фикса stale-лобби, заморозка таймера, дуэли 1v1/2v2 с 2/4 игроками.
+- Следующее: дождаться теста пользователя, исправить замечания, закоммитить и запушить в `https://github.com/DanyaVoredom/DanyStand` (`main`).

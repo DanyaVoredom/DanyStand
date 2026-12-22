@@ -5,6 +5,7 @@ import hashlib
 import hmac
 import json
 import os
+import secrets
 import threading
 import time
 import uuid
@@ -27,6 +28,10 @@ class Store:
         self.data.setdefault("players", {})
         self.data.setdefault("tickets", {})
         self.data.setdefault("next_player", 1)
+        self.data.setdefault("clans", {})
+        self.data.setdefault("lobbies", {})
+        self.data.setdefault("next_item", 1)
+        self.data.setdefault("next_clan", 1)
         self.admin = None
         if os.path.exists(self.admin_path):
             try:
@@ -76,6 +81,61 @@ class Store:
                 if p.get("auth_key") == key:
                     return p
             p = self._new_player(key, name)
+            self.save()
+            return p
+
+    @staticmethod
+    def _hash_password(password: str, salt: bytes | None = None):
+        salt = salt or secrets.token_bytes(16)
+        dk = hashlib.scrypt(
+            password.encode("utf-8"), salt=salt, n=16384, r=8, p=1, dklen=32
+        )
+        return base64.b64encode(salt).decode(), base64.b64encode(dk).decode()
+
+    @staticmethod
+    def _check_password(password: str, cfg: dict) -> bool:
+        try:
+            salt = base64.b64decode(cfg["salt"])
+            expected = base64.b64decode(cfg["hash"])
+            dk = hashlib.scrypt(
+                password.encode("utf-8"),
+                salt=salt,
+                n=int(cfg.get("n", 16384)),
+                r=int(cfg.get("r", 8)),
+                p=int(cfg.get("p", 1)),
+                dklen=len(expected),
+            )
+            return hmac.compare_digest(dk, expected)
+        except Exception:
+            return False
+
+    def login_or_register(self, nickname: str, password: str):
+        """Login by nickname/password; register automatically if the nickname is new."""
+        nickname = (nickname or "").strip()[:32]
+        if not nickname or not password:
+            return None
+        key = "password:" + nickname.lower()
+        with self.lock:
+            for p in self.data["players"].values():
+                if p.get("auth_key") == key:
+                    if self._check_password(password, p.get("password", {})):
+                        return p
+                    return None
+            if any(
+                p.get("name", "").lower() == nickname.lower()
+                for p in self.data["players"].values()
+            ):
+                return None
+            salt, digest = self._hash_password(password)
+            p = self._new_player(key, nickname)
+            p["password"] = {
+                "algo": "scrypt",
+                "n": 16384,
+                "r": 8,
+                "p": 1,
+                "salt": salt,
+                "hash": digest,
+            }
             self.save()
             return p
 

@@ -14,3 +14,7 @@ __pycache__/
 .venv/
 *.log
 .DS_Store
+
+# Local tool and triage artifacts
+.serena/
+analysis/triage-login/

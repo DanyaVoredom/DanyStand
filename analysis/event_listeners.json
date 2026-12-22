@@ -1,0 +1,446 @@
+{
+ "IAdsRemoteEventListener": {
+  "listener": "AdsRemoteEventListener",
+  "rva": "0xad35d8",
+  "events": [
+   {
+    "method": "OnAdRewarded",
+    "event": "onAdRewarded",
+    "returns": "void",
+    "params": "CurrencyAmount[] rewardedCurrencies, InventoryItem[] rewardedItems, InventoryItem[] exchangeItems, CurrencyAmount[] exchangeCurrencies"
+   }
+  ]
+ },
+ "IClanMessagesRemoteEventListener": {
+  "listener": "ClanMessagesRemoteEventListener",
+  "rva": "0xad3610",
+  "events": [
+   {
+    "method": "OnIncomingClanChatMessage",
+    "event": "onIncomingClanChatMessage",
+    "returns": "void",
+    "params": "ClanUserMessage clanUserMessage"
+   }
+  ]
+ },
+ "IClansRemoteEventListener": {
+  "listener": "ClansRemoteEventListener",
+  "rva": "0xad3648",
+  "events": [
+   {
+    "method": "OnLeftFromClan",
+    "event": "onLeftFromClan",
+    "returns": "void",
+    "params": "OnLeftFromClan onLeftFromClan"
+   },
+   {
+    "method": "OnPlayerAttributesChanged",
+    "event": "onPlayerAttributesChanged",
+    "returns": "void",
+    "params": "OnPlayerAttributesChanged onPlayerAttributesChanged"
+   },
+   {
+    "method": "OnInviteRequestDeclined",
+    "event": "onInviteRequestDeclined",
+    "returns": "void",
+    "params": ""
+   },
+   {
+    "method": "OnPlayerAvatarChanged",
+    "event": "onPlayerAvatarChanged",
+    "returns": "void",
+    "params": "string playerId, string avatarId"
+   },
+   {
+    "method": "OnAssignedLeaderRoleEvent",
+    "event": "onAssignedLeaderRoleEvent",
+    "returns": "void",
+    "params": "OnAssignedLeaderRoleEvent onAssignedLeaderRoleEvent"
+   },
+   {
+    "method": "OnClanTagAndNameChanged",
+    "event": "onClanTagAndNameChanged",
+    "returns": "void",
+    "params": "OnClanTagAndNameChanged clanTagAndNameChanged"
+   },
+   {
+    "method": "OnClanMemberDeclinedRequest",
+    "event": "onClanMemberDeclinedRequest",
+    "returns": "void",
+    "params": ""
+   },
+   {
+    "method": "OnJoinRequestTaken",
+    "event": "OnJoinRequestTaken",
+    "returns": "void",
+    "params": "OnJoinRequestTakenEvent onJoinRequestTakenEvent"
+   },
+   {
+    "method": "OnPlayerNameChanged",
+    "event": "onPlayerNameChanged",
+    "returns": "void",
+    "params": "string playerId, string name"
+   },
+   {
+    "method": "OnJoinRequestCancelled",
+    "event": "OnJoinRequestCancelled",
+    "returns": "void",
+    "params": ""
+   },
+   {
+    "method": "OnInvitedToClanEvent",
+    "event": "OnInvitedToClanEvent",
+    "returns": "void",
+    "params": "OnInvitedToClanEvent onInvitedToClanEvent"
+   },
+   {
+    "method": "OnClanMembersCountIncreased",
+    "event": "onClanMembersCountIncreased",
+    "returns": "void",
+    "params": "OnClanMaxMembersCountIncreased onClanMaxMembersCountIncreased"
+   },
+   {
+    "method": "OnClanDescriptionChanged",
+    "event": "onClanDescriptionChanged",
+    "returns": "void",
+    "params": "string description"
+   },
+   {
+    "method": "OnKickedEvent",
+    "event": "onKickedEvent",
+    "returns": "void",
+    "params": "OnKickedEvent onKickedEvent"
+   },
+   {
+    "method": "OnKickedMember",
+    "event": "OnKickedMember",
+    "returns": "void",
+    "params": "OnKickedMemberEvent onKickedMemberEvent"
+   },
+   {
+    "method": "OnJoinRequestDeclined",
+    "event": "onJoinRequestDeclined",
+    "returns": "void",
+    "params": ""
+   },
+   {
+    "method": "OnClanAvatarChanged",
+    "event": "onClanAvatarChanged",
+    "returns": "void",
+    "params": "string avatarId, byte[] avatar"
+   },
+   {
+    "method": "OnInviteRequestCancelled",
+    "event": "OnInviteRequestCancelled",
+    "returns": "void",
+    "params": ""
+   },
+   {
+    "method": "OnClanTypeChanged",
+    "event": "onClanTypeChanged",
+    "returns": "void",
+    "params": "OnClanTypeChanged onClanTypeChanged"
+   },
+   {
+    "method": "OnOnlineStatusChanged",
+    "event": "onOnlineStatusChanged",
+    "returns": "void",
+    "params": "PlayerStatus onlineStatus"
+   },
+   {
+    "method": "OnReadClosedInviteRequest",
+    "event": "onReadClosedInviteRequest",
+    "returns": "void",
+    "params": ""
+   },
+   {
+    "method": "OnAssignedRoleEvent",
+    "event": "OnAssignedRoleEvent",
+    "returns": "void",
+    "params": "OnAssignedRoleEvent onAssignedRoleEvent"
+   },
+   {
+    "method": "OnMemberJoinedToClan",
+    "event": "OnMemberJoinedToClan",
+    "returns": "void",
+    "params": "OnMemberJoinedToClanEvent onMemberJoinedToClanEvent"
+   },
+   {
+    "method": "OnJoinedToClan",
+    "event": "OnJoinedToClan",
+    "returns": "void",
+    "params": "OnJoinedToClanEvent onJoinedToClanEvent"
+   }
+  ]
+ },
+ "IFriendsRemoteEventListener": {
+  "listener": "FriendsRemoteEventListener",
+  "rva": "0xad3680",
+  "events": [
+   {
+    "method": "OnNewFriendshipRequest",
+    "event": "onNewFriendshipRequest",
+    "returns": "void",
+    "params": "PlayerFriend friend"
+   },
+   {
+    "method": "OnFriendAvatarChanged",
+    "event": "onFriendAvatarChanged",
+    "returns": "void",
+    "params": "string friendId, string avatarId"
+   },
+   {
+    "method": "OnPlayerAttributesChanged",
+    "event": "onPlayerAttributesChanged",
+    "returns": "void",
+    "params": "OnPlayerAttributesChanged onPlayerAttributesChanged"
+   },
+   {
+    "method": "OnPlayerStatusChanged",
+    "event": "onPlayerStatusChanged",
+    "returns": "void",
+    "params": "string friendId, PlayerStatus newStatus"
+   },
+   {
+    "method": "OnFriendAdded",
+    "event": "onFriendAdded",
+    "returns": "void",
+    "params": "PlayerFriend friend"
+   },
+   {
+    "method": "OnFriendRemoved",
+    "event": "onFriendRemoved",
+    "returns": "void",
+    "params": "string friendId"
+   },
+   {
+    "method": "OnRevokeFriendshipRequest",
+    "event": "onRevokeFriendshipRequest",
+    "returns": "void",
+    "params": "string friendId"
+   },
+   {
+    "method": "OnFriendNameChanged",
+    "event": "onFriendNameChanged",
+    "returns": "void",
+    "params": "string friendId, string newName"
+   }
+  ]
+ },
+ "IGlobalChatRemoteEventListener": {
+  "listener": "GlobalChatRemoteEventListener",
+  "rva": "0xad36b8",
+  "events": [
+   {
+    "method": "OnIncomingGlobalChatMessage",
+    "event": "onIncomingGlobalChatMessage",
+    "returns": "void",
+    "params": "GlobalChatUserMessage message"
+   }
+  ]
+ },
+ "IMarketplaceRemoteEventListener": {
+  "listener": "MarketplaceRemoteEventListener",
+  "rva": "0xad36f0",
+  "events": [
+   {
+    "method": "OnPlayerRequestOpened",
+    "event": "onPlayerRequestOpened",
+    "returns": "void",
+    "params": "OnPlayerRequestOpenedEvent openRequestEvent"
+   },
+   {
+    "method": "OnPlayerRequestClosed",
+    "event": "onPlayerRequestClosed",
+    "returns": "void",
+    "params": "OnPlayerRequestClosedEvent closedRequestEvent"
+   },
+   {
+    "method": "OnTradeUpdated",
+    "event": "onTradeUpdated",
+    "returns": "void",
+    "params": "OnTradeUpdatedEvent tradeUpdatedEvent"
+   },
+   {
+    "method": "OnTradeRequestOpened",
+    "event": "onTradeRequestOpened",
+    "returns": "void",
+    "params": "OnTradeRequestOpenedEvent openedEvent"
+   },
+   {
+    "method": "OnTradeRequestClosed",
+    "event": "onTradeRequestClosed",
+    "returns": "void",
+    "params": "OnTradeRequestClosedEvent closedEvent"
+   }
+  ]
+ },
+ "IMatchmakingRemoteEventListener": {
+  "listener": "MatchmakingRemoteEventListener",
+  "rva": "0xad3728",
+  "events": [
+   {
+    "method": "OnLobbyDataChanged",
+    "event": "onLobbyDataChanged",
+    "returns": "void",
+    "params": "Dictionary data"
+   },
+   {
+    "method": "OnNewPlayerJoinedLobby",
+    "event": "onNewPlayerJoinedLobby",
+    "returns": "void",
+    "params": "PlayerFriend newPlayer"
+   },
+   {
+    "method": "OnLobbyJoinableChanged",
+    "event": "onLobbyJoinableChanged",
+    "returns": "void",
+    "params": "bool joinable"
+   },
+   {
+    "method": "OnNewSpectatorJoinedLobby",
+    "event": "onNewSpectatorJoinedLobby",
+    "returns": "void",
+    "params": "PlayerFriend newSpectator"
+   },
+   {
+    "method": "OnLobbyPhotonGameChanged",
+    "event": "onLobbyPhotonGameChanged",
+    "returns": "void",
+    "params": "PhotonGame photonGame"
+   },
+   {
+    "method": "OnLobbyChatMessage",
+    "event": "onLobbyChatMessage",
+    "returns": "void",
+    "params": "string playerId, string message"
+   },
+   {
+    "method": "OnLobbyPlayerTypeChanged",
+    "event": "onLobbyPlayerTypeChanged",
+    "returns": "void",
+    "params": "string playerId, LobbyPlayerType playerType"
+   },
+   {
+    "method": "OnNewPlayerInvitedToLobby",
+    "event": "onNewPlayerInvitedToLobby",
+    "returns": "void",
+    "params": "string inviteSenderId, PlayerFriend newPlayer"
+   },
+   {
+    "method": "OnReceivedSpectatorInviteToLobby",
+    "event": "onReceivedSpectatorInviteToLobby",
+    "returns": "void",
+    "params": "PlayerFriend inviteSender, string lobbyId"
+   },
+   {
+    "method": "OnLobbyMaxSpectatorsChanged",
+    "event": "onLobbyMaxSpectatorsChanged",
+    "returns": "void",
+    "params": "byte maxSpectators"
+   },
+   {
+    "method": "OnLobbyTypeChanged",
+    "event": "onLobbyTypeChanged",
+    "returns": "void",
+    "params": "LobbyType lobbyType"
+   },
+   {
+    "method": "OnLobbyNameChanged",
+    "event": "onLobbyNameChanged",
+    "returns": "void",
+    "params": "string name"
+   },
+   {
+    "method": "OnLobbyOwnerChanged",
+    "event": "onLobbyOwnerChanged",
+    "returns": "void",
+    "params": "string lobbyOwnerId"
+   },
+   {
+    "method": "OnPlayerKickedFromLobby",
+    "event": "onPlayerKickedFromLobby",
+    "returns": "void",
+    "params": "string kickInitiatorId, string kickedPlayerId"
+   },
+   {
+    "method": "OnNewSpectatorInvitedToLobby",
+    "event": "onNewSpectatorInvitedToLobby",
+    "returns": "void",
+    "params": "string inviteSenderId, PlayerFriend newSpectator"
+   },
+   {
+    "method": "OnLobbyMaxMembersChanged",
+    "event": "onLobbyMaxMembersChanged",
+    "returns": "void",
+    "params": "byte maxMembers"
+   },
+   {
+    "method": "OnReceivedInviteToLobby",
+    "event": "onReceivedInviteToLobby",
+    "returns": "void",
+    "params": "PlayerFriend inviteSender, string lobbyId"
+   },
+   {
+    "method": "OnPlayerLeftLobby",
+    "event": "onPlayerLeftLobby",
+    "returns": "void",
+    "params": "string leftPlayerId"
+   },
+   {
+    "method": "OnLobbyGameServerChanged",
+    "event": "onLobbyGameServerChanged",
+    "returns": "void",
+    "params": "GameServer gameServer"
+   },
+   {
+    "method": "OnRevokeInviteToLobby",
+    "event": "onRevokeInviteToLobby",
+    "returns": "void",
+    "params": "string inviteSenderId, string invitedPlayerId"
+   },
+   {
+    "method": "OnRefuseInviteToLobby",
+    "event": "onRefuseInviteToLobby",
+    "returns": "void",
+    "params": "string inviteSenderId, string invitedPlayerId"
+   }
+  ]
+ },
+ "IMessagesRemoteEventListener": {
+  "listener": "MessagesRemoteEventListener",
+  "rva": "0xad3760",
+  "events": [
+   {
+    "method": "OnMsgFromFriend",
+    "event": "onMsgFromFriend",
+    "returns": "void",
+    "params": "UserMessage userMessage"
+   }
+  ]
+ },
+ "IOfferWallRemoteEventListener": {
+  "listener": "OfferWallRemoteEventListener",
+  "rva": "0xad37d0",
+  "events": [
+   {
+    "method": "OnOfferWallRewarded",
+    "event": "onOfferWallRewarded",
+    "returns": "void",
+    "params": "CurrencyAmount[] rewardedCurrencies"
+   }
+  ]
+ },
+ "IPlayerStatsRemoteEventListener": {
+  "listener": "PlayerStatsRemoteEventListener",
+  "rva": "0xad3808",
+  "events": [
+   {
+    "method": "OnStatsUpdated",
+    "event": "onStatsUpdated",
+    "returns": "void",
+    "params": "PlayerStat[] updatedStats"
+   }
+  ]
+ }
+}
