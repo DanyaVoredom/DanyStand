@@ -84,6 +84,32 @@ const NATIVE = {
   googleReplacement: null,
 };
 
+
+const BOTS = {
+  active: false,
+  spawned: false,
+  gameStartAt: 0,
+  playerManager: null,
+  lastController: null,
+  spawnCtx: null,
+  gameController: null,
+  netPeer: null,
+  clsPhotonPlayer: null,
+  clsPlayerInputs: null,
+  clsAimControlCmd: null,
+  hooksInstalled: false,
+  bots: [],
+  nextFakeId: 31001,
+  logCount: 0,
+};
+
+function botsLog(msg) {
+  if (BOTS.logCount < 200) {
+    BOTS.logCount++;
+    log("[bots] " + msg);
+  }
+}
+
 let currentToken = loadSavedToken();
 let savedToken = currentToken !== null;
 let triggerPending = false;
@@ -254,6 +280,11 @@ function onUnityFrame() {
   if (authWatchActive) {
     checkAuthSaved();
   }
+  try {
+    tickBots();
+  } catch (e) {
+    if (BOTS.logCount < 200) botsLog("tickBots outer error " + e);
+  }
 }
 
 
@@ -292,6 +323,418 @@ function triggerLogin() {
     triggerPending = false;
   }
   triggering = false;
+}
+
+
+function initBotsNative(base, exps, classFromName, getAssemblies, assemblyGetImage, domainGet) {
+  if (BOTS.hooksInstalled) return;
+  try {
+    if (!exps["il2cpp_class_get_field_from_name"] || !exps["il2cpp_field_static_get_value"]) {
+      botsLog("missing il2cpp field APIs");
+      return;
+    }
+    const fieldFromName = new NativeFunction(
+      exps["il2cpp_class_get_field_from_name"],
+      "pointer",
+      ["pointer", "pointer", "pointer"],
+    );
+    const fieldStaticGetValue = new NativeFunction(
+      exps["il2cpp_field_static_get_value"],
+      "void",
+      ["pointer", "pointer"],
+    );
+    const clsPhotonNetwork = findClass(
+      classFromName, getAssemblies, assemblyGetImage, domainGet, "", "PhotonNetwork",
+    );
+    BOTS.clsPhotonPlayer = findClass(
+      classFromName, getAssemblies, assemblyGetImage, domainGet, "", "PhotonPlayer",
+    );
+    BOTS.clsPlayerInputs = findClass(
+      classFromName, getAssemblies, assemblyGetImage, domainGet,
+      "Axlebolt.Standoff.Player", "PlayerInputs",
+    );
+    BOTS.clsAimControlCmd = findClass(
+      classFromName, getAssemblies, assemblyGetImage, domainGet,
+      "Axlebolt.Standoff.Player.Aim", "AimControlCmd",
+    );
+    if (!clsPhotonNetwork || !BOTS.clsPhotonPlayer || !BOTS.clsPlayerInputs || !BOTS.clsAimControlCmd) {
+      botsLog("class lookup failed");
+      return;
+    }
+    const peerField = fieldFromName(
+      clsPhotonNetwork, Memory.allocUtf8String("networkingPeer"), ptr(0),
+    );
+    if (!peerField || peerField.isNull()) {
+      botsLog("networkingPeer field not found");
+      return;
+    }
+    BOTS.netPeerField = peerField;
+    BOTS.fieldStaticGetValue = fieldStaticGetValue;
+    const tmp = Memory.alloc(8);
+    fieldStaticGetValue(peerField, tmp);
+    BOTS.netPeer = tmp.readPointer();
+
+    const F = {};
+    F.playerCtor = new NativeFunction(base.add(0x125e078), "void", ["pointer", "int", "int", "pointer", "pointer"]);
+    F.setHealth = new NativeFunction(base.add(0xdf5f14), "void", ["pointer", "int", "pointer"]);
+    F.setArmor = new NativeFunction(base.add(0xdf634c), "void", ["pointer", "int", "pointer"]);
+    F.setHelmet = new NativeFunction(base.add(0xdf66e0), "void", ["pointer", "int", "pointer"]);
+    F.setUntouchable = new NativeFunction(base.add(0xdf67f8), "void", ["pointer", "int", "pointer"]);
+    F.setTeam = new NativeFunction(base.add(0xc6ebe4), "void", ["pointer", "int", "pointer"]);
+    F.setUid = new NativeFunction(base.add(0xc6ecc4), "void", ["pointer", "pointer", "pointer"]);
+    F.setClanTag = new NativeFunction(base.add(0xc6ee40), "void", ["pointer", "pointer", "pointer"]);
+    F.setIsBot = new NativeFunction(base.add(0xc6eef0), "void", ["pointer", "int", "pointer"]);
+    F.setIsFromLobby = new NativeFunction(base.add(0xc6efbc), "void", ["pointer", "int", "pointer"]);
+    F.addNewPlayer = new NativeFunction(base.add(0xeafbf4), "void", ["pointer", "int", "pointer", "pointer"]);
+    F.registerPhotonView = new NativeFunction(base.add(0xebed10), "void", ["pointer", "pointer", "pointer"]);
+    F.getFreeId = new NativeFunction(base.add(0xdfc0b8), "pointer", ["pointer", "int", "pointer"]);
+    F.getFromPool = new NativeFunction(base.add(0xdfc900), "pointer", [
+      "pointer", "pointer", "float", "float", "float",
+      "float", "float", "float", "float", "pointer",
+    ]);
+    F.inputsCtor = new NativeFunction(base.add(0xdfa988), "void", ["pointer", "pointer"]);
+    F.aimCmdCtor = new NativeFunction(base.add(0xe1fe84), "void", ["pointer", "pointer"]);
+    F.setInputs = new NativeFunction(base.add(0xdf909c), "void", ["pointer", "pointer", "float", "pointer"]);
+    F.isDead = new NativeFunction(base.add(0xdfa590), "bool", ["pointer", "pointer"]);
+    F.getPlayerList = new NativeFunction(base.add(0x1251338), "pointer", ["pointer"]);
+    F.getPos = new NativeFunction(base.add(0x1c9fbe4), "void", ["pointer", "pointer", "pointer"]);
+    F.getRot = new NativeFunction(base.add(0x1ca0520), "void", ["pointer", "pointer", "pointer"]);
+    F.lookAt = new NativeFunction(base.add(0x1ca0f84), "void", [
+      "pointer", "pointer", "float", "float", "float", "pointer",
+    ]);
+    F.getTransform = new NativeFunction(base.add(0xdf817c), "pointer", ["pointer", "pointer"]);
+    F.weaponSet = new NativeFunction(base.add(0xcd3864), "void", ["pointer", "int", "int", "pointer"]);
+    F.stringNew = NATIVE.stringNew;
+    BOTS.F = F;
+
+    Interceptor.attach(base.add(0xdfc900), {
+      onEnter: function (args) {
+        BOTS.playerManager = args[0];
+      },
+    });
+    Interceptor.attach(base.add(0xdf75f4), {
+      onEnter: function (args) {
+        const ctrl = args[0];
+        if (BOTS.spawnCtx && !ctrl.isNull()) {
+          BOTS.lastController = ctrl;
+          const ctx = BOTS.spawnCtx;
+          try {
+            ctrl.add(0x100).writeS32(ctx.fakeId);
+            ctrl.add(0x104).writeS32(ctx.viewId);
+            ctrl.add(0x108).writePointer(ctx.fakePlayer);
+            const pv = ctrl.add(0xf8).readPointer();
+            if (!pv.isNull()) {
+              pv.add(0x20).writeS32(ctx.fakeId);
+              pv.add(0x68).writeS32(ctx.viewId);
+              pv.add(0x6c).writeS32(ctx.viewId);
+            }
+          } catch (e) {
+            botsLog("pre-init fields error " + e);
+          }
+        }
+      },
+    });
+    Interceptor.attach(base.add(0xc9c220), {
+      onEnter: function (args) {
+        BOTS.gameController = args[0];
+        BOTS.active = true;
+        BOTS.gameStartAt = Date.now();
+        BOTS.spawned = false;
+        BOTS.bots = [];
+        botsLog("game started");
+      },
+    });
+    const stopGame = function () {
+      if (BOTS.active) botsLog("game stopped");
+      BOTS.active = false;
+      BOTS.bots = [];
+      BOTS.spawned = false;
+    };
+    Interceptor.attach(base.add(0xc9ddb8), { onEnter: stopGame });
+    Interceptor.attach(base.add(0xc6e180), { onEnter: stopGame });
+
+    BOTS.hooksInstalled = true;
+    botsLog("hooks installed");
+  } catch (e) {
+    botsLog("init error " + (e.stack || e));
+  }
+}
+
+function readVec3(addr) {
+  return { x: addr.readFloat(), y: addr.add(4).readFloat(), z: addr.add(8).readFloat() };
+}
+
+function getTransformPos(F, tr) {
+  const out = Memory.alloc(16);
+  F.getPos(tr, out, ptr(0));
+  return readVec3(out);
+}
+
+function getTransformQuat(F, tr) {
+  const out = Memory.alloc(16);
+  F.getRot(tr, out, ptr(0));
+  return {
+    x: out.readFloat(), y: out.add(4).readFloat(),
+    z: out.add(8).readFloat(), w: out.add(12).readFloat(),
+  };
+}
+
+function getTransformRot(F, ctrl) {
+  const tr = F.getTransform(ctrl, ptr(0));
+  if (!tr || tr.isNull()) return null;
+  const q = getTransformQuat(F, tr);
+  return Math.atan2(2 * (q.w * q.y + q.x * q.z), 1 - 2 * (q.y * q.y + q.z * q.z)) * 180 / Math.PI;
+}
+
+function refreshNetPeer() {
+  try {
+    if (BOTS.netPeerField && BOTS.fieldStaticGetValue) {
+      const tmp = Memory.alloc(8);
+      BOTS.fieldStaticGetValue(BOTS.netPeerField, tmp);
+      const p = tmp.readPointer();
+      if (p && !p.isNull()) BOTS.netPeer = p;
+    }
+  } catch (e) {
+    botsLog("refreshNetPeer error " + e);
+  }
+  return BOTS.netPeer;
+}
+
+function createFakePlayer(F, name, team) {
+  const id = BOTS.nextFakeId++;
+  const p = NATIVE.objectNew(BOTS.clsPhotonPlayer);
+  const nameObj = F.stringNew(Memory.allocUtf8String(name));
+  F.playerCtor(p, 0, id, nameObj, ptr(0));
+  const actorPtr = p.add(0x10);
+  const origActor = actorPtr.readS32();
+  actorPtr.writeS32(0);
+  try {
+    F.setHealth(p, 120, ptr(0));
+    F.setArmor(p, 100, ptr(0));
+    F.setHelmet(p, 1, ptr(0));
+    F.setUntouchable(p, 0, ptr(0));
+    F.setTeam(p, team, ptr(0));
+    F.setUid(p, F.stringNew(Memory.allocUtf8String("bot_" + id)), ptr(0));
+    F.setClanTag(p, F.stringNew(Memory.allocUtf8String("BOT")), ptr(0));
+    F.setIsBot(p, 1, ptr(0));
+    F.setIsFromLobby(p, 0, ptr(0));
+  } catch (e) {
+    botsLog("fake player props error " + e);
+  }
+  actorPtr.writeS32(origActor || id);
+  if (BOTS.netPeer && !BOTS.netPeer.isNull()) {
+    F.addNewPlayer(BOTS.netPeer, id, p, ptr(0));
+  }
+  return { id: id, player: p, name: name };
+}
+
+function makePlayerInputs(F) {
+  const inp = NATIVE.objectNew(BOTS.clsPlayerInputs);
+  F.inputsCtor(inp, ptr(0));
+  inp.add(0x10).writeFloat(0);
+  inp.add(0x14).writeFloat(0);
+  inp.add(0x18).writeU8(0);
+  inp.add(0x19).writeU8(0);
+  inp.add(0x1c).writeS32(-1);
+  inp.add(0x20).writeU8(0);
+  inp.add(0x21).writeU8(0);
+  inp.add(0x22).writeU8(0);
+  inp.add(0x23).writeU8(0);
+  inp.add(0x24).writeU8(0);
+  inp.add(0x25).writeU8(0);
+  inp.add(0x26).writeU8(0);
+  inp.add(0x28).writeFloat(0);
+  inp.add(0x2c).writeFloat(0);
+  inp.add(0x30).writeFloat(0);
+  inp.add(0x34).writeFloat(0);
+  inp.add(0x38).writeFloat(0);
+  return inp;
+}
+
+function spawnBot(team, pos, active, name, weaponId) {
+  const F = BOTS.F;
+  if (!F || !BOTS.playerManager || !BOTS.clsAimControlCmd) return null;
+  refreshNetPeer();
+  if (!BOTS.netPeer || BOTS.netPeer.isNull()) {
+    botsLog("networkingPeer not ready");
+    return null;
+  }
+  try {
+    const fake = createFakePlayer(F, name, team);
+    const viewId = fake.id * 1000 + 1;
+    const idPtr = F.getFreeId(BOTS.playerManager, team, ptr(0));
+    if (!idPtr || idPtr.isNull()) {
+      botsLog("GetFreeId failed");
+      return null;
+    }
+    BOTS.spawnCtx = { fakeId: fake.id, fakePlayer: fake.player, viewId: viewId };
+    BOTS.lastController = null;
+    const go = F.getFromPool(
+      BOTS.playerManager, idPtr,
+      pos.x, pos.y, pos.z,
+      0, 0, 0, 1,
+      ptr(0),
+    );
+    BOTS.spawnCtx = null;
+    const ctrl = BOTS.lastController;
+    if (!ctrl || ctrl.isNull()) {
+      botsLog("no controller captured for " + name);
+      return null;
+    }
+    const pv = ctrl.add(0xf8).readPointer();
+    if (!pv.isNull()) {
+      F.registerPhotonView(BOTS.netPeer, pv, ptr(0));
+    }
+    if (weaponId) {
+      const weaponry = ctrl.add(0x58).readPointer();
+      if (!weaponry.isNull()) {
+        try {
+          F.weaponSet(weaponry, weaponId, 0, ptr(0));
+        } catch (e) {
+          botsLog("set weapon error " + e);
+        }
+      }
+    }
+    const bot = {
+      ctrl: ctrl,
+      fake: fake,
+      inputs: active ? makePlayerInputs(F) : null,
+      active: active,
+      lastDirChange: 0,
+      dirX: 0,
+      dirZ: 0,
+      fireUntil: 0,
+    };
+    BOTS.bots.push(bot);
+    botsLog("spawned " + name + " active=" + active + " id=" + fake.id);
+    return bot;
+  } catch (e) {
+    BOTS.spawnCtx = null;
+    botsLog("spawn error " + (e.stack || e));
+    return null;
+  }
+}
+
+function countRealPlayers() {
+  try {
+    const F = BOTS.F;
+    if (!F) return 99;
+    const arr = F.getPlayerList(ptr(0));
+    if (!arr || arr.isNull()) return 0;
+    const n = arr.add(0x18).readS32();
+    let real = 0;
+    for (let i = 0; i < n; i++) {
+      const p = arr.add(0x20 + i * 8).readPointer();
+      if (!p || p.isNull()) continue;
+      const name = readIl2CppString(p.add(0x18).readPointer());
+      if (name === "DanyaStand") continue;
+      real++;
+    }
+    return real;
+  } catch (e) {
+    return 99;
+  }
+}
+
+function spawnSoloCompanions() {
+  const F = BOTS.F;
+  if (!F || !BOTS.playerManager || !BOTS.gameController) return;
+  refreshNetPeer();
+  if (countRealPlayers() > 1) {
+    botsLog("multiplayer room, local bots skipped");
+    return;
+  }
+  const localCtrl = BOTS.gameController.add(0x1c8).readPointer();
+  if (!localCtrl || localCtrl.isNull()) return;
+  const localTr = F.getTransform(localCtrl, ptr(0));
+  if (!localTr || localTr.isNull()) return;
+  const ppos = getTransformPos(F, localTr);
+  let localTeam = localCtrl.add(0x49).readByte();
+  if (localTeam !== 1 && localTeam !== 2) localTeam = 1;
+  const enemyTeam = localTeam === 1 ? 2 : 1;
+  // Statues: static character dummies near the player.
+  spawnBot(enemyTeam, { x: ppos.x + 3.0, y: ppos.y, z: ppos.z + 3.0 }, false, "Statue1", 0);
+  spawnBot(enemyTeam, { x: ppos.x - 3.0, y: ppos.y, z: ppos.z + 3.5 }, false, "Statue2", 0);
+  spawnBot(enemyTeam, { x: ppos.x + 4.0, y: ppos.y, z: ppos.z - 2.5 }, false, "Statue3", 0);
+  // Active bots: move, aim and fire.
+  spawnBot(enemyTeam, { x: ppos.x + 7.0, y: ppos.y, z: ppos.z + 5.0 }, true, "Bot1", 11);
+  spawnBot(enemyTeam, { x: ppos.x - 7.0, y: ppos.y, z: ppos.z + 5.0 }, true, "Bot2", 11);
+  for (let i = 0; i < BOTS.bots.length; i++) {
+    const b = BOTS.bots[i];
+    if (!b.active) continue;
+    try {
+      const tr = F.getTransform(b.ctrl, ptr(0));
+      if (tr && !tr.isNull()) F.lookAt(tr, localTr, 0, 1, 0, ptr(0));
+    } catch (e) {}
+  }
+}
+
+function tickBots() {
+  if (!BOTS.active || !BOTS.F) return;
+  if (!BOTS.spawned) {
+    if (Date.now() - BOTS.gameStartAt < 2200) return;
+    const gc0 = BOTS.gameController;
+    if (!gc0 || gc0.isNull()) return;
+    const lc0 = gc0.add(0x1c8).readPointer();
+    if (!lc0 || lc0.isNull()) return;
+    BOTS.spawned = true;
+    if (BOTS.playerManager) {
+      try {
+        spawnSoloCompanions();
+      } catch (e) {
+        botsLog("spawnSoloCompanions error " + (e.stack || e));
+      }
+    }
+    return;
+  }
+  if (!BOTS.bots.length) return;
+  const F = BOTS.F;
+  const gc = BOTS.gameController;
+  if (!gc || gc.isNull()) return;
+  const localCtrl = gc.add(0x1c8).readPointer();
+  if (!localCtrl || localCtrl.isNull()) return;
+  const localTr = F.getTransform(localCtrl, ptr(0));
+  if (!localTr || localTr.isNull()) return;
+  const ppos = getTransformPos(F, localTr);
+  const now = Date.now();
+  const dt = 0.05;
+  for (let i = 0; i < BOTS.bots.length; i++) {
+    const b = BOTS.bots[i];
+    if (!b.active || !b.inputs) continue;
+    try {
+      if (F.isDead(b.ctrl, ptr(0))) continue;
+      const tr = F.getTransform(b.ctrl, ptr(0));
+      if (!tr || tr.isNull()) continue;
+      const bpos = getTransformPos(F, tr);
+      const dx = ppos.x - bpos.x;
+      const dy = ppos.y - bpos.y;
+      const dz = ppos.z - bpos.z;
+      const flat = Math.sqrt(dx * dx + dz * dz);
+      if (!isFinite(flat) || flat > 200) continue;
+      const desiredYaw = Math.atan2(dx, dz) * 180 / Math.PI;
+      const desiredPitch = -Math.atan2(dy, Math.max(flat, 0.1)) * 180 / Math.PI;
+      const curYaw = getTransformRot(F, b.ctrl) || 0;
+      let dYaw = desiredYaw - curYaw;
+      while (dYaw > 180) dYaw -= 360;
+      while (dYaw < -180) dYaw += 360;
+      dYaw = Math.max(-12, Math.min(12, dYaw));
+      const dPitch = Math.max(-6, Math.min(6, desiredPitch));
+      const inp = b.inputs;
+      inp.add(0x10).writeFloat(flat < 4 ? Math.sin(now / 900 + i) * 0.8 : 0);
+      inp.add(0x14).writeFloat(flat > 5 ? 1.0 : (flat < 3 ? -0.4 : 0));
+      inp.add(0x20).writeU8(flat < 35 ? 1 : 0);
+      const shouldFire = flat < 30 && Math.abs(dYaw) < 25 && ((now + i * 170) % 900) < 260;
+      inp.add(0x21).writeU8(shouldFire ? 1 : 0);
+      inp.add(0x28).writeFloat(desiredYaw);
+      inp.add(0x2c).writeFloat(desiredPitch);
+      inp.add(0x30).writeFloat(0);
+      inp.add(0x34).writeFloat(dYaw);
+      inp.add(0x38).writeFloat(dPitch);
+      F.setInputs(b.ctrl, inp, dt, ptr(0));
+    } catch (e) {
+      botsLog("tick error " + e);
+    }
+  }
 }
 
 function initNative() {
@@ -438,6 +881,11 @@ function initNative() {
   );
   Interceptor.replace(base.add(0xd09168), NATIVE.googleReplacement);
   log("GoogleCredentialProvider.SignIn replaced");
+  try {
+    initBotsNative(base, exps, classFromName, getAssemblies, assemblyGetImage, domainGet);
+  } catch (e) {
+    log("initBotsNative error " + (e.stack || e));
+  }
   logLoadedModules();
   NATIVE.ready = true;
   log("native ready, savedToken=" + savedToken);
