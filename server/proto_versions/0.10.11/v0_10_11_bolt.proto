@@ -1,0 +1,553 @@
+syntax = "proto3";
+package so2v0_10_11.bolt;
+
+enum ClanType {
+  ClanType_Closed = 0;
+  ClanType_InviteOnly = 1;
+  ClanType_AnyoneCanJoin = 2;
+}
+
+enum ClanMemberRolePermission {
+  ClanMemberRolePermission_ChangeClanSettings = 0;
+  ClanMemberRolePermission_AcceptMember = 1;
+  ClanMemberRolePermission_InviteMember = 2;
+  ClanMemberRolePermission_KickMemberLess = 3;
+  ClanMemberRolePermission_KickMemberEqual = 4;
+  ClanMemberRolePermission_AssignRoleLess = 5;
+  ClanMemberRolePermission_AssignRoleEqual = 6;
+  ClanMemberRolePermission_CreateClanBattle = 7;
+  ClanMemberRolePermission_JoinClanBattle = 8;
+}
+
+enum Comparison {
+  Comparison_EqualToOrLessThan = 0;
+  Comparison_LessThan = 1;
+  Comparison_Equal = 2;
+  Comparison_GreaterThan = 3;
+  Comparison_EqualToOrGreaterThan = 4;
+  Comparison_NotEqual = 5;
+}
+
+enum Platform {
+  Platform_Unknown = 0;
+  Platform_Android = 1;
+  Platform_Ios = 2;
+}
+
+enum RelationshipStatus {
+  RelationshipStatus_None = 0;
+  RelationshipStatus_Blocked = 1;
+  RelationshipStatus_RequestRecipient = 2;
+  RelationshipStatus_Friend = 3;
+  RelationshipStatus_RequestInitiator = 4;
+  RelationshipStatus_Ignored = 5;
+}
+
+enum MessageStatus {
+  MessageStatus_Sent = 0;
+  MessageStatus_Received = 1;
+  MessageStatus_Read = 2;
+  MessageStatus_SentFailed = 3;
+}
+
+enum StoreCode {
+  StoreCode_GooglePlayStore = 0;
+  StoreCode_AppleAppStore = 1;
+  StoreCode_AmazonStore = 2;
+}
+
+enum PropertyType {
+  PropertyType_Int = 0;
+  PropertyType_Float = 1;
+  PropertyType_String = 2;
+  PropertyType_Boolean = 3;
+}
+
+enum PropertySetByType {
+  PropertySetByType_GameServer = 0;
+  PropertySetByType_OfficialGameServer = 1;
+  PropertySetByType_Client = 2;
+}
+
+enum MarketRequestType {
+  MarketRequestType_NoneType = 0;
+  MarketRequestType_SaleRequest = 1;
+  MarketRequestType_PurchaseRequest = 2;
+}
+
+enum ProcessingState {
+  ProcessingState_Creating = 0;
+  ProcessingState_Cancelling = 1;
+}
+
+enum ClosingReason {
+  ClosingReason_NoneReason = 0;
+  ClosingReason_SuccessTransaction = 1;
+  ClosingReason_NotEnoughFunds = 2;
+  ClosingReason_Cancelled = 3;
+  ClosingReason_SaleRequestNotFound = 4;
+}
+
+enum LobbyType {
+  LobbyType_Private = 0;
+  LobbyType_FriendsOnly = 1;
+  LobbyType_Public = 2;
+  LobbyType_Invisible = 3;
+}
+
+enum LobbyDistanceFilter {
+  LobbyDistanceFilter_Close = 0;
+  LobbyDistanceFilter_Default = 1;
+  LobbyDistanceFilter_Far = 2;
+  LobbyDistanceFilter_Worldwide = 3;
+}
+
+enum AuthType {
+  AuthType_Test = 0;
+  AuthType_Guest = 1;
+  AuthType_GooglePlay = 2;
+  AuthType_GameCenter = 3;
+  AuthType_Facebook = 4;
+}
+
+enum OnlineStatus {
+  OnlineStatus_StateOffline = 0;
+  OnlineStatus_StateOnline = 1;
+  OnlineStatus_StateBusy = 2;
+  OnlineStatus_StateAway = 3;
+  OnlineStatus_StateSnooze = 4;
+  OnlineStatus_StateLookingToTrade = 5;
+  OnlineStatus_StateLookingToPlay = 6;
+}
+
+enum StatDefType {
+  StatDefType_Int = 0;
+  StatDefType_Float = 1;
+  StatDefType_Avgrate = 2;
+}
+
+message UserEvent {
+  string category = 1;
+  string event = 2;
+  int32 value = 3;
+  bool increment = 4;
+  bool storeCountry = 5;
+}
+
+message Handshake {
+  string ticket = 1;
+}
+
+message AuthGoogle {
+  string gameId = 1;
+  string gameVersion = 2;
+  Platform platform = 3;
+  string authCode = 4;
+}
+
+message AuthFacebook {
+  string gameId = 1;
+  string gameVersion = 2;
+  Platform platform = 3;
+  string token = 4;
+}
+
+message AppVerification {
+  bool isRooted = 1;
+  string apkHash = 2;
+  repeated string jsonForbiddenApps = 3;
+}
+
+message ChatUser {
+  PlayerFriend player = 1;
+  Group group = 2;
+  string message = 3;
+  int64 timestamp = 4;
+  int32 unreadMsgsCount = 5;
+}
+
+message UserMessage {
+  string senderId = 1;
+  string message = 2;
+  int64 timestamp = 3;
+  bool isRead = 4;
+}
+
+message Clan {
+  string name = 1;
+  string tag = 2;
+  ClanType clanType = 3;
+}
+
+message ClanMember {
+  Player player = 1;
+  bool online = 2;
+  ClanMemberRole role = 3;
+}
+
+message ClanMemberRole {
+  string name = 1;
+  int32 level = 2;
+  repeated ClanMemberRolePermission permissions = 3;
+}
+
+message Filter {
+  string name = 1;
+  int32 intValue = 2;
+  float floatValue = 3;
+  string stringValue = 4;
+  Comparison comparison = 5;
+}
+
+message AvatarBinary {
+  string id = 1;
+  bytes avatar = 2;
+}
+
+message UserConfigBinary {
+  bytes config = 1;
+}
+
+message Dictionary {
+  map<string, string> content = 1;
+}
+
+message GameServer {
+  string id = 1;
+  string ip = 2;
+  int32 port = 3;
+}
+
+message PhotonGame {
+  string region = 1;
+  string roomId = 2;
+  string appVersion = 3;
+  map<string, string> customProperties = 4;
+}
+
+message Currency {
+  int32 id = 1;
+  float exchangeRatio = 2;
+  repeated int32 exchangableCurrencies = 3;
+}
+
+message CurrencyAmount {
+  int32 currencyId = 1;
+  int32 oldValue = 2;
+  float value = 3;
+}
+
+message PlayerFriend {
+  Player player = 1;
+  RelationshipStatus relationshipStatus = 2;
+  int64 lastRelationshipUpdate = 3;
+}
+
+message ServerHandshake {
+  string gameId = 1;
+  string apiKey = 2;
+}
+
+message Group {
+  string id = 1;
+  string name = 2;
+  string avatarId = 3;
+  repeated Player players = 4;
+}
+
+message HackDetection {
+  string apkHash = 1;
+  bool isRooted = 2;
+  repeated string json = 3;
+  int64 modDate = 4;
+}
+
+message PlayerInventory {
+  repeated CurrencyAmount currencies = 1;
+  repeated InventoryItem inventoryItems = 2;
+}
+
+message InventoryItem {
+  int32 id = 1;
+  int32 itemDefinitionId = 2;
+  int32 quantity = 3;
+  int32 flags = 4;
+  int64 date = 5;
+  map<string, InventoryItemProperty> properties = 6;
+}
+
+message InventoryItemDefinition {
+  int32 id = 1;
+  string displayName = 2;
+  map<string, string> properties = 3;
+  repeated CurrencyAmount buyPrice = 4;
+  repeated CurrencyAmount sellPrice = 5;
+  bool canBeTraded = 6;
+}
+
+message InventoryItemPropertyDefinitions {
+  int32 itemDefinitionId = 1;
+  map<string, InventoryItemPropertyDefinition> definitions = 2;
+}
+
+message InventoryItemPropertyDefinition {
+  string name = 1;
+  PropertyType propertyType = 2;
+  bool saveInTrade = 3;
+  PropertySetByType setByType = 4;
+}
+
+message InventoryItemAmount {
+  int32 inventoryItemDefinitionId = 1;
+  int32 value = 2;
+}
+
+message ExchangeResult {
+  repeated CurrencyAmount currencies = 1;
+  repeated InventoryItem inventoryItems = 2;
+}
+
+message InventoryItemProperties {
+  int32 id = 1;
+  map<string, InventoryItemProperty> properties = 2;
+}
+
+message InventoryItemProperty {
+  PropertyType type = 1;
+  int32 intValue = 2;
+  float floatValue = 3;
+  string stringValue = 4;
+  bool booleanValue = 5;
+}
+
+message ItemFlags {
+  map<int32, int32> flags = 1;
+}
+
+message OpenRequest {
+  string id = 1;
+  Player creator = 2;
+  int32 itemDefinitionId = 3;
+  float price = 4;
+  int64 createDate = 5;
+  MarketRequestType type = 6;
+  int32 quantity = 7;
+  map<string, InventoryItemProperty> properties = 8;
+}
+
+message ClosedRequest {
+  string id = 1;
+  string originId = 2;
+  Player creator = 3;
+  int32 itemDefinitionId = 4;
+  float price = 5;
+  int64 createDate = 6;
+  int64 closeDate = 7;
+  MarketRequestType type = 8;
+  Player partner = 9;
+  string partnerRequestId = 10;
+  ClosingReason reason = 11;
+  int32 quantity = 12;
+  map<string, InventoryItemProperty> properties = 13;
+}
+
+message ProcessingRequest {
+  string id = 1;
+  int32 itemDefinitionId = 2;
+  float price = 3;
+  int64 createDate = 4;
+  MarketRequestType type = 5;
+  string saleRequestId = 6;
+  ProcessingState state = 7;
+  int32 quantity = 8;
+  map<string, InventoryItemProperty> properties = 9;
+}
+
+message Trade {
+  int32 id = 1;
+  int32 salesCount = 2;
+  int32 purchasesCount = 3;
+  float salesPrice = 4;
+  float purchasesPrice = 5;
+}
+
+message GetClosedRequestsArgs {
+  MarketRequestType type = 1;
+  ClosingReason reason = 2;
+  int32 page = 3;
+  int32 size = 4;
+}
+
+message GetClosedRequestsCountArgs {
+  MarketRequestType type = 1;
+  ClosingReason reason = 2;
+}
+
+message CreateSaleRequestArgs {
+  int32 itemId = 1;
+  float price = 2;
+}
+
+message CreatePurchaseRequestArgs {
+  int32 itemDefinitionId = 1;
+  float price = 2;
+  int32 quantity = 3;
+}
+
+message CreatePurchaseBySaleArgs {
+  string saleId = 1;
+}
+
+message GetTradeOpenSaleRequestsArgs {
+  int32 id = 1;
+  int32 page = 2;
+  int32 size = 3;
+}
+
+message GetTradeOpenPurchaseRequestsArgs {
+  int32 id = 1;
+  int32 page = 2;
+  int32 size = 3;
+}
+
+message CancelRequestArgs {
+  string id = 1;
+}
+
+message GetTradeArgs {
+  int32 id = 1;
+}
+
+message GetTradesArgs {
+  repeated int32 itemDefinitionIds = 1;
+}
+
+message MarketplaceSettings {
+  float commissionPercent = 1;
+  float minCommission = 2;
+  int32 currencyId = 3;
+  bool enabled = 4;
+}
+
+message OnPlayerRequestOpenedEvent {
+  OpenRequest request = 1;
+}
+
+message OnPlayerRequestClosedEvent {
+  ClosedRequest request = 1;
+  InventoryItem item = 2;
+}
+
+message OnTradeRequestOpenedEvent {
+  OpenRequest request = 1;
+}
+
+message OnTradeRequestClosedEvent {
+  ClosedRequest request = 1;
+}
+
+message OnTradeUpdatedEvent {
+  Trade trade = 1;
+}
+
+message GameServerDetails {
+  string id = 1;
+  GameServer gameServer = 2;
+  string map = 3;
+  int32 currentPlayers = 4;
+  int32 maxPlayers = 5;
+  int32 botPlayers = 6;
+  bool requirePassword = 7;
+  string version = 8;
+  bool successfulResponse = 9;
+  bool doNotRefresh = 10;
+}
+
+message Lobby {
+  string id = 1;
+  string ownerPlayerId = 2;
+  string name = 3;
+  LobbyType lobbyType = 4;
+  bool joinable = 5;
+  int32 maxMembers = 6;
+  map<string, string> data = 7;
+  repeated PlayerFriend members = 8;
+  repeated PlayerFriend invites = 9;
+  GameServer gameServer = 10;
+  PhotonGame photonGame = 11;
+}
+
+message LobbyInvite {
+  string lobbyId = 1;
+  PlayerFriend inviteCreator = 2;
+  int64 date = 3;
+}
+
+message PlayInGame {
+  string gameCode = 1;
+  string gameVersion = 2;
+  string lobbyId = 3;
+  PhotonGame photonGame = 4;
+}
+
+message PlayerStatus {
+  string playerId = 1;
+  PlayInGame playInGame = 2;
+  OnlineStatus onlineStatus = 3;
+}
+
+message Player {
+  string id = 1;
+  string uid = 2;
+  string name = 3;
+  string avatarId = 4;
+  int32 timeInGame = 5;
+  PlayerStatus playerStatus = 6;
+  int64 logoutDate = 7;
+  int64 registrationDate = 8;
+}
+
+message Stats {
+  repeated PlayerStat stat = 1;
+  repeated Achievement achievement = 2;
+}
+
+message PlayerStat {
+  string name = 1;
+  int32 intValue = 2;
+  float floatValue = 3;
+  float window = 4;
+  StatDefType type = 5;
+}
+
+message Achievement {
+  string name = 1;
+  string displayName = 2;
+  string displayDescription = 3;
+  int64 unlockTime = 4;
+  bool achieved = 5;
+  bytes icon = 6;
+  bool hidden = 7;
+}
+
+message StorePlayerStat {
+  string name = 1;
+  int32 storeInt = 2;
+  float storeFloat = 3;
+}
+
+message StoreAchievement {
+  string name = 1;
+  bool achieved = 2;
+}
+
+message GameSetting {
+  string key = 1;
+  string value = 2;
+}
+
+message Storage {
+  string filename = 1;
+  bytes file = 2;
+}
+

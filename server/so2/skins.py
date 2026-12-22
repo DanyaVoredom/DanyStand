@@ -168,3 +168,8 @@ SKINS = [
 ]
 
 SKIN_IDS = {s[0] for s in SKINS}
+
+
+def skins_for_version(version: str):
+    """Skin definitions granted by default for a client version."""
+    return SKINS

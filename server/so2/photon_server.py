@@ -126,9 +126,11 @@ class Actor:
 
 
 class Room:
-    def __init__(self, name: str, app_id: str):
+    def __init__(self, name: str, app_id: str, version: str = ""):
         self.name = name
         self.app_id = app_id
+        self.version = version or ""
+        self.key = f"{self.version}\x00{self.name}"
         self.max_players = 10
         self.lobby_name = ""
         self.is_open = True
@@ -218,6 +220,7 @@ class Session:
         self.challenge = 0
         self.peer_id = 0
         self.state = "none"  # none -> connected -> initialized -> authenticated
+        self.version_key = ""
         self.role = "master"
         self.user_id = None
         self.app_id = ""
@@ -314,7 +317,7 @@ class Session:
 
 
 class PhotonServer(asyncio.DatagramProtocol):
-    def __init__(self, host="0.0.0.0", port=5055, advertise_host=None):
+    def __init__(self, host="0.0.0.0", port=5055, advertise_host=None, version_config=None):
         self.host = host
         self.port = port
         self.advertise_host = advertise_host or (
@@ -322,7 +325,8 @@ class PhotonServer(asyncio.DatagramProtocol):
         )
         self.transport = None
         self.sessions = {}  # addr -> Session
-        self.rooms = {}  # name -> Room
+        self.rooms = {}  # (version, room_name) -> Room
+        self.version_config = version_config or {}
         self.next_room_id = 1
         self._tick_task = None
 
@@ -764,6 +768,7 @@ class PhotonServer(asyncio.DatagramProtocol):
         sess.user_id = str(uid)
         sess.app_id = str(params.get(PC_APPLICATION_ID) or sess.app_id or "")
         sess.app_version = str(params.get(PC_APP_VERSION) or sess.app_version or "")
+        sess.version_key = sess.app_version
         sess.state = "authenticated"
         sess.role = "master"
         log.info(
@@ -785,11 +790,13 @@ class PhotonServer(asyncio.DatagramProtocol):
         sess.in_lobby = False
         return (0, "", {})
 
-    def _detach_user_other_rooms(self, user_id, keep_room_name):
+    def _detach_user_other_rooms(self, user_id, keep_room_key, version=None):
         if not user_id:
             return
-        for name, room in list(self.rooms.items()):
-            if name == keep_room_name:
+        for key, room in list(self.rooms.items()):
+            if key == keep_room_key:
+                continue
+            if version is not None and room.version != version:
                 continue
             for nr, actor in list(room.actors.items()):
                 s = actor.session
@@ -807,18 +814,45 @@ class PhotonServer(asyncio.DatagramProtocol):
             old.actor_nr = 0
         actor.session = sess
 
+    def _force_solo_training(self, room: Room, version: str, name: str):
+        """0.11.0: play matchmaking DeathMatch on the hidden TrainingOutside range."""
+        if version != "0.11.0":
+            return
+        mode = str(room.extra_props.get("C0", "") or "")
+        if mode.lower() != "deathmatch":
+            return
+        store = (self.version_config.get("versions") or {}).get("0.11.0")
+        is_lobby_game = False
+        if store is not None:
+            for lob in (store.data.get("lobbies") or {}).values():
+                pg = lob.get("photon_game") or {}
+                if pg.get("roomId") == name:
+                    is_lobby_game = True
+                    break
+        if is_lobby_game:
+            return
+        old = room.extra_props.get("C1")
+        room.extra_props["C1"] = "TrainingOutside"
+        log.info(
+            "photon: solo deathmatch %r forced level %r -> TrainingOutside",
+            name,
+            old,
+        )
+
     def _op_create_game(self, sess, params):
         name = params.get(PC_ROOM_NAME)
         if not name:
             name = f"room_{self.next_room_id}"
             self.next_room_id += 1
         name = str(name)
+        version = getattr(sess, "version_key", "") or ""
+        rkey = f"{version}\x00{name}"
         if sess.role == "master":
-            if name in self.rooms:
+            if rkey in self.rooms:
                 return (ERR_GAME_ID_EXISTS, f"Room {name} already exists", {})
             return (0, "", {PC_ROOM_NAME: name, PC_ADDRESS: self.advertise_addr})
         # game server
-        room = self.rooms.get(name)
+        room = self.rooms.get(rkey)
         if room is not None:
             nr = room.actor_nr_for_user(sess.user_id)
             if nr is None:
@@ -826,13 +860,14 @@ class PhotonServer(asyncio.DatagramProtocol):
             self._bind_actor_session(room, nr, sess)
             sess.room = room
             sess.actor_nr = nr
-            self._detach_user_other_rooms(sess.user_id, name)
+            self._detach_user_other_rooms(sess.user_id, rkey, version)
             return self._join_response(room, nr)
-        self._detach_user_other_rooms(sess.user_id, name)
-        room = Room(name, sess.app_id)
+        self._detach_user_other_rooms(sess.user_id, rkey, version)
+        room = Room(name, sess.app_id, version)
         room.read_options(params)
+        self._force_solo_training(room, version, name)
         room.fake_allowed = True
-        self.rooms[name] = room
+        self.rooms[rkey] = room
         log.info(
             "photon: room created %r max=%s extra=%s",
             name,
@@ -845,10 +880,12 @@ class PhotonServer(asyncio.DatagramProtocol):
         name = params.get(PC_ROOM_NAME)
         join_mode = int(params.get(PC_JOIN_MODE) or 0)
         name = str(name) if name else ""
+        version = getattr(sess, "version_key", "") or ""
+        rkey = f"{version}\x00{name}"
         if sess.role == "master":
             if not name:
                 return (ERR_GAME_DOES_NOT_EXIST, "room name is empty", {})
-            room = self.rooms.get(name)
+            room = self.rooms.get(rkey)
             if room is None and join_mode != 1:
                 return (ERR_GAME_DOES_NOT_EXIST, f"Room {name} does not exist", {})
             if room is not None:
@@ -858,14 +895,15 @@ class PhotonServer(asyncio.DatagramProtocol):
                     return (ERR_GAME_FULL, "Room is full", {})
             return (0, "", {PC_ROOM_NAME: name, PC_ADDRESS: self.advertise_addr})
         # game server
-        room = self.rooms.get(name)
+        room = self.rooms.get(rkey)
         if room is None:
             if join_mode == 1:
-                self._detach_user_other_rooms(sess.user_id, name)
-                room = Room(name, sess.app_id)
+                self._detach_user_other_rooms(sess.user_id, rkey, version)
+                room = Room(name, sess.app_id, version)
                 room.read_options(params)
+                self._force_solo_training(room, version, name)
                 room.fake_allowed = True
-                self.rooms[name] = room
+                self.rooms[rkey] = room
                 return self._add_actor_and_join(room, sess, params)
             return (ERR_GAME_DOES_NOT_EXIST, f"Room {name} does not exist", {})
         if (
@@ -889,9 +927,9 @@ class PhotonServer(asyncio.DatagramProtocol):
             self._bind_actor_session(room, nr, sess)
             sess.room = room
             sess.actor_nr = nr
-            self._detach_user_other_rooms(sess.user_id, room.name)
+            self._detach_user_other_rooms(sess.user_id, room.key, version)
             return self._join_response(room, nr)
-        self._detach_user_other_rooms(sess.user_id, room.name)
+        self._detach_user_other_rooms(sess.user_id, room.key, version)
         return self._add_actor_and_join(room, sess, params)
 
     def _add_actor_and_join(self, room: Room, sess: Session, params: dict):
@@ -947,6 +985,8 @@ class PhotonServer(asyncio.DatagramProtocol):
             if room.real_actor_count() >= room.max_players:
                 continue
             if sess.app_id and room.app_id and room.app_id != sess.app_id:
+                continue
+            if getattr(sess, "version_key", "") and room.version != getattr(sess, "version_key", ""):
                 continue
             if lobby_name and room.lobby_name and room.lobby_name != lobby_name:
                 continue
@@ -1049,7 +1089,7 @@ class PhotonServer(asyncio.DatagramProtocol):
         else:
             room.actors.clear()
             room.fake_actor_nr = None
-            self.rooms.pop(room.name, None)
+            self.rooms.pop(room.key, None)
         self._broadcast_game_list_update(room)
 
     def _op_raise_event(self, sess, params):
@@ -1206,33 +1246,42 @@ class PhotonServer(asyncio.DatagramProtocol):
                 continue
             s.send_event(code, params)
 
-    def _game_list(self):
+    def _game_list(self, version=None):
         out = P.GpHashtable()
-        for name, room in self.rooms.items():
+        for room in self.rooms.values():
             if not room.is_visible:
                 continue
-            out[name] = room.info_props()
+            if version is not None and room.version != version:
+                continue
+            out[room.name] = room.info_props()
         return out
 
     def _send_game_list(self, sess):
         if sess.closed or sess.role != "master":
             return
-        sess.send_event(EV_GAME_LIST, {PC_GAME_LIST: self._game_list()})
+        sess.send_event(
+            EV_GAME_LIST,
+            {PC_GAME_LIST: self._game_list(getattr(sess, "version_key", None))},
+        )
 
     def _broadcast_game_list_update(self, room: Room):
         info = room.info_props()
-        if room.name not in self.rooms:
+        if room.key not in self.rooms:
             info = P.GpHashtable({P.GpByte(GK_REMOVED): True})
         payload = {PC_GAME_LIST: P.GpHashtable({room.name: info})}
         for s in list(self.sessions.values()):
             if s.closed or not s.in_lobby or s.role != "master":
                 continue
+            if room.version and getattr(s, "version_key", "") != room.version:
+                continue
             s.send_event(EV_GAME_LIST_UPDATE, payload)
 
 
-async def start_photon_server(host="0.0.0.0", port=5055, advertise_host=None):
+async def start_photon_server(
+    host="0.0.0.0", port=5055, advertise_host=None, version_config=None
+):
     loop = asyncio.get_running_loop()
-    server = PhotonServer(host, port, advertise_host)
+    server = PhotonServer(host, port, advertise_host, version_config=version_config)
     await loop.create_datagram_endpoint(lambda: server, local_addr=(host, port))
     server.start_ticks()
     return server

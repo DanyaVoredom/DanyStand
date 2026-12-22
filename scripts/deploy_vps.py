@@ -62,7 +62,7 @@ def main():
         remote_tar = "/tmp/danystand-deploy.tgz"
         run(["scp", "-q", local_tar, f"{args.host}:{remote_tar}"])
         unit = f"""[Unit]
-Description=DanyStand Standoff 2 0.11.0 private server (RPC+Photon)
+Description=DanyStand Standoff 2 multiversion private server (RPC+Photon)
 After=network-online.target
 Wants=network-online.target
 
@@ -83,6 +83,7 @@ WantedBy=multi-user.target
             f"mkdir -p {REMOTE_DIR}; "
             f"tar xzf {remote_tar} -C {REMOTE_DIR}; "
             f"chmod 600 {REMOTE_DIR}/server/data/admin.json; "
+            f"mkdir -p {REMOTE_DIR}/server/data/versions; "
             f"cat > /etc/systemd/system/danystand.service <<'EOF'\n{unit}EOF\n"
             "systemctl daemon-reload; "
             "systemctl enable --now danystand; "

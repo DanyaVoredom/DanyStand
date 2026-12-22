@@ -8,6 +8,8 @@ import time
 from proto_gen import axlebolt_rpc_pb2 as rpc
 from . import codec as C
 
+BASE_CODEC = C.Codec(rpc)
+
 log = logging.getLogger("so2.server")
 
 
@@ -16,6 +18,8 @@ class Session:
         self.reader = reader
         self.writer = writer
         self.peer = peer
+        self.version = None
+        self.handlers = None
         self.player_id = None
         self.ticket_player = None
         self.authenticated = False
@@ -23,9 +27,9 @@ class Session:
         self.closed = False
         self.pending_events = []
 
-    async def send_message(self, msg: rpc.ResponseMessage):
+    async def send_message(self, msg):
         data = msg.SerializeToString()
-        self.writer.write(C.frame(data))
+        self.writer.write(BASE_CODEC.frame(data))
         await self.writer.drain()
 
     async def send_raw(self, payload: bytes):
@@ -53,20 +57,29 @@ class RpcServer:
         self.sessions = set()
         self._current_session = None
         try:
-            handlers.rpc_server = self
+            if hasattr(handlers, "handlers"):
+                for h in handlers.handlers.values():
+                    h.rpc_server = self
+            else:
+                handlers.rpc_server = self
         except Exception:
             pass
 
-    def push_event(self, player_ids, listener, event, params):
+    def push_event(self, player_ids, listener, event, params, version=None):
         wanted = set(player_ids or [])
         if not wanted:
             return
-        msg = C.make_event(listener, event, list(params or []))
         loop = None
         for s in list(self.sessions):
             if s.closed or s.player_id not in wanted:
                 continue
-            s.pending_events.append(msg)
+            if version is not None and s.version != version:
+                continue
+            if s.handlers is None:
+                continue
+            s.pending_events.append(
+                s.handlers.codec.make_event(listener, event, list(params or []))
+            )
             if s is not self._current_session:
                 if loop is None:
                     try:
@@ -76,17 +89,22 @@ class RpcServer:
                 if loop is not None:
                     loop.create_task(s.flush_events())
 
-    def push_event_to_all(self, listener, event, params):
+    def push_event_to_all(self, listener, event, params, version=None):
         ids = [s.player_id for s in self.sessions if s.player_id and not s.closed]
         # dedupe while sending to every session (even multiple sessions per player)
         if not ids:
             return
-        msg = C.make_event(listener, event, list(params or []))
         loop = None
         for s in list(self.sessions):
             if s.closed or not s.player_id:
                 continue
-            s.pending_events.append(msg)
+            if version is not None and s.version != version:
+                continue
+            if s.handlers is None:
+                continue
+            s.pending_events.append(
+                s.handlers.codec.make_event(listener, event, list(params or []))
+            )
             if s is not self._current_session:
                 if loop is None:
                     try:
@@ -116,7 +134,7 @@ class RpcServer:
                     await sess.send_raw(b"\x01")
                     continue
                 try:
-                    req = C.parse_request(payload)
+                    req = BASE_CODEC.parse_request(payload)
                 except Exception as e:
                     log.warning(
                         "cannot parse RpcRequest from %s: %s (%s)",
@@ -137,8 +155,11 @@ class RpcServer:
                     ret = self.handlers.dispatch(sess, req)
                 finally:
                     self._current_session = None
-                resp = C.make_response(req.id, ret)
+                codec = sess.handlers.codec if sess.handlers is not None else BASE_CODEC
+                resp = codec.make_response(req.id, ret)
                 await sess.send_message(resp)
+                if getattr(sess, "version", None):
+                    log.debug("routed to %s", sess.version)
                 await sess.flush_events()
         except asyncio.IncompleteReadError:
             pass

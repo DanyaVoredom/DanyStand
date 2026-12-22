@@ -5,10 +5,8 @@ import logging
 import time
 import uuid
 
-from proto_gen import axlebolt_rpc_pb2 as rpc
-from proto_gen import axlebolt_bolt_pb2 as bolt
-from . import codec as C
-from .skins import SKINS
+from .schema import load_schema
+from .skins import skins_for_version
 
 log = logging.getLogger("so2.handlers")
 
@@ -84,9 +82,15 @@ _MISSING_SKIN_ALIASES = {
 
 
 class Handlers:
-    def __init__(self, store, config):
+    def __init__(self, store, config, version="0.11.0", schema=None):
         self.store = store
         self.config = config
+        self.version = version
+        self.schema = schema or load_schema(version)
+        self.rpc = self.schema.rpc
+        self.bolt = self.schema.bolt
+        self.codec = self.schema.codec
+        self.skins = skins_for_version(version)
         self.table = {}
         self._register()
         try:
@@ -104,24 +108,44 @@ class Handlers:
     def _register(self):
         t = self.table
         t[("TestAuthRemoteService", "auth")] = self.auth_test
+        t[("TestAuthRemoteService", "authSecured")] = self.auth_test_secured
+        t[("TestAuthRemoteService", "authSecuredLocalized")] = (
+            self.auth_test_secured_localized
+        )
+        t[("TestAuthRemoteService", "encryptedAuth")] = self.auth_test_encrypted
         t[("GoogleAuthRemoteService", "protoAuthSecured")] = self.auth_google
         t[("GoogleAuthRemoteService", "protoAuth")] = self.auth_google
         t[("GoogleAuthRemoteService", "auth")] = self.auth_google
+        t[("GoogleAuthRemoteService", "encryptedAuth")] = self.auth_google_encrypted
         t[("FacebookAuthRemoteService", "protoAuthSecured")] = self.auth_facebook
         t[("FacebookAuthRemoteService", "protoAuth")] = self.auth_facebook
         t[("FacebookAuthRemoteService", "auth")] = self.auth_facebook
+        t[("TwitterAuthRemoteService", "encryptedAuth")] = self.auth_facebook
         t[("GameCenterAuthRemoteService", "auth")] = self.auth_gamecenter
+        t[("GameCenterAuthRemoteService", "authLocalized")] = self.auth_gamecenter
+        t[("GameCenterAuthRemoteService", "protoAuthSecured")] = self.auth_gamecenter
+        t[("GameCenterAuthRemoteService", "encryptedAuth")] = (
+            self.auth_gamecenter_encrypted
+        )
         t[("HandshakeRemoteService", "protoHandshake")] = self.handshake
         t[("HandshakeRemoteService", "handshake")] = self.handshake
         t[("HandshakeRemoteService", "logout")] = self.logout
         t[("PlayerRemoteService", "getPlayer")] = self.get_player
+        t[("PlayerRemoteService", "getPlayerById")] = self.get_player_by_id
+        t[("PlayerRemoteService", "getOnlineStatus")] = self.get_online_status
         t[("PlayerRemoteService", "setPlayerName")] = self.set_player_name
+        t[("PlayerRemoteService", "setAndGetPlayerName")] = self.set_and_get_player_name
+        t[("PlayerRemoteService", "getPlayerSettings")] = self.get_player_settings
+        t[("PlayerRemoteService", "setPlayerSettings")] = self.set_player_settings
         t[("PlayerRemoteService", "setPlayerAvatar")] = self.set_player_avatar
         t[("PlayerRemoteService", "setPlayerFirebaseToken")] = self.ok_null
         t[("PlayerRemoteService", "setOnlineStatus")] = self.set_online_status
         t[("PlayerRemoteService", "setAwayStatus")] = self.set_away_status
         t[("PlayerRemoteService", "banMe")] = self.ok_null
         t[("GameSettingsRemoteService", "getGameSettings")] = self.get_game_settings
+        t[("GameSettingsRemoteService", "getGameSettingsEncrypted")] = (
+            self.get_game_settings_encrypted
+        )
         t[("GameSettingsRemoteService", "updateGameSettings")] = self.ok_null
         t[("GameSettingsRemoteService", "deleteGameSettings")] = self.ok_null
         t[("GameSettingsPlayerRemoteService", "getGameSettings")] = (
@@ -156,6 +180,7 @@ class Handlers:
         t[("InventoryRemoteService", "exchangeInventoryItems")] = (
             self.exchange_inventory_items
         )
+        t[("InventoryRemoteService", "executeRecipe")] = self.exchange_inventory_items
         t[("StorageRemoteService", "readAllFiles")] = self.storage_read_all
         t[("StorageRemoteService", "readFile")] = self.storage_read
         t[("StorageRemoteService", "writeFile")] = self.storage_write
@@ -312,25 +337,28 @@ class Handlers:
         t[("MatchmakingRemoteService", "getGameServerDetails")] = self.ok_null
         t[("MatchmakingRemoteService", "getGameServerPlayers")] = self.empty_array
         t[("MatchmakingRemoteService", "requestInternetServerList")] = self.empty_array
+        t[("MatchmakingRemoteService", "start")] = self.mm_v2_start
+        t[("MatchmakingRemoteService", "confirm")] = self.mm_v2_confirm
+        t[("MatchmakingRemoteService", "cancel")] = self.mm_v2_cancel
 
     # ---- helpers ----
     def ok_null(self, sess, req, params):
-        return C.bv_null()
+        return self.codec.bv_null()
 
     def zero_int(self, sess, req, params):
-        return C.bv_int(0)
+        return self.codec.bv_int(0)
 
     def zero_long(self, sess, req, params):
-        return C.bv_long(0)
+        return self.codec.bv_long(0)
 
     def empty_array(self, sess, req, params):
-        return C.bv_array([])
+        return self.codec.bv_array([])
 
     def empty_str(self, sess, req, params):
-        return C.bv_str("")
+        return self.codec.bv_str("")
 
     def system_time(self, sess, req, params):
-        return C.bv_long(int(time.time() * 1000))
+        return self.codec.bv_long(int(time.time() * 1000))
 
     def _sess_player(self, sess):
         p = self.store.get_player(sess.player_id) if sess.player_id else None
@@ -343,12 +371,12 @@ class Handlers:
             log.info("lobby event %s -> %s", event, list(player_ids or []))
         srv = getattr(self, "rpc_server", None)
         if srv is not None:
-            srv.push_event(player_ids, listener, event, params)
+            srv.push_event(player_ids, listener, event, params, version=self.version)
 
     def _emit_all(self, listener, event, params):
         srv = getattr(self, "rpc_server", None)
         if srv is not None:
-            srv.push_event_to_all(listener, event, params)
+            srv.push_event_to_all(listener, event, params, version=self.version)
 
     def _lobby_participant_ids(self, lob):
         ids = []
@@ -362,20 +390,20 @@ class Handlers:
         return ids
 
     def _bv_byte(self, value):
-        return rpc.BinaryValue(
+        return self.rpc.BinaryValue(
             isNull=False,
-            one=rpc.Byte(value=bytes([int(value) & 0xFF])).SerializeToString(),
+            one=self.rpc.Byte(value=bytes([int(value) & 0xFF])).SerializeToString(),
         )
 
     def _play_in_game_msg(self, lobby_id=""):
-        return bolt.PlayInGame(
+        return self.bolt.PlayInGame(
             gameCode="standoff2",
-            gameVersion="0.11.0",
+            gameVersion=self.version,
             lobbyId=str(lobby_id or ""),
         )
 
     def _player_friend_msg(self, p, status=0, play_in_game=None):
-        return bolt.PlayerFriend(
+        return self.bolt.PlayerFriend(
             player=self._player_msg(p, play_in_game=play_in_game),
             relationshipStatus=int(status),
             lastRelationshipUpdate=0,
@@ -390,7 +418,7 @@ class Handlers:
                 it["def_id"] = _MISSING_SKIN_ALIASES[d]
                 changed = True
         owned = {int(it.get("def_id", 0)) for it in items}
-        missing = [skin for skin in SKINS if skin[0] not in owned]
+        missing = [skin for skin in self.skins if skin[0] not in owned]
         if not missing:
             if changed:
                 self.store.save()
@@ -515,7 +543,7 @@ class Handlers:
             p["name"],
             " [admin]" if sess.is_admin else "",
         )
-        return C.bv_str(ticket)
+        return self.codec.bv_str(ticket)
 
     def _issue_ticket(self, sess, key: str):
         return self._ticket_for(sess, self.store.player_by_token(key))
@@ -556,38 +584,83 @@ class Handlers:
         log.info("password login/register: %s (%s)", p["id"], p["name"])
         return p
 
-    def auth_test(self, sess, req, params):
-        # auth(gameId, gameVersion, platform, token)
-        token = C.parse_str(params[3]) if len(params) > 3 else "test"
-        admin = self._try_admin_login(sess, token or "")
+    def _login_token(self, sess, token):
+        token = token or ""
+        admin = self._try_admin_login(sess, token)
         if admin is not None:
             log.info("admin login as %s", admin["name"])
             return self._ticket_for(sess, admin)
-        pw_player = self._try_password_login(sess, token or "")
+        pw_player = self._try_password_login(sess, token)
         if pw_player == "":
             log.warning("password login failed for token %r", token)
-            return C.bv_str("")
+            return self.codec.bv_str("")
         if pw_player is not None:
             return self._ticket_for(sess, pw_player)
         return self._issue_ticket(sess, f"test:{token}")
+
+    def auth_test(self, sess, req, params):
+        # auth(gameId, gameVersion, platform, token)
+        token = self.codec.parse_str(params[3]) if len(params) > 3 else "test"
+        return self._login_token(sess, token)
+
+    def auth_test_secured(self, sess, req, params):
+        # 0.12: authSecured(gameId, gameVersion, platform, token, verification)
+        token = self.codec.parse_str(params[3]) if len(params) > 3 else "test"
+        return self._login_token(sess, token)
+
+    def auth_test_secured_localized(self, sess, req, params):
+        # 0.12: authSecuredLocalized(gameId, gameVersion, locale, platform, token, verification)
+        token = self.codec.parse_str(params[4]) if len(params) > 4 else "test"
+        return self._login_token(sess, token)
+
+    def auth_test_encrypted(self, sess, req, params):
+        # 0.15.6: encryptedAuth(TestAuthRequest{authTest{...}, ...}) -> TestAuthResponse{ticket}
+        token = "test"
+        if params and not params[0].isNull:
+            try:
+                r = self.bolt.TestAuthRequest()
+                r.ParseFromString(params[0].one)
+                token = r.authTest.token
+            except Exception:
+                log.exception("cannot parse TestAuthRequest")
+        tok_bv = self._login_token(sess, token)
+        ticket = self.codec.parse_str(tok_bv) or ""
+        msg = self.bolt.TestAuthResponse()
+        setattr(msg, "ticket", ticket)
+        return self.codec.bv_msg(msg)
 
     def auth_google(self, sess, req, params):
         # protoAuthSecured(AuthGoogle auth[, AppVerification verification]) / protoAuth(AuthGoogle) / auth(...)
         code = ""
         if params and params[0].one:
             try:
-                a = bolt.AuthGoogle()
+                a = self.bolt.AuthGoogle()
                 a.ParseFromString(params[0].one)
                 code = a.authCode
             except Exception:
                 code = ""
         return self._issue_ticket(sess, f"google:{code}")
 
+    def auth_google_encrypted(self, sess, req, params):
+        ticket = ""
+        try:
+            if params and not params[0].isNull:
+                r = self.bolt.GoogleAuthRequest()
+                r.ParseFromString(params[0].one)
+                code = r.authGoogle.authCode
+                bv = self._issue_ticket(sess, f"google:{code}")
+                ticket = self.codec.parse_str(bv) or ""
+        except Exception:
+            log.exception("cannot parse GoogleAuthRequest")
+        msg = self.bolt.GoogleAuthResponse()
+        setattr(msg, "ticket", ticket)
+        return self.codec.bv_msg(msg)
+
     def auth_facebook(self, sess, req, params):
         token = ""
         if params and params[0].one:
             try:
-                a = bolt.AuthFacebook()
+                a = self.bolt.AuthFacebook()
                 a.ParseFromString(params[0].one)
                 token = a.token
             except Exception:
@@ -595,20 +668,42 @@ class Handlers:
         return self._issue_ticket(sess, f"fb:{token}")
 
     def auth_gamecenter(self, sess, req, params):
-        pid = C.parse_str(params[3]) if len(params) > 3 else "gc"
+        pid = self.codec.parse_str(params[3]) if len(params) > 3 else "gc"
+        if params and len(params) <= 3 and params[0].one:
+            try:
+                a = self.bolt.AuthGameCenter()
+                a.ParseFromString(params[0].one)
+                pid = a.playerId or "gc"
+            except Exception:
+                pass
         return self._issue_ticket(sess, f"gc:{pid}")
+
+    def auth_gamecenter_encrypted(self, sess, req, params):
+        ticket = ""
+        try:
+            if params and not params[0].isNull:
+                r = self.bolt.GameCenterAuthRequest()
+                r.ParseFromString(params[0].one)
+                pid = r.authGameCenter.playerId or "gc"
+                bv = self._issue_ticket(sess, f"gc:{pid}")
+                ticket = self.codec.parse_str(bv) or ""
+        except Exception:
+            log.exception("cannot parse GameCenterAuthRequest")
+        msg = self.bolt.GameCenterAuthResponse()
+        setattr(msg, "ticket", ticket)
+        return self.codec.bv_msg(msg)
 
     def handshake(self, sess, req, params):
         ticket = None
         if params and not params[0].isNull:
             # Handshake(ticket) proto or Handshake(string ticket) wrapper
             try:
-                hs = bolt.Handshake()
+                hs = self.bolt.Handshake()
                 hs.ParseFromString(params[0].one)
                 ticket = hs.ticket
             except Exception:
                 try:
-                    ticket = C.parse_str(params[0])
+                    ticket = self.codec.parse_str(params[0])
                 except Exception:
                     ticket = None
         p = self.store.player_by_ticket(ticket) if ticket else None
@@ -626,20 +721,20 @@ class Handlers:
         log.info(
             "handshake ok: player %s%s", p["id"], " [admin]" if sess.is_admin else ""
         )
-        return C.bv_null()
+        return self.codec.bv_null()
 
     def logout(self, sess, req, params):
         sess.authenticated = False
-        return C.bv_null()
+        return self.codec.bv_null()
 
     # ---- player ----
     def _player_msg(self, p, play_in_game=None):
-        status = bolt.PlayerStatus(
+        status = self.bolt.PlayerStatus(
             playerId=p["id"], onlineStatus=int(p.get("online_status", 1))
         )
         if play_in_game is not None:
             status.playInGame.CopyFrom(play_in_game)
-        return bolt.Player(
+        return self.bolt.Player(
             id=p["id"],
             uid=p.get("uid", ""),
             name=p.get("name", ""),
@@ -654,51 +749,85 @@ class Handlers:
         p = self.store.get_player(sess.player_id) if sess.player_id else None
         if p is None:
             p = self.store.player_by_token("default")
-        return C.bv_msg(self._player_msg(p))
+        return self.codec.bv_msg(self._player_msg(p))
 
     def set_player_name(self, sess, req, params):
-        name = C.parse_str(params[0]) if params else ""
+        name = self.codec.parse_str(params[0]) if params else ""
         p = self.store.get_player(sess.player_id) if sess.player_id else None
         if p and name and p.get("is_admin") and name != p.get("name"):
             log.info("admin %s rename blocked (requested %r)", p["id"], name)
         elif p and name:
-            p["name"] = name[:32]
-            self.store.save()
-            log.info("player %s renamed to %r", p["id"], p["name"])
-        return C.bv_null()
+            if self.store.rename_account(p, name[:32]):
+                log.info("player %s renamed to %r", p["id"], p["name"])
+        return self.codec.bv_null()
+
+    def set_and_get_player_name(self, sess, req, params):
+        name = self.codec.parse_str(params[0]) if params else ""
+        p = self.store.get_player(sess.player_id) if sess.player_id else None
+        if p and name and not p.get("is_admin"):
+            self.store.rename_account(p, name[:32])
+        return self.codec.bv_str(p.get("name", "") if p else "")
+
+    def get_player_settings(self, sess, req, params):
+        p = self.store.get_player(sess.player_id) if sess.player_id else None
+        settings = dict((p or {}).get("client_settings", {}))
+        try:
+            return self.codec.bv_msg(self.bolt.PlayerSettings(settings=settings))
+        except Exception:
+            return self.codec.bv_msg(self.bolt.PlayerSettings())
+
+    def set_player_settings(self, sess, req, params):
+        p = self.store.get_player(sess.player_id) if sess.player_id else None
+        if p is not None and params and not params[0].isNull:
+            try:
+                msg = self.bolt.PlayerSettings()
+                msg.ParseFromString(params[0].one)
+                p["client_settings"] = dict(msg.settings)
+                self.store.save()
+            except Exception:
+                log.exception("cannot parse PlayerSettings")
+        return self.codec.bv_null()
 
     def set_player_avatar(self, sess, req, params):
-        data = C.parse_bytes(params[0]) if params else b""
+        data = self.codec.parse_bytes(params[0]) if params else b""
         p = self.store.get_player(sess.player_id) if sess.player_id else None
         if p:
             p["avatar_id"] = "custom_" + p["id"]
             p.setdefault("avatars", {})[p["avatar_id"]] = list(data or b"")
             self.store.save()
-            return C.bv_str(p["avatar_id"])
-        return C.bv_str("")
+            return self.codec.bv_str(p["avatar_id"])
+        return self.codec.bv_str("")
 
     def set_online_status(self, sess, req, params):
         p = self.store.get_player(sess.player_id) if sess.player_id else None
         if p:
             p["online_status"] = 1
             self.store.save()
-        return C.bv_null()
+        return self.codec.bv_null()
 
     def set_away_status(self, sess, req, params):
         p = self.store.get_player(sess.player_id) if sess.player_id else None
         if p:
             p["online_status"] = 3
             self.store.save()
-        return C.bv_null()
+        return self.codec.bv_null()
 
     # ---- game settings ----
     def _setting_string(self, key, value):
-        return bolt.GameSetting(key=key, value=value, type=bolt.SettingType_String)
+        fields = self.bolt.GameSetting.DESCRIPTOR.fields_by_name
+        kw = {"key": key, "value": str(value)}
+        if "type" in fields and hasattr(self.bolt, "SettingType_String"):
+            kw["type"] = self.bolt.SettingType_String
+        return self.bolt.GameSetting(**kw)
 
     def _setting_int(self, key, value):
-        return bolt.GameSetting(
-            key=key, intValue=int(value), type=bolt.SettingType_Integer
-        )
+        fields = self.bolt.GameSetting.DESCRIPTOR.fields_by_name
+        if "intValue" not in fields:
+            return self._setting_string(key, value)
+        kw = {"key": key, "intValue": int(value)}
+        if "type" in fields and hasattr(self.bolt, "SettingType_Integer"):
+            kw["type"] = self.bolt.SettingType_Integer
+        return self.bolt.GameSetting(**kw)
 
     def _regions_json(self):
         host = self.config.get("photon_host", "127.0.0.1")
@@ -739,65 +868,71 @@ class Handlers:
             }
         )
 
-    def get_game_settings(self, sess, req, params):
-        settings = [
+    def _game_settings_list(self):
+        return [
             self._setting_string("regions", self._regions_json()),
             self._setting_string(
                 "ranked_client_matchmaking_config", self._matchmaking_config_json()
             ),
             self._setting_int("global_chat_rooms_count", 1),
         ]
-        return C.bv_msg_array(settings)
+
+    def get_game_settings(self, sess, req, params):
+        return self.codec.bv_msg_array(self._game_settings_list())
+
+    def get_game_settings_encrypted(self, sess, req, params):
+        msg = self.bolt.GetGameSettingsResponse(gameSettings=self._game_settings_list())
+        return self.codec.bv_msg(msg)
 
     # ---- stats ----
     def _stats_msg(self, p):
         stored = p.get("stats", {})
         stats = [
-            bolt.PlayerStat(
-                name=n, intValue=int(stored.get(n, 0)), type=bolt.StatDefType_Int
+            self.bolt.PlayerStat(
+                name=n, intValue=int(stored.get(n, 0)), type=self.bolt.StatDefType_Int
             )
             for n in DEFAULT_STAT_NAMES
         ]
-        return bolt.Stats(stat=stats, achievement=[])
+        return self.bolt.Stats(stat=stats, achievement=[])
 
     def get_stats(self, sess, req, params):
         p = self.store.get_player(sess.player_id) if sess.player_id else None
         if p is None:
             p = self.store.player_by_token("default")
-        return C.bv_msg(self._stats_msg(p))
+        return self.codec.bv_msg(self._stats_msg(p))
 
     def store_stats(self, sess, req, params):
         p = self.store.get_player(sess.player_id) if sess.player_id else None
         if p is None:
-            return C.bv_null()
+            return self.codec.bv_null()
         stats = p.setdefault("stats", {})
-        for raw in C.parse_list(params[0]) if len(params) > 0 else []:
-            s = bolt.StorePlayerStat()
+        for raw in self.codec.parse_list(params[0]) if len(params) > 0 else []:
+            s = self.bolt.StorePlayerStat()
             s.ParseFromString(raw)
             stats[s.name] = int(stats.get(s.name, 0)) + int(s.storeInt)
-        for raw in C.parse_list(params[1]) if len(params) > 1 else []:
-            a = bolt.StoreAchievement()
+        for raw in self.codec.parse_list(params[1]) if len(params) > 1 else []:
+            a = self.bolt.StoreAchievement()
             a.ParseFromString(raw)
             if a.achieved:
                 p.setdefault("achievements", {})[a.name] = True
         self.store.save()
         log.info("stats stored for %s: %s", p["id"], list(stats.items())[:5])
-        return C.bv_null()
+        return self.codec.bv_null()
 
     def get_global_stats(self, sess, req, params):
-        return C.bv_array([])
+        return self.codec.bv_array([])
 
     def reset_stats(self, sess, req, params):
         p = self.store.get_player(sess.player_id) if sess.player_id else None
         if p:
             p["stats"] = {}
             self.store.save()
-        return C.bv_null()
+        return self.codec.bv_null()
 
     # ---- inventory ----
     def _inventory_msg(self, p):
         currencies = [
-            bolt.CurrencyAmount(currencyId=int(cid), value=float(val))
+            self.bolt.CurrencyAmount(currencyId=int(cid), value=float(val))
             for cid, val in p.get("currencies", {}).items()
         ]
         items = []
@@ -817,9 +952,9 @@ class Handlers:
                     kw["stringValue"] = str(val["stringValue"])
                 if val.get("booleanValue"):
                     kw["booleanValue"] = True
-                props[str(key)] = bolt.InventoryItemProperty(**kw)
+                props[str(key)] = self.bolt.InventoryItemProperty(**kw)
             items.append(
-                bolt.InventoryItem(
+                self.bolt.InventoryItem(
                     id=int(it.get("id", 0)),
                     itemDefinitionId=int(it.get("def_id", 0)),
                     quantity=int(it.get("quantity", 1)),
@@ -828,13 +963,13 @@ class Handlers:
                     properties=props,
                 )
             )
-        return bolt.PlayerInventory(currencies=currencies, inventoryItems=items)
+        return self.bolt.PlayerInventory(currencies=currencies, inventoryItems=items)
 
     def get_inventory(self, sess, req, params):
         p = self.store.get_player(sess.player_id) if sess.player_id else None
         if p is None:
             p = self.store.player_by_token("default")
-        return C.bv_msg(self._inventory_msg(p))
+        return self.codec.bv_msg(self._inventory_msg(p))
 
     def _make_item_def(
         self,
@@ -852,13 +987,13 @@ class Handlers:
         buy_price = []
         if buy_currency_id is not None:
             buy_price.append(
-                bolt.CurrencyAmount(
+                self.bolt.CurrencyAmount(
                     currencyId=int(buy_currency_id),
                     oldValue=0,
                     value=float(buy_value),
                 )
             )
-        return bolt.InventoryItemDefinition(
+        return self.bolt.InventoryItemDefinition(
             id=int(def_id),
             displayName=display_name,
             properties=props,
@@ -894,7 +1029,7 @@ class Handlers:
             ),
         ]
         # Real InventoryId values extracted from the 0.11.0 OBB assets.
-        for skin_id, name, _weapon, coll, rarity, _st in SKINS:
+        for skin_id, name, _weapon, coll, rarity, _st in self.skins:
             defs.append(self._make_item_def(skin_id, name, coll, rarity=rarity))
         for def_id, name, value in (
             (109, "Veteran 2019 Bronze", 3),
@@ -908,40 +1043,40 @@ class Handlers:
         return defs
 
     def get_item_definitions(self, sess, req, params):
-        return C.bv_msg_array(self._item_def_list())
+        return self.codec.bv_msg_array(self._item_def_list())
 
     def get_item_prop_defs(self, sess, req, params):
-        return C.bv_array([])
+        return self.codec.bv_array([])
 
     def get_other_items(self, sess, req, params):
-        return C.bv_array([])
+        return self.codec.bv_array([])
 
     def set_inventory_item_flags(self, sess, req, params):
         p = self._sess_player(sess)
         if p is None or not params or params[0].isNull:
-            return C.bv_null()
+            return self.codec.bv_null()
         try:
-            msg = bolt.ItemFlags()
+            msg = self.bolt.ItemFlags()
             msg.ParseFromString(params[0].one)
         except Exception:
-            return C.bv_null()
+            return self.codec.bv_null()
         by_id = {int(it.get("id", 0)): it for it in p.get("items", [])}
         for item_id, flag in msg.flags.items():
             it = by_id.get(int(item_id))
             if it is not None:
                 it["flags"] = int(flag)
         self.store.save()
-        return C.bv_null()
+        return self.codec.bv_null()
 
     def set_inventory_items_properties(self, sess, req, params):
         p = self._sess_player(sess)
         if p is None or not params or params[0].isNull:
-            return C.bv_null()
+            return self.codec.bv_null()
         bv = params[0]
         raw_msgs = list(bv.array) if bv.array else []
         if not raw_msgs and bv.one:
             try:
-                probe = bolt.InventoryItemProperties()
+                probe = self.bolt.InventoryItemProperties()
                 probe.ParseFromString(bv.one)
                 if probe.id or probe.properties:
                     raw_msgs = [bv.one]
@@ -950,7 +1085,7 @@ class Handlers:
         by_id = {int(it.get("id", 0)): it for it in p.get("items", [])}
         for raw in raw_msgs:
             try:
-                msg = bolt.InventoryItemProperties()
+                msg = self.bolt.InventoryItemProperties()
                 msg.ParseFromString(raw)
             except Exception:
                 continue
@@ -967,23 +1102,23 @@ class Handlers:
                     "booleanValue": bool(prop.booleanValue),
                 }
         self.store.save()
-        return C.bv_null()
+        return self.codec.bv_null()
 
     def buy_inventory_item(self, sess, req, params):
-        def_id = C.parse_int(params[0]) if len(params) > 0 else 0
-        qty = C.parse_int(params[1]) if len(params) > 1 else 1
-        currency_id = C.parse_int(params[2]) if len(params) > 2 else 102
-        to_many = C.parse_bool(params[3]) if len(params) > 3 else False
+        def_id = self.codec.parse_int(params[0]) if len(params) > 0 else 0
+        qty = self.codec.parse_int(params[1]) if len(params) > 1 else 1
+        currency_id = self.codec.parse_int(params[2]) if len(params) > 2 else 102
+        to_many = self.codec.parse_bool(params[3]) if len(params) > 3 else False
         if not qty or qty < 1:
             qty = 1
         p = self._sess_player(sess)
         if p is None:
-            return C.bv_array([])
+            return self.codec.bv_array([])
         defs = {d.id: d for d in self._item_def_list()}
         d = defs.get(int(def_id or 0))
         if d is None:
             log.warning("buyInventoryItem: unknown definition %s", def_id)
-            return C.bv_array([])
+            return self.codec.bv_array([])
         unit_price = None
         chosen_currency = int(currency_id or 0)
         for bp in d.buyPrice:
@@ -1017,7 +1152,7 @@ class Handlers:
             }
             p.setdefault("items", []).append(item)
             out.append(
-                bolt.InventoryItem(
+                self.bolt.InventoryItem(
                     id=item["id"],
                     itemDefinitionId=item["def_id"],
                     quantity=item["quantity"],
@@ -1035,22 +1170,22 @@ class Handlers:
             chosen_currency,
             " (separate)" if to_many else "",
         )
-        return C.bv_msg_array(out)
+        return self.codec.bv_msg_array(out)
 
     def sell_inventory_item(self, sess, req, params):
         p = self._sess_player(sess)
         if p is None or len(params) < 2:
-            return C.bv_null()
-        item_id = C.parse_int(params[0]) or 0
-        qty = C.parse_int(params[1]) or 1
-        currency_id = C.parse_int(params[2]) if len(params) > 2 else 101
+            return self.codec.bv_null()
+        item_id = self.codec.parse_int(params[0]) or 0
+        qty = self.codec.parse_int(params[1]) or 1
+        currency_id = self.codec.parse_int(params[2]) if len(params) > 2 else 101
         target = None
         for it in p.get("items", []):
             if int(it.get("id", 0)) == int(item_id):
                 target = it
                 break
         if target is None:
-            return C.bv_null()
+            return self.codec.bv_null()
         defs = {d.id: d for d in self._item_def_list()}
         d = defs.get(int(target.get("def_id", 0)))
         unit = 0.0
@@ -1070,21 +1205,21 @@ class Handlers:
         if target["quantity"] <= 0:
             p["items"].remove(target)
         self.store.save()
-        msg = bolt.InventoryItem(
+        msg = self.bolt.InventoryItem(
             id=target.get("id", 0),
             itemDefinitionId=target.get("def_id", 0),
             quantity=max(0, target.get("quantity", 0)),
             flags=target.get("flags", 0),
             date=target.get("date", 0),
         )
-        return C.bv_msg(msg)
+        return self.codec.bv_msg(msg)
 
     def consume_inventory_item(self, sess, req, params):
         p = self._sess_player(sess)
         if p is None or not params:
-            return C.bv_null()
-        item_id = C.parse_int(params[0]) or 0
-        qty = C.parse_int(params[1]) if len(params) > 1 else 1
+            return self.codec.bv_null()
+        item_id = self.codec.parse_int(params[0]) or 0
+        qty = self.codec.parse_int(params[1]) if len(params) > 1 else 1
         if not qty or qty < 1:
             qty = 1
         target = None
@@ -1093,19 +1228,19 @@ class Handlers:
                 target = it
                 break
         if target is None:
-            return C.bv_null()
+            return self.codec.bv_null()
         target["quantity"] = max(0, int(target.get("quantity", 1)) - int(qty))
         if target["quantity"] <= 0:
             p["items"].remove(target)
         self.store.save()
-        msg = bolt.InventoryItem(
+        msg = self.bolt.InventoryItem(
             id=target.get("id", 0),
             itemDefinitionId=target.get("def_id", 0),
             quantity=target.get("quantity", 0),
             flags=target.get("flags", 0),
             date=target.get("date", 0),
         )
-        return C.bv_msg(msg)
+        return self.codec.bv_msg(msg)
 
     def _parse_int_array_bv(self, bv):
         if bv is None or bv.isNull:
@@ -1114,12 +1249,12 @@ class Handlers:
         if bv.array:
             for raw in bv.array:
                 try:
-                    it = rpc.Integer()
+                    it = self.rpc.Integer()
                     it.ParseFromString(raw)
                     out.append(int(it.value))
                 except Exception:
                     try:
-                        arr = rpc.IntegerArray()
+                        arr = self.rpc.IntegerArray()
                         arr.ParseFromString(raw)
                         out.extend(int(v) for v in arr.value)
                     except Exception:
@@ -1127,13 +1262,13 @@ class Handlers:
             return out
         if bv.one:
             try:
-                arr = rpc.IntegerArray()
+                arr = self.rpc.IntegerArray()
                 arr.ParseFromString(bv.one)
                 return [int(v) for v in arr.value]
             except Exception:
                 pass
             try:
-                it = rpc.Integer()
+                it = self.rpc.Integer()
                 it.ParseFromString(bv.one)
                 return [int(it.value)]
             except Exception:
@@ -1151,7 +1286,7 @@ class Handlers:
             raw_items = [bv.one]
         for raw in raw_items:
             try:
-                ca = bolt.CurrencyAmount()
+                ca = self.bolt.CurrencyAmount()
                 ca.ParseFromString(raw)
                 out.append((int(ca.currencyId), float(ca.value)))
             except Exception:
@@ -1163,8 +1298,8 @@ class Handlers:
 
         p = self._sess_player(sess)
         if p is None:
-            return C.bv_msg(bolt.ExchangeResult())
-        recipe = (C.parse_str(params[0]) if len(params) > 0 else "") or ""
+            return self.codec.bv_msg(self.bolt.ExchangeResult())
+        recipe = (self.codec.parse_str(params[0]) if len(params) > 0 else "") or ""
         amounts = self._parse_currency_amounts_bv(params[1]) if len(params) > 1 else []
         input_ids = self._parse_int_array_bv(params[2]) if len(params) > 2 else []
         defs = {d.id: d for d in self._item_def_list()}
@@ -1182,7 +1317,7 @@ class Handlers:
             key_gold = "102"
             key_coins = "101"
             if float(cur.get(key_gold, 0)) + 1e-6 < gold:
-                return C.bv_msg(bolt.ExchangeResult())
+                return self.codec.bv_msg(self.bolt.ExchangeResult())
             cur[key_gold] = max(0.0, float(cur.get(key_gold, 0)) - gold)
             old_coins = float(cur.get(key_coins, 0))
             cur[key_coins] = old_coins + reward
@@ -1193,10 +1328,10 @@ class Handlers:
                 gold,
                 reward,
             )
-            return C.bv_msg(
-                bolt.ExchangeResult(
+            return self.codec.bv_msg(
+                self.bolt.ExchangeResult(
                     currencies=[
-                        bolt.CurrencyAmount(
+                        self.bolt.CurrencyAmount(
                             currencyId=101,
                             oldValue=int(old_coins),
                             value=float(reward),
@@ -1208,7 +1343,7 @@ class Handlers:
 
         if not recipe.startswith("RECIPE_"):
             log.info("exchange %s ignored recipe=%r ids=%s", p["id"], recipe, input_ids)
-            return C.bv_msg(bolt.ExchangeResult())
+            return self.codec.bv_msg(self.bolt.ExchangeResult())
 
         veteran_rewards = {
             "RECIPE_MEDAL_VETERAN2019_BRONZE": (109, None),
@@ -1226,7 +1361,7 @@ class Handlers:
                     p["id"],
                     recipe,
                 )
-                return C.bv_msg(bolt.ExchangeResult())
+                return self.codec.bv_msg(self.bolt.ExchangeResult())
             if required_def is not None:
                 consumed = None
                 wanted_ids = {int(x) for x in input_ids}
@@ -1247,7 +1382,7 @@ class Handlers:
                         input_ids,
                     )
                     self.store.save()
-                    return C.bv_msg(bolt.ExchangeResult())
+                    return self.codec.bv_msg(self.bolt.ExchangeResult())
             now = int(time.time() * 1000)
             item_id = int(self.store.data.get("next_item", 1))
             self.store.data["next_item"] = item_id + 1
@@ -1268,11 +1403,11 @@ class Handlers:
                 reward_id,
                 item_id,
             )
-            return C.bv_msg(
-                bolt.ExchangeResult(
+            return self.codec.bv_msg(
+                self.bolt.ExchangeResult(
                     currencies=[],
                     inventoryItems=[
-                        bolt.InventoryItem(
+                        self.bolt.InventoryItem(
                             id=item_id,
                             itemDefinitionId=reward_id,
                             quantity=1,
@@ -1351,7 +1486,7 @@ class Handlers:
             }
             p.setdefault("items", []).append(new_item)
             reward_msgs.append(
-                bolt.InventoryItem(
+                self.bolt.InventoryItem(
                     id=new_item["id"],
                     itemDefinitionId=new_item["def_id"],
                     quantity=1,
@@ -1367,7 +1502,9 @@ class Handlers:
             input_ids,
             reward_def.id if reward_def is not None else None,
         )
-        return C.bv_msg(bolt.ExchangeResult(currencies=[], inventoryItems=reward_msgs))
+        return self.codec.bv_msg(
+            self.bolt.ExchangeResult(currencies=[], inventoryItems=reward_msgs)
+        )
 
     # ---- storage ----
     def storage_read_all(self, sess, req, params):
@@ -1377,40 +1514,40 @@ class Handlers:
             for fn, b64 in p.get("storage", {}).items():
                 import base64
 
-                files.append(bolt.Storage(filename=fn, file=base64.b64decode(b64)))
-        return C.bv_msg_array(files)
+                files.append(self.bolt.Storage(filename=fn, file=base64.b64decode(b64)))
+        return self.codec.bv_msg_array(files)
 
     def storage_read(self, sess, req, params):
         import base64
 
-        fn = C.parse_str(params[0]) if params else ""
+        fn = self.codec.parse_str(params[0]) if params else ""
         p = self.store.get_player(sess.player_id) if sess.player_id else None
         if p and fn in p.get("storage", {}):
-            return C.bv_bytes(base64.b64decode(p["storage"][fn]))
-        return C.bv_bytes(b"")
+            return self.codec.bv_bytes(base64.b64decode(p["storage"][fn]))
+        return self.codec.bv_bytes(b"")
 
     def storage_write(self, sess, req, params):
         import base64
 
-        fn = C.parse_str(params[0]) if params else ""
-        data = C.parse_bytes(params[1]) if len(params) > 1 else b""
+        fn = self.codec.parse_str(params[0]) if params else ""
+        data = self.codec.parse_bytes(params[1]) if len(params) > 1 else b""
         p = self.store.get_player(sess.player_id) if sess.player_id else None
         if p and fn:
             p.setdefault("storage", {})[fn] = base64.b64encode(data or b"").decode()
             self.store.save()
-        return C.bv_null()
+        return self.codec.bv_null()
 
     def storage_delete(self, sess, req, params):
-        fn = C.parse_str(params[0]) if params else ""
+        fn = self.codec.parse_str(params[0]) if params else ""
         p = self.store.get_player(sess.player_id) if sess.player_id else None
         if p and fn in p.get("storage", {}):
             del p["storage"][fn]
             self.store.save()
-        return C.bv_null()
+        return self.codec.bv_null()
 
     # ---- avatars / matchmaking ----
     def get_avatars(self, sess, req, params):
-        return C.bv_array([])
+        return self.codec.bv_array([])
 
     # ---- friends / players ----
     def _find_player(self, player_id):
@@ -1425,39 +1562,39 @@ class Handlers:
         return None
 
     def get_player_by_id(self, sess, req, params):
-        pid = C.parse_str(params[0]) if params else ""
+        pid = self.codec.parse_str(params[0]) if params else ""
         p = self._find_player(pid)
         if p is None:
-            return C.bv_null()
-        return C.bv_msg(self._player_msg(p))
+            return self.codec.bv_null()
+        return self.codec.bv_msg(self._player_msg(p))
 
     def get_player_friend_by_id(self, sess, req, params):
-        pid = C.parse_str(params[0]) if params else ""
+        pid = self.codec.parse_str(params[0]) if params else ""
         p = self._find_player(pid)
         if p is None:
-            return C.bv_null()
-        return C.bv_msg(self._player_friend_msg(p, 0))
+            return self.codec.bv_null()
+        return self.codec.bv_msg(self._player_friend_msg(p, 0))
 
     def get_online_status(self, sess, req, params):
-        pid = C.parse_str(params[0]) if params else ""
+        pid = self.codec.parse_str(params[0]) if params else ""
         p = self._find_player(pid)
         status = int(p.get("online_status", 1)) if p else 0
-        return rpc.BinaryValue(
-            isNull=False, one=rpc.Enum(value=status).SerializeToString()
+        return self.rpc.BinaryValue(
+            isNull=False, one=self.rpc.Enum(value=status).SerializeToString()
         )
 
     def search_players(self, sess, req, params):
-        query = (C.parse_str(params[0]) if len(params) > 0 else "") or ""
+        query = (self.codec.parse_str(params[0]) if len(params) > 0 else "") or ""
         q = query.strip().lower()
         out = []
         for p in self.store.all_players():
             if not q or q in str(p.get("name", "")).lower():
                 out.append(self._player_friend_msg(p, 0))
-        return C.bv_msg_array(out[:20])
+        return self.codec.bv_msg_array(out[:20])
 
     # ---- clans ----
     def _clan_proto(self, c):
-        return bolt.Clan(
+        return self.bolt.Clan(
             id=c.get("id", ""),
             name=c.get("name", ""),
             tag=c.get("tag", ""),
@@ -1476,7 +1613,7 @@ class Handlers:
             if pp is None:
                 continue
             out.append(
-                bolt.ClanMember(
+                self.bolt.ClanMember(
                     playerFriend=self._player_friend_msg(pp, 0),
                     clanId=c.get("id", ""),
                     roleId=int(m.get("role_id", 1000)),
@@ -1490,42 +1627,42 @@ class Handlers:
         cid = p.get("clan_id") if p else None
         c = self.store.data.get("clans", {}).get(cid) if cid else None
         if c is None:
-            return C.bv_null()
-        return C.bv_msg(self._clan_proto(c))
+            return self.codec.bv_null()
+        return self.codec.bv_msg(self._clan_proto(c))
 
     def get_clan_by_id(self, sess, req, params):
-        cid = C.parse_str(params[0]) if params else ""
+        cid = self.codec.parse_str(params[0]) if params else ""
         c = self.store.data.get("clans", {}).get(cid)
         if c is None:
-            return C.bv_null()
-        return C.bv_msg(self._clan_proto(c))
+            return self.codec.bv_null()
+        return self.codec.bv_msg(self._clan_proto(c))
 
     def get_clan_members(self, sess, req, params):
         p = self._sess_player(sess)
         cid = p.get("clan_id") if p else None
         c = self.store.data.get("clans", {}).get(cid) if cid else None
         if c is None:
-            return C.bv_array([])
-        return C.bv_msg_array(self._clan_members_msgs(c))
+            return self.codec.bv_array([])
+        return self.codec.bv_msg_array(self._clan_members_msgs(c))
 
     def get_clan_members_by_id(self, sess, req, params):
-        cid = C.parse_str(params[0]) if params else ""
+        cid = self.codec.parse_str(params[0]) if params else ""
         c = self.store.data.get("clans", {}).get(cid)
         if c is None:
-            return C.bv_array([])
-        return C.bv_msg_array(self._clan_members_msgs(c))
+            return self.codec.bv_array([])
+        return self.codec.bv_msg_array(self._clan_members_msgs(c))
 
     def get_recommended_clans(self, sess, req, params):
-        count = C.parse_int(params[0]) if params else 20
+        count = self.codec.parse_int(params[0]) if params else 20
         if not count or count < 1:
             count = 20
         clans = list(self.store.data.get("clans", {}).values())[:count]
-        return C.bv_msg_array([self._clan_proto(c) for c in clans])
+        return self.codec.bv_msg_array([self._clan_proto(c) for c in clans])
 
     def find_clan(self, sess, req, params):
-        query = (C.parse_str(params[0]) if len(params) > 0 else "") or ""
-        skip = C.parse_int(params[1]) if len(params) > 1 else 0
-        take = C.parse_int(params[2]) if len(params) > 2 else 20
+        query = (self.codec.parse_str(params[0]) if len(params) > 0 else "") or ""
+        skip = self.codec.parse_int(params[1]) if len(params) > 1 else 0
+        take = self.codec.parse_int(params[2]) if len(params) > 2 else 20
         skip = int(skip or 0)
         take = int(take or 20)
         if take < 1:
@@ -1540,30 +1677,30 @@ class Handlers:
             ):
                 clans.append(c)
         result = clans[skip : skip + take]
-        return C.bv_msg_array([self._clan_proto(c) for c in result])
+        return self.codec.bv_msg_array([self._clan_proto(c) for c in result])
 
     def validate_clan_tag(self, sess, req, params):
-        tag = C.parse_str(params[0]) if params else ""
+        tag = self.codec.parse_str(params[0]) if params else ""
         log.info("validateClanTag %r -> ok", tag)
-        return C.bv_null()
+        return self.codec.bv_null()
 
     def validate_clan_name(self, sess, req, params):
-        name = C.parse_str(params[0]) if params else ""
+        name = self.codec.parse_str(params[0]) if params else ""
         log.info("validateClanName %r -> ok", name)
-        return C.bv_null()
+        return self.codec.bv_null()
 
     def create_clan(self, sess, req, params):
-        tag = (C.parse_str(params[0]) if len(params) > 0 else "") or ""
-        name = (C.parse_str(params[1]) if len(params) > 1 else "") or ""
-        clan_type = C.parse_enum(params[2]) if len(params) > 2 else 2
+        tag = (self.codec.parse_str(params[0]) if len(params) > 0 else "") or ""
+        name = (self.codec.parse_str(params[1]) if len(params) > 1 else "") or ""
+        clan_type = self.codec.parse_enum(params[2]) if len(params) > 2 else 2
         if clan_type is None:
             clan_type = 2
         p = self._sess_player(sess)
         if p is None:
-            return C.bv_null()
+            return self.codec.bv_null()
         clans = self.store.data.setdefault("clans", {})
         if p.get("clan_id") in clans:
-            return C.bv_msg(self._clan_proto(clans[p["clan_id"]]))
+            return self.codec.bv_msg(self._clan_proto(clans[p["clan_id"]]))
         for c in clans.values():
             if str(c.get("tag", "")).lower() == tag.lower() and tag:
                 members = c.setdefault("members", [])
@@ -1577,7 +1714,7 @@ class Handlers:
                     )
                 p["clan_id"] = c["id"]
                 self.store.save()
-                return C.bv_msg(self._clan_proto(c))
+                return self.codec.bv_msg(self._clan_proto(c))
         cost = 500.0
         cur = p.setdefault("currencies", {})
         cur["102"] = max(0.0, float(cur.get("102", 0)) - cost)
@@ -1599,12 +1736,12 @@ class Handlers:
         p["clan_id"] = cid
         self.store.save()
         log.info("clan created %s [%s] %r by %s", cid, c["tag"], c["name"], p["id"])
-        return C.bv_msg(self._clan_proto(c))
+        return self.codec.bv_msg(self._clan_proto(c))
 
     def leave_clan(self, sess, req, params):
         p = self._sess_player(sess)
         if p is None:
-            return C.bv_null()
+            return self.codec.bv_null()
         cid = p.get("clan_id")
         c = self.store.data.get("clans", {}).get(cid) if cid else None
         old_members = [m.get("player_id") for m in (c or {}).get("members", [])]
@@ -1618,14 +1755,14 @@ class Handlers:
             elif not any(m.get("role_id") == 1 for m in c["members"]):
                 c["members"][0]["role_id"] = 1
         self.store.save()
-        msg = bolt.OnLeftFromClan(memberId=p["id"])
+        msg = self.bolt.OnLeftFromClan(memberId=p["id"])
         self._emit(
             old_members,
             "ClansRemoteEventListener",
             "onLeftFromClan",
-            [C.bv_msg(msg)],
+            [self.codec.bv_msg(msg)],
         )
-        return C.bv_null()
+        return self.codec.bv_null()
 
     def _update_own_clan(self, sess, **kwargs):
         p = self._sess_player(sess)
@@ -1637,7 +1774,7 @@ class Handlers:
         return c
 
     def set_clan_description(self, sess, req, params):
-        desc = C.parse_str(params[0]) if params else ""
+        desc = self.codec.parse_str(params[0]) if params else ""
         c = self._update_own_clan(sess, description=desc or "")
         if c is not None:
             ids = [m.get("player_id") for m in c.get("members", [])]
@@ -1645,27 +1782,27 @@ class Handlers:
                 ids,
                 "ClansRemoteEventListener",
                 "onClanDescriptionChanged",
-                [C.bv_str(desc or "")],
+                [self.codec.bv_str(desc or "")],
             )
-        return C.bv_null()
+        return self.codec.bv_null()
 
     def change_clan_type(self, sess, req, params):
-        ct = C.parse_enum(params[0]) if params else 0
+        ct = self.codec.parse_enum(params[0]) if params else 0
         c = self._update_own_clan(sess, clan_type=int(ct or 0))
         if c is not None:
             ids = [m.get("player_id") for m in c.get("members", [])]
-            msg = bolt.OnClanTypeChanged(newClanType=int(ct or 0))
+            msg = self.bolt.OnClanTypeChanged(newClanType=int(ct or 0))
             self._emit(
                 ids,
                 "ClansRemoteEventListener",
                 "onClanTypeChanged",
-                [C.bv_msg(msg)],
+                [self.codec.bv_msg(msg)],
             )
-        return C.bv_null()
+        return self.codec.bv_null()
 
     def rename_clan(self, sess, req, params):
-        tag = (C.parse_str(params[0]) if len(params) > 0 else "") or ""
-        name = (C.parse_str(params[1]) if len(params) > 1 else "") or ""
+        tag = (self.codec.parse_str(params[0]) if len(params) > 0 else "") or ""
+        name = (self.codec.parse_str(params[1]) if len(params) > 1 else "") or ""
         kw = {}
         if tag:
             kw["tag"] = tag
@@ -1674,26 +1811,26 @@ class Handlers:
         c = self._update_own_clan(sess, **kw)
         if c is not None:
             ids = [m.get("player_id") for m in c.get("members", [])]
-            msg = bolt.OnClanTagAndNameChanged(
+            msg = self.bolt.OnClanTagAndNameChanged(
                 newClanTag=c.get("tag", ""), newClanName=c.get("name", "")
             )
             self._emit(
                 ids,
                 "ClansRemoteEventListener",
                 "onClanTagAndNameChanged",
-                [C.bv_msg(msg)],
+                [self.codec.bv_msg(msg)],
             )
-        return C.bv_null()
+        return self.codec.bv_null()
 
     def set_clan_avatar(self, sess, req, params):
         p = self._sess_player(sess)
         cid = p.get("clan_id") if p else None
         c = self.store.data.get("clans", {}).get(cid) if cid else None
         if c is None:
-            return C.bv_str("")
+            return self.codec.bv_str("")
         aid = "custom_clan_" + str(cid)
         c["avatar_id"] = aid
-        data = C.parse_bytes(params[0]) if params else b""
+        data = self.codec.parse_bytes(params[0]) if params else b""
         c.setdefault("avatar", list(data or b""))
         self.store.save()
         ids = [m.get("player_id") for m in c.get("members", [])]
@@ -1701,12 +1838,12 @@ class Handlers:
             ids,
             "ClansRemoteEventListener",
             "onClanAvatarChanged",
-            [C.bv_str(aid), C.bv_bytes(data or b"")],
+            [self.codec.bv_str(aid), self.codec.bv_bytes(data or b"")],
         )
-        return C.bv_str(aid)
+        return self.codec.bv_str(aid)
 
     def increase_max_members_count(self, sess, req, params):
-        inc = C.parse_int(params[0]) if params else 0
+        inc = self.codec.parse_int(params[0]) if params else 0
         if not inc or inc < 1:
             inc = 1
         p = self._sess_player(sess)
@@ -1718,20 +1855,20 @@ class Handlers:
             cur["102"] = max(0.0, float(cur.get("102", 0)) - 500.0 * int(inc))
             self.store.save()
             ids = [m.get("player_id") for m in c.get("members", [])]
-            msg = bolt.OnClanMaxMembersCountIncreased(
+            msg = self.bolt.OnClanMaxMembersCountIncreased(
                 newMembersCountValue=int(c["max_member_count"])
             )
             self._emit(
                 ids,
                 "ClansRemoteEventListener",
                 "onClanMembersCountIncreased",
-                [C.bv_msg(msg)],
+                [self.codec.bv_msg(msg)],
             )
-        return C.bv_null()
+        return self.codec.bv_null()
 
     def kick_clan_member(self, sess, req, params):
-        target_id = (C.parse_str(params[0]) if len(params) > 0 else "") or ""
-        reason = (C.parse_str(params[1]) if len(params) > 1 else "") or ""
+        target_id = (self.codec.parse_str(params[0]) if len(params) > 0 else "") or ""
+        reason = (self.codec.parse_str(params[1]) if len(params) > 1 else "") or ""
         p = self._sess_player(sess)
         cid = p.get("clan_id") if p else None
         c = self.store.data.get("clans", {}).get(cid) if cid else None
@@ -1749,8 +1886,8 @@ class Handlers:
                 "ClansRemoteEventListener",
                 "onKickedMember",
                 [
-                    C.bv_msg(
-                        bolt.OnKickedMemberEvent(
+                    self.codec.bv_msg(
+                        self.bolt.OnKickedMemberEvent(
                             kickerMemberId=p["id"], kickedMemberId=target_id
                         )
                     )
@@ -1760,47 +1897,47 @@ class Handlers:
                 [target_id],
                 "ClansRemoteEventListener",
                 "onKickedEvent",
-                [C.bv_msg(bolt.OnKickedEvent(kickingReason=reason))],
+                [self.codec.bv_msg(self.bolt.OnKickedEvent(kickingReason=reason))],
             )
-        return C.bv_null()
+        return self.codec.bv_null()
 
     def get_clan_settings(self, sess, req, params):
-        cost = bolt.CurrencyAmount(currencyId=102, value=500)
-        settings = bolt.ClanSettings(
+        cost = self.bolt.CurrencyAmount(currencyId=102, value=500)
+        settings = self.bolt.ClanSettings(
             initialMembersCount=5,
             membersCountLimit=100,
             membercCountUpgradeCost=cost,
             changeClanNameOrTagCost=cost,
             clanCreateCost=cost,
         )
-        return C.bv_msg(settings)
+        return self.codec.bv_msg(settings)
 
     def get_clan_roles(self, sess, req, params):
         # Proto permissions 0..9 are mapped by the client to internal 1..10.
         all_perms = list(range(10))
         roles = [
-            bolt.ClanMemberRole(
+            self.bolt.ClanMemberRole(
                 id=1000,
                 name="Member",
                 level=0,
                 descripption="Clan member role.",
                 permissions=[],
             ),
-            bolt.ClanMemberRole(
+            self.bolt.ClanMemberRole(
                 id=100,
                 name="Veteran",
                 level=1,
                 descripption="Clan veteran role.",
                 permissions=[2, 3, 7, 8],
             ),
-            bolt.ClanMemberRole(
+            self.bolt.ClanMemberRole(
                 id=10,
                 name="Co-Leader",
                 level=2,
                 descripption="Clan Co-Leader role.",
                 permissions=all_perms,
             ),
-            bolt.ClanMemberRole(
+            self.bolt.ClanMemberRole(
                 id=1,
                 name="Leader",
                 level=3,
@@ -1808,13 +1945,13 @@ class Handlers:
                 permissions=all_perms,
             ),
         ]
-        return C.bv_msg_array(roles)
+        return self.codec.bv_msg_array(roles)
 
     def get_marketplace_settings(self, sess, req, params):
-        settings = bolt.MarketplaceSettings(
+        settings = self.bolt.MarketplaceSettings(
             commissionPercent=5.0, minCommission=0.0, currencyId=102, enabled=True
         )
-        return C.bv_msg(settings)
+        return self.codec.bv_msg(settings)
 
     # ---- matchmaking lobbies ----
     def _find_lobby_of_player(self, pid):
@@ -1875,7 +2012,7 @@ class Handlers:
                         pp, 0, play_in_game=self._play_in_game_msg(lobby_id)
                     )
                 )
-        msg = bolt.Lobby(
+        msg = self.bolt.Lobby(
             id=lob.get("id", ""),
             ownerPlayerId=lob.get("owner_player_id", ""),
             name=lob.get("name", ""),
@@ -1934,45 +2071,45 @@ class Handlers:
         return lob
 
     def mm_create_lobby(self, sess, req, params):
-        name = (C.parse_str(params[0]) if len(params) > 0 else "") or "Lobby"
-        ltype = C.parse_enum(params[1]) if len(params) > 1 else 2
-        maxm = C.parse_int(params[2]) if len(params) > 2 else 5
+        name = (self.codec.parse_str(params[0]) if len(params) > 0 else "") or "Lobby"
+        ltype = self.codec.parse_enum(params[1]) if len(params) > 1 else 2
+        maxm = self.codec.parse_int(params[2]) if len(params) > 2 else 5
         lob = self._create_lobby(sess, name, ltype, maxm, 0)
         if lob is None:
-            return C.bv_null()
-        return C.bv_msg(self._lobby_proto(lob))
+            return self.codec.bv_null()
+        return self.codec.bv_msg(self._lobby_proto(lob))
 
     def mm_create_lobby_with_spectators(self, sess, req, params):
-        name = (C.parse_str(params[0]) if len(params) > 0 else "") or "Lobby"
-        ltype = C.parse_enum(params[1]) if len(params) > 1 else 2
-        maxm = C.parse_int(params[2]) if len(params) > 2 else 5
-        maxs = C.parse_int(params[3]) if len(params) > 3 else 0
+        name = (self.codec.parse_str(params[0]) if len(params) > 0 else "") or "Lobby"
+        ltype = self.codec.parse_enum(params[1]) if len(params) > 1 else 2
+        maxm = self.codec.parse_int(params[2]) if len(params) > 2 else 5
+        maxs = self.codec.parse_int(params[3]) if len(params) > 3 else 0
         lob = self._create_lobby(sess, name, ltype, maxm, maxs)
         if lob is None:
-            return C.bv_null()
-        return C.bv_msg(self._lobby_proto(lob))
+            return self.codec.bv_null()
+        return self.codec.bv_msg(self._lobby_proto(lob))
 
     def mm_get_lobby(self, sess, req, params):
-        lid = C.parse_str(params[0]) if params else ""
+        lid = self.codec.parse_str(params[0]) if params else ""
         lob = self.store.data.get("lobbies", {}).get(lid)
         if lob is None:
-            return C.bv_null()
-        return C.bv_msg(self._lobby_proto(lob))
+            return self.codec.bv_null()
+        return self.codec.bv_msg(self._lobby_proto(lob))
 
     def mm_join_lobby(self, sess, req, params):
-        lid = C.parse_str(params[0]) if params else ""
+        lid = self.codec.parse_str(params[0]) if params else ""
         return self._join_lobby(sess, lid, 1)
 
     def mm_join_lobby_as(self, sess, req, params):
-        lid = C.parse_str(params[0]) if params else ""
-        ptype = C.parse_enum(params[1]) if len(params) > 1 else 1
+        lid = self.codec.parse_str(params[0]) if params else ""
+        ptype = self.codec.parse_enum(params[1]) if len(params) > 1 else 1
         return self._join_lobby(sess, lid, int(ptype or 1))
 
     def _join_lobby(self, sess, lid, ptype):
         p = self._sess_player(sess)
         lob = self.store.data.get("lobbies", {}).get(lid)
         if p is None or lob is None:
-            return C.bv_null()
+            return self.codec.bv_null()
         self._detach_player_from_lobbies(p["id"], keep_id=lid)
         existing = self._lobby_participant_ids(lob)
         if ptype == 2:
@@ -1991,7 +2128,7 @@ class Handlers:
                     [x for x in existing if x != p["id"]],
                     "MatchmakingRemoteEventListener",
                     ev,
-                    [C.bv_msg(pf)],
+                    [self.codec.bv_msg(pf)],
                 )
         else:
             if p["id"] not in lob.get("members", []):
@@ -2005,14 +2142,14 @@ class Handlers:
                     [x for x in existing if x != p["id"]],
                     "MatchmakingRemoteEventListener",
                     ev,
-                    [C.bv_msg(pf)],
+                    [self.codec.bv_msg(pf)],
                 )
-        return C.bv_msg(self._lobby_proto(lob))
+        return self.codec.bv_msg(self._lobby_proto(lob))
 
     def mm_leave_lobby(self, sess, req, params):
         p = self._sess_player(sess)
         if p is None:
-            return C.bv_null()
+            return self.codec.bv_null()
         lobbies = self.store.data.get("lobbies", {})
         changed = False
         for lid in list(lobbies.keys()):
@@ -2037,7 +2174,7 @@ class Handlers:
                         [x for x in old_ids if x != p["id"]],
                         "MatchmakingRemoteEventListener",
                         "onLobbyOwnerChanged",
-                        [C.bv_str(lob["owner_player_id"])],
+                        [self.codec.bv_str(lob["owner_player_id"])],
                     )
                 elif lob.get("spectators"):
                     lob["owner_player_id"] = lob["spectators"][0]
@@ -2045,7 +2182,7 @@ class Handlers:
                         [x for x in old_ids if x != p["id"]],
                         "MatchmakingRemoteEventListener",
                         "onLobbyOwnerChanged",
-                        [C.bv_str(lob["owner_player_id"])],
+                        [self.codec.bv_str(lob["owner_player_id"])],
                     )
                 else:
                     lob["owner_player_id"] = ""
@@ -2056,18 +2193,18 @@ class Handlers:
                 old_ids,
                 "MatchmakingRemoteEventListener",
                 "onPlayerLeftLobby",
-                [C.bv_str(p["id"])],
+                [self.codec.bv_str(p["id"])],
             )
             changed = True
         if changed:
             self.store.save()
-        return C.bv_null()
+        return self.codec.bv_null()
 
     def mm_get_lobby_members(self, sess, req, params):
-        lid = C.parse_str(params[0]) if params else ""
+        lid = self.codec.parse_str(params[0]) if params else ""
         lob = self.store.data.get("lobbies", {}).get(lid)
         if lob is None:
-            return C.bv_array([])
+            return self.codec.bv_array([])
         players = []
         lobby_id = lob.get("id", "")
         for pid in lob.get("members", []):
@@ -2076,17 +2213,17 @@ class Handlers:
                 players.append(
                     self._player_msg(pp, play_in_game=self._play_in_game_msg(lobby_id))
                 )
-        return C.bv_msg_array(players)
+        return self.codec.bv_msg_array(players)
 
     def mm_get_lobby_owner(self, sess, req, params):
-        lid = C.parse_str(params[0]) if params else ""
+        lid = self.codec.parse_str(params[0]) if params else ""
         lob = self.store.data.get("lobbies", {}).get(lid)
         if lob is None:
-            return C.bv_null()
+            return self.codec.bv_null()
         pp = self.store.get_player(lob.get("owner_player_id"))
         if pp is None:
-            return C.bv_null()
-        return C.bv_msg(
+            return self.codec.bv_null()
+        return self.codec.bv_msg(
             self._player_msg(pp, play_in_game=self._play_in_game_msg(lob.get("id", "")))
         )
 
@@ -2099,39 +2236,39 @@ class Handlers:
     def mm_set_lobby_data(self, sess, req, params):
         lob = self._own_lobby(sess)
         if lob is None or not params or params[0].isNull:
-            return C.bv_null()
+            return self.codec.bv_null()
         try:
-            msg = bolt.Dictionary()
+            msg = self.bolt.Dictionary()
             msg.ParseFromString(params[0].one)
             lob.setdefault("data", {}).update(dict(msg.content))
             self.store.save()
-            data_msg = bolt.Dictionary(content=dict(lob.get("data", {})))
+            data_msg = self.bolt.Dictionary(content=dict(lob.get("data", {})))
             self._emit(
                 self._lobby_participant_ids(lob),
                 "MatchmakingRemoteEventListener",
                 "onLobbyDataChanged",
-                [C.bv_msg(data_msg)],
+                [self.codec.bv_msg(data_msg)],
             )
         except Exception:
             log.exception("setLobbyData parse error")
-        return C.bv_null()
+        return self.codec.bv_null()
 
     def mm_delete_lobby_data(self, sess, req, params):
         lob = self._own_lobby(sess)
         if lob is None:
-            return C.bv_null()
+            return self.codec.bv_null()
         keys = []
         if params and not params[0].isNull:
-            for raw in C.parse_list(params[0]):
+            for raw in self.codec.parse_list(params[0]):
                 try:
-                    st = rpc.String()
+                    st = self.rpc.String()
                     st.ParseFromString(raw)
                     keys.append(st.value)
                 except Exception:
                     pass
             if not keys and params[0].one:
                 try:
-                    st = rpc.String()
+                    st = self.rpc.String()
                     st.ParseFromString(params[0].one)
                     if st.value:
                         keys.append(st.value)
@@ -2140,17 +2277,17 @@ class Handlers:
         for k in keys:
             lob.setdefault("data", {}).pop(k, None)
         self.store.save()
-        data_msg = bolt.Dictionary(content=dict(lob.get("data", {})))
+        data_msg = self.bolt.Dictionary(content=dict(lob.get("data", {})))
         self._emit(
             self._lobby_participant_ids(lob),
             "MatchmakingRemoteEventListener",
             "onLobbyDataChanged",
-            [C.bv_msg(data_msg)],
+            [self.codec.bv_msg(data_msg)],
         )
-        return C.bv_null()
+        return self.codec.bv_null()
 
     def mm_set_lobby_owner(self, sess, req, params):
-        pid = C.parse_str(params[0]) if params else ""
+        pid = self.codec.parse_str(params[0]) if params else ""
         lob = self._own_lobby(sess)
         if lob is not None and pid:
             lob["owner_player_id"] = pid
@@ -2159,12 +2296,12 @@ class Handlers:
                 self._lobby_participant_ids(lob),
                 "MatchmakingRemoteEventListener",
                 "onLobbyOwnerChanged",
-                [C.bv_str(pid)],
+                [self.codec.bv_str(pid)],
             )
-        return C.bv_null()
+        return self.codec.bv_null()
 
     def mm_set_lobby_name(self, sess, req, params):
-        name = C.parse_str(params[0]) if params else ""
+        name = self.codec.parse_str(params[0]) if params else ""
         lob = self._own_lobby(sess)
         if lob is not None:
             lob["name"] = name or lob.get("name", "")
@@ -2173,12 +2310,12 @@ class Handlers:
                 self._lobby_participant_ids(lob),
                 "MatchmakingRemoteEventListener",
                 "onLobbyNameChanged",
-                [C.bv_str(lob["name"])],
+                [self.codec.bv_str(lob["name"])],
             )
-        return C.bv_null()
+        return self.codec.bv_null()
 
     def mm_set_lobby_type(self, sess, req, params):
-        lt = C.parse_enum(params[0]) if params else 0
+        lt = self.codec.parse_enum(params[0]) if params else 0
         lob = self._own_lobby(sess)
         if lob is not None:
             lob["lobby_type"] = int(lt or 0)
@@ -2187,12 +2324,12 @@ class Handlers:
                 self._lobby_participant_ids(lob),
                 "MatchmakingRemoteEventListener",
                 "onLobbyTypeChanged",
-                [C.bv_int(int(lt or 0))],
+                [self.codec.bv_int(int(lt or 0))],
             )
-        return C.bv_null()
+        return self.codec.bv_null()
 
     def mm_set_lobby_joinable(self, sess, req, params):
-        val = C.parse_bool(params[0]) if params else True
+        val = self.codec.parse_bool(params[0]) if params else True
         lob = self._own_lobby(sess)
         if lob is not None:
             lob["joinable"] = bool(val)
@@ -2201,12 +2338,12 @@ class Handlers:
                 self._lobby_participant_ids(lob),
                 "MatchmakingRemoteEventListener",
                 "onLobbyJoinableChanged",
-                [C.bv_bool(bool(val))],
+                [self.codec.bv_bool(bool(val))],
             )
-        return C.bv_null()
+        return self.codec.bv_null()
 
     def mm_set_lobby_max_members(self, sess, req, params):
-        val = C.parse_int(params[0]) if params else 5
+        val = self.codec.parse_int(params[0]) if params else 5
         lob = self._own_lobby(sess)
         if lob is not None:
             lob["max_members"] = int(val or 5)
@@ -2217,10 +2354,10 @@ class Handlers:
                 "onLobbyMaxMembersChanged",
                 [self._bv_byte(lob["max_members"])],
             )
-        return C.bv_null()
+        return self.codec.bv_null()
 
     def mm_set_lobby_max_spectators(self, sess, req, params):
-        val = C.parse_int(params[0]) if params else 0
+        val = self.codec.parse_int(params[0]) if params else 0
         lob = self._own_lobby(sess)
         if lob is not None:
             lob["max_spectators"] = int(val or 0)
@@ -2231,14 +2368,14 @@ class Handlers:
                 "onLobbyMaxSpectatorsChanged",
                 [self._bv_byte(lob["max_spectators"])],
             )
-        return C.bv_null()
+        return self.codec.bv_null()
 
     def mm_set_lobby_photon_game(self, sess, req, params):
         lob = self._own_lobby(sess)
         if lob is None or not params or params[0].isNull:
-            return C.bv_null()
+            return self.codec.bv_null()
         try:
-            pg = bolt.PhotonGame()
+            pg = self.bolt.PhotonGame()
             pg.ParseFromString(params[0].one)
             lob["photon_game"] = {
                 "region": pg.region,
@@ -2248,7 +2385,7 @@ class Handlers:
             }
             self.store.save()
             log.info("lobby %s photonGame room=%r", lob["id"], pg.roomId)
-            pg_msg = bolt.PhotonGame(
+            pg_msg = self.bolt.PhotonGame(
                 region=pg.region, roomId=pg.roomId, appVersion=pg.appVersion
             )
             for k, v in pg.customProperties.items():
@@ -2257,29 +2394,29 @@ class Handlers:
                 self._lobby_participant_ids(lob),
                 "MatchmakingRemoteEventListener",
                 "onLobbyPhotonGameChanged",
-                [C.bv_msg(pg_msg)],
+                [self.codec.bv_msg(pg_msg)],
             )
         except Exception:
             log.exception("setLobbyPhotonGame parse error")
-        return C.bv_null()
+        return self.codec.bv_null()
 
     def mm_get_lobby_photon_game(self, sess, req, params):
-        lid = C.parse_str(params[0]) if params else ""
+        lid = self.codec.parse_str(params[0]) if params else ""
         lob = self.store.data.get("lobbies", {}).get(lid)
         if lob is None or not lob.get("photon_game"):
-            return C.bv_null()
+            return self.codec.bv_null()
         pg = lob["photon_game"]
-        msg = bolt.PhotonGame(
+        msg = self.bolt.PhotonGame(
             region=pg.get("region", ""),
             roomId=pg.get("roomId", ""),
             appVersion=pg.get("appVersion", ""),
         )
         for k, v in (pg.get("customProperties") or {}).items():
             msg.customProperties[str(k)] = str(v)
-        return C.bv_msg(msg)
+        return self.codec.bv_msg(msg)
 
     def mm_set_lobby_game_server(self, sess, req, params):
-        gsid = C.parse_str(params[0]) if params else ""
+        gsid = self.codec.parse_str(params[0]) if params else ""
         lob = self._own_lobby(sess)
         if lob is not None:
             lob["game_server"] = gsid
@@ -2288,17 +2425,17 @@ class Handlers:
                 self._lobby_participant_ids(lob),
                 "MatchmakingRemoteEventListener",
                 "onLobbyGameServerChanged",
-                [C.bv_msg(bolt.GameServer(id=str(gsid or "")))],
+                [self.codec.bv_msg(self.bolt.GameServer(id=str(gsid or "")))],
             )
-        return C.bv_null()
+        return self.codec.bv_null()
 
     def mm_get_lobby_game_server(self, sess, req, params):
-        lid = C.parse_str(params[0]) if params else ""
+        lid = self.codec.parse_str(params[0]) if params else ""
         lob = self.store.data.get("lobbies", {}).get(lid)
         if lob is None or not lob.get("game_server"):
-            return C.bv_null()
-        return C.bv_msg(
-            bolt.GameServerDetails(
+            return self.codec.bv_null()
+        return self.codec.bv_msg(
+            self.bolt.GameServerDetails(
                 id=str(lob.get("game_server", "")), successfulResponse=True
             )
         )
@@ -2307,11 +2444,11 @@ class Handlers:
         return self._invite_player(sess, params, 1)
 
     def mm_invite_player_as(self, sess, req, params):
-        ptype = C.parse_enum(params[1]) if len(params) > 1 else 1
+        ptype = self.codec.parse_enum(params[1]) if len(params) > 1 else 1
         return self._invite_player(sess, params, int(ptype or 1))
 
     def _invite_player(self, sess, params, ptype):
-        pid = C.parse_str(params[0]) if params else ""
+        pid = self.codec.parse_str(params[0]) if params else ""
         lob = self._own_lobby(sess)
         p = self._sess_player(sess)
         if lob is not None and pid:
@@ -2331,24 +2468,29 @@ class Handlers:
                     self._lobby_participant_ids(lob),
                     "MatchmakingRemoteEventListener",
                     ev,
-                    [C.bv_str(p["id"] if p else ""), C.bv_msg(pf_target)],
+                    [
+                        self.codec.bv_str(p["id"] if p else ""),
+                        self.codec.bv_msg(pf_target),
+                    ],
                 )
                 inv_ev = (
                     "onReceivedSpectatorInviteToLobby"
                     if ptype == 2
                     else "onReceivedInviteToLobby"
                 )
-                pf_sender = self._player_friend_msg(p, 0) if p else bolt.PlayerFriend()
+                pf_sender = (
+                    self._player_friend_msg(p, 0) if p else self.bolt.PlayerFriend()
+                )
                 self._emit(
                     [pid],
                     "MatchmakingRemoteEventListener",
                     inv_ev,
-                    [C.bv_msg(pf_sender), C.bv_str(lob["id"])],
+                    [self.codec.bv_msg(pf_sender), self.codec.bv_str(lob["id"])],
                 )
-        return C.bv_null()
+        return self.codec.bv_null()
 
     def mm_refuse_invite(self, sess, req, params):
-        lid = C.parse_str(params[0]) if params else ""
+        lid = self.codec.parse_str(params[0]) if params else ""
         p = self._sess_player(sess)
         lob = self.store.data.get("lobbies", {}).get(lid)
         if lob is not None and p is not None:
@@ -2360,12 +2502,15 @@ class Handlers:
                 self._lobby_participant_ids(lob),
                 "MatchmakingRemoteEventListener",
                 "onRefuseInviteToLobby",
-                [C.bv_str(lob.get("owner_player_id", "")), C.bv_str(p["id"])],
+                [
+                    self.codec.bv_str(lob.get("owner_player_id", "")),
+                    self.codec.bv_str(p["id"]),
+                ],
             )
-        return C.bv_null()
+        return self.codec.bv_null()
 
     def mm_revoke_invite(self, sess, req, params):
-        pid = C.parse_str(params[0]) if params else ""
+        pid = self.codec.parse_str(params[0]) if params else ""
         lob = self._own_lobby(sess)
         p = self._sess_player(sess)
         if lob is not None:
@@ -2378,14 +2523,14 @@ class Handlers:
                 "MatchmakingRemoteEventListener",
                 "onRevokeInviteToLobby",
                 [
-                    C.bv_str(p["id"] if p else lob.get("owner_player_id", "")),
-                    C.bv_str(pid),
+                    self.codec.bv_str(p["id"] if p else lob.get("owner_player_id", "")),
+                    self.codec.bv_str(pid),
                 ],
             )
-        return C.bv_null()
+        return self.codec.bv_null()
 
     def mm_change_lobby_player_type(self, sess, req, params):
-        ptype = C.parse_enum(params[0]) if params else 1
+        ptype = self.codec.parse_enum(params[0]) if params else 1
         p = self._sess_player(sess)
         lob = self._own_lobby(sess)
         if lob is not None and p is not None:
@@ -2401,13 +2546,13 @@ class Handlers:
                 self._lobby_participant_ids(lob),
                 "MatchmakingRemoteEventListener",
                 "onLobbyPlayerTypeChanged",
-                [C.bv_str(pid), C.bv_int(int(ptype or 1))],
+                [self.codec.bv_str(pid), self.codec.bv_int(int(ptype or 1))],
             )
-        return C.bv_null()
+        return self.codec.bv_null()
 
     def mm_change_lobby_other_player_type(self, sess, req, params):
-        pid = C.parse_str(params[0]) if params else ""
-        ptype = C.parse_enum(params[1]) if len(params) > 1 else 1
+        pid = self.codec.parse_str(params[0]) if params else ""
+        ptype = self.codec.parse_enum(params[1]) if len(params) > 1 else 1
         lob = self._own_lobby(sess)
         if lob is not None and pid:
             lob["members"] = [x for x in lob.get("members", []) if x != pid]
@@ -2421,12 +2566,12 @@ class Handlers:
                 self._lobby_participant_ids(lob),
                 "MatchmakingRemoteEventListener",
                 "onLobbyPlayerTypeChanged",
-                [C.bv_str(pid), C.bv_int(int(ptype or 1))],
+                [self.codec.bv_str(pid), self.codec.bv_int(int(ptype or 1))],
             )
-        return C.bv_null()
+        return self.codec.bv_null()
 
     def mm_kick_player(self, sess, req, params):
-        pid = C.parse_str(params[0]) if params else ""
+        pid = self.codec.parse_str(params[0]) if params else ""
         p = self._sess_player(sess)
         lob = self._own_lobby(sess)
         if lob is not None and pid:
@@ -2438,21 +2583,21 @@ class Handlers:
                 old_ids,
                 "MatchmakingRemoteEventListener",
                 "onPlayerKickedFromLobby",
-                [C.bv_str(p["id"] if p else ""), C.bv_str(pid)],
+                [self.codec.bv_str(p["id"] if p else ""), self.codec.bv_str(pid)],
             )
-        return C.bv_null()
+        return self.codec.bv_null()
 
     def mm_lobby_list(self, sess, req, params):
         lobbies = list(self.store.data.get("lobbies", {}).values())
-        return C.bv_msg_array([self._lobby_proto(l) for l in lobbies])
+        return self.codec.bv_msg_array([self._lobby_proto(l) for l in lobbies])
 
     def mm_invites_to_lobby(self, sess, req, params):
-        return C.bv_array([])
+        return self.codec.bv_array([])
 
     def mm_send_lobby_chat(self, sess, req, params):
-        message = (C.parse_str(params[0]) if len(params) > 0 else "") or ""
+        message = (self.codec.parse_str(params[0]) if len(params) > 0 else "") or ""
         if not message:
-            return C.bv_null()
+            return self.codec.bv_null()
         p = self._sess_player(sess)
         lob = self._own_lobby(sess)
         if lob is not None and p is not None:
@@ -2460,16 +2605,16 @@ class Handlers:
                 self._lobby_participant_ids(lob),
                 "MatchmakingRemoteEventListener",
                 "onLobbyChatMessage",
-                [C.bv_str(p["id"]), C.bv_str(message)],
+                [self.codec.bv_str(p["id"]), self.codec.bv_str(message)],
             )
-        return C.bv_null()
+        return self.codec.bv_null()
 
     def _clan_user_message(self, entry):
-        return bolt.ClanUserMessage(
+        return self.bolt.ClanUserMessage(
             id=str(entry.get("id", "")),
             timestamp=int(entry.get("timestamp", 0)),
-            messageType=bolt.MessageType_ChatMessage,
-            chatMessage=bolt.ClanChatMessage(
+            messageType=self.bolt.MessageType_ChatMessage,
+            chatMessage=self.bolt.ClanChatMessage(
                 senderId=str(entry.get("sender_id", "")),
                 message=str(entry.get("message", "")),
             ),
@@ -2478,32 +2623,32 @@ class Handlers:
     def get_clan_chat_messages(self, sess, req, params):
         p = self._sess_player(sess)
         if p is None:
-            return C.bv_array([])
+            return self.codec.bv_array([])
         cid = p.get("clan_id")
         c = self.store.data.get("clans", {}).get(cid) if cid else None
         if c is None:
-            return C.bv_array([])
-        count = C.parse_int(params[1]) if len(params) > 1 else 20
+            return self.codec.bv_array([])
+        count = self.codec.parse_int(params[1]) if len(params) > 1 else 20
         if not count or count < 1:
             count = 20
         msgs = c.get("chat_messages", [])[-int(count) :]
-        return C.bv_msg_array([self._clan_user_message(m) for m in msgs])
+        return self.codec.bv_msg_array([self._clan_user_message(m) for m in msgs])
 
     def get_clan_log_messages(self, sess, req, params):
         p = self._sess_player(sess)
         if p is None:
-            return C.bv_array([])
+            return self.codec.bv_array([])
         cid = p.get("clan_id")
         c = self.store.data.get("clans", {}).get(cid) if cid else None
         if c is None:
-            return C.bv_array([])
-        return C.bv_msg_array(
+            return self.codec.bv_array([])
+        return self.codec.bv_msg_array(
             [
-                bolt.ClanUserMessage(
+                self.bolt.ClanUserMessage(
                     id=str(e.get("id", "")),
                     timestamp=int(e.get("timestamp", 0)),
-                    messageType=bolt.MessageType_LogMessage,
-                    logMessage=bolt.ClanLogMessage(
+                    messageType=self.bolt.MessageType_LogMessage,
+                    logMessage=self.bolt.ClanLogMessage(
                         clanLogType=int(e.get("log_type", 0)),
                         changedClanType=int(e.get("changed_clan_type", 0)),
                         changedClanName=str(e.get("changed_clan_name", "")),
@@ -2519,14 +2664,14 @@ class Handlers:
         )
 
     def send_clan_chat_message(self, sess, req, params):
-        message = (C.parse_str(params[0]) if len(params) > 0 else "") or ""
+        message = (self.codec.parse_str(params[0]) if len(params) > 0 else "") or ""
         p = self._sess_player(sess)
         if not message or p is None:
-            return C.bv_null()
+            return self.codec.bv_null()
         cid = p.get("clan_id")
         c = self.store.data.get("clans", {}).get(cid) if cid else None
         if c is None:
-            return C.bv_null()
+            return self.codec.bv_null()
         now = int(time.time() * 1000)
         entry = {
             "id": f"cm_{now}_{int(self.store.data.get('next_item', 1))}",
@@ -2545,18 +2690,18 @@ class Handlers:
             ids,
             "ClanMessagesRemoteEventListener",
             "onIncomingClanChatMessage",
-            [C.bv_msg(msg)],
+            [self.codec.bv_msg(msg)],
         )
         log.info("clan chat [%s] %s: %s", cid, p["id"], message)
-        return C.bv_null()
+        return self.codec.bv_null()
 
     def global_chat_send(self, sess, req, params):
-        topic = C.parse_str(params[0]) if len(params) > 0 else ""
-        message = (C.parse_str(params[1]) if len(params) > 1 else "") or ""
+        topic = self.codec.parse_str(params[0]) if len(params) > 0 else ""
+        message = (self.codec.parse_str(params[1]) if len(params) > 1 else "") or ""
         p = self._sess_player(sess)
         if not message or p is None:
-            return C.bv_null()
-        msg = bolt.GlobalChatUserMessage(
+            return self.codec.bv_null()
+        msg = self.bolt.GlobalChatUserMessage(
             message=message,
             senderId=p["id"],
             timestamp=int(time.time() * 1000),
@@ -2565,9 +2710,80 @@ class Handlers:
         self._emit_all(
             "GlobalChatRemoteEventListener",
             "onIncomingGlobalChatMessage",
-            [C.bv_msg(msg)],
+            [self.codec.bv_msg(msg)],
         )
-        return C.bv_null()
+        return self.codec.bv_null()
+
+    # ---- 0.15.6 backend matchmaking ----
+    def _mm_v2_player_proto(self, p):
+        return self.bolt.MmPlayer(
+            id=str(p.get("id", "")),
+            name=str(p.get("name", "")),
+            online=True,
+            confirmed=True,
+            clanId="",
+        )
+
+    def mm_v2_start(self, sess, req, params):
+        p = self._sess_player(sess)
+        if p is None:
+            return self.codec.bv_null()
+        try:
+            request = self.bolt.MmMatchmakingRequest()
+            if params and not params[0].isNull:
+                request.ParseFromString(params[0].one)
+            profile = request.profile
+            group_id = request.groupId or p["id"]
+        except Exception:
+            log.exception("mm_v2_start parse failed")
+            profile = ""
+            group_id = p["id"]
+        groups = self.store.data.setdefault("mm_v2", {})
+        task_id = int(groups.get("next_task", 1))
+        groups["next_task"] = task_id + 1
+        match_id = f"mm_{p['id']}_{task_id}"
+        groups[task_id] = {
+            "player_id": p["id"],
+            "match_id": match_id,
+            "profile": profile,
+        }
+        self.store.save()
+        # Event listener and event names recovered from the 0.15.6 dump
+        # (IMatchmakingRemoteListener / OnMatchmaking* method names).
+        listener = "IMatchmakingRemoteListener"
+        # Ask the client to confirm, then finish immediately for solo matches.
+        try:
+            progress = self.bolt.OnMatchmakingProgressEvent(
+                taskId=task_id,
+                matchGroup=self.bolt.MmMatchGroup(filterCondition=profile),
+            )
+            self._emit(
+                [p["id"]],
+                listener,
+                "OnMatchmakingProgress",
+                [self.codec.bv_msg(progress)],
+            )
+        except Exception:
+            log.exception("mm_v2 progress event failed")
+        try:
+            team = self.bolt.MmTeamGroup(
+                groups=[self.bolt.MmGroup(players=[self._mm_v2_player_proto(p)])]
+            )
+            mg = self.bolt.MmMatchGroup(teams=[team], filterCondition=profile)
+            done = self.bolt.OnMatchmakingDoneEvent(id=match_id, matchGroup=mg)
+            self._emit(
+                [p["id"]], listener, "OnMatchmakingDone", [self.codec.bv_msg(done)]
+            )
+        except Exception:
+            log.exception("mm_v2 done event failed")
+        log.info("mm_v2 start player=%s task=%s match=%s", p["id"], task_id, match_id)
+        return self.codec.bv_null()
+
+    def mm_v2_confirm(self, sess, req, params):
+        return self.codec.bv_null()
+
+    def mm_v2_cancel(self, sess, req, params):
+        return self.codec.bv_null()
 
     # ---- dispatch ----
     def dispatch(self, sess, req):
@@ -2580,12 +2796,12 @@ class Handlers:
                 req.methodName,
                 [p.one[:24].hex() for p in req.params],
             )
-            return C.bv_null()
+            return self.codec.bv_null()
         try:
             ret = fn(sess, req, list(req.params))
         except Exception:
             log.exception("handler error for %s.%s", req.serviceName, req.methodName)
             raise
         if ret is None:
-            ret = C.bv_null()
+            ret = self.codec.bv_null()
         return ret
