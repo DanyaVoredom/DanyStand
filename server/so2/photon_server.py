@@ -103,7 +103,7 @@ ERR_GAME_DOES_NOT_EXIST = 0x7FFF - 9
 
 RESEND_INTERVAL = 0.5
 MAX_PENDING_TRIES = 40
-SESSION_TIMEOUT = 60.0
+SESSION_TIMEOUT = 30.0
 FRAGMENT_SIZE = 700
 
 
@@ -323,7 +323,6 @@ class PhotonServer(asyncio.DatagramProtocol):
         self.transport = None
         self.sessions = {}  # addr -> Session
         self.rooms = {}  # name -> Room
-        self.pending_game_users = set()
         self.next_room_id = 1
         self._tick_task = None
 
@@ -370,11 +369,7 @@ class PhotonServer(asyncio.DatagramProtocol):
     def tick(self):
         now = time.monotonic()
         for addr, sess in list(self.sessions.items()):
-            if (
-                sess.closed
-                or (now - sess.last_recv) > SESSION_TIMEOUT
-                and not sess.room
-            ):
+            if sess.closed or (now - sess.last_recv) > SESSION_TIMEOUT:
                 self.drop_session(sess)
                 continue
             for ch in list(sess.channels.values()):
@@ -718,11 +713,31 @@ class PhotonServer(asyncio.DatagramProtocol):
         return v
 
     # ---------------- operations ----------------
+    @staticmethod
+    def _is_game_request(op_code, params):
+        if op_code not in (OP_CREATE_GAME, OP_JOIN_GAME):
+            return False
+        return any(
+            key in params
+            for key in (
+                PC_PLAYER_PROPERTIES,
+                PC_BROADCAST,
+                PC_GAME_PROPERTIES,
+                PC_ROOM_OPTION_FLAGS,
+                PC_CLEANUP_CACHE_ON_LEAVE,
+                PC_PUBLISH_USER_ID,
+            )
+        )
+
     def _handle_operation(self, sess, op_code, params):
         if op_code == OP_AUTHENTICATE or op_code == OP_AUTHENTICATE_ONCE:
             return self._op_authenticate(sess, params)
         if sess.state != "authenticated":
             return (ERR_INVALID_AUTH, "not authenticated", {})
+        if op_code in (OP_CREATE_GAME, OP_JOIN_GAME):
+            sess.role = "game" if self._is_game_request(op_code, params) else "master"
+        elif op_code in (OP_JOIN_RANDOM, OP_JOIN_LOBBY, OP_LEAVE_LOBBY):
+            sess.role = "master"
         handler = {
             OP_JOIN_LOBBY: self._op_join_lobby,
             OP_LEAVE_LOBBY: self._op_leave_lobby,
@@ -750,16 +765,11 @@ class PhotonServer(asyncio.DatagramProtocol):
         sess.app_id = str(params.get(PC_APPLICATION_ID) or sess.app_id or "")
         sess.app_version = str(params.get(PC_APP_VERSION) or sess.app_version or "")
         sess.state = "authenticated"
-        if sess.user_id in self.pending_game_users:
-            self.pending_game_users.discard(sess.user_id)
-            sess.role = "game"
-        else:
-            sess.role = sess.role or "master"
+        sess.role = "master"
         log.info(
-            "photon: auth ok %s user=%s role=%s app=%r ver=%r",
+            "photon: auth ok %s user=%s app=%r ver=%r",
             sess.addr,
             sess.user_id,
-            sess.role,
             sess.app_id,
             sess.app_version,
         )
@@ -775,6 +785,28 @@ class PhotonServer(asyncio.DatagramProtocol):
         sess.in_lobby = False
         return (0, "", {})
 
+    def _detach_user_other_rooms(self, user_id, keep_room_name):
+        if not user_id:
+            return
+        for name, room in list(self.rooms.items()):
+            if name == keep_room_name:
+                continue
+            for nr, actor in list(room.actors.items()):
+                s = actor.session
+                if s is not None and s.user_id == user_id:
+                    self._remove_actor(room, nr)
+
+    @staticmethod
+    def _bind_actor_session(room, nr, sess):
+        actor = room.actors.get(nr)
+        if actor is None:
+            return
+        old = actor.session
+        if old is not None and old is not sess:
+            old.room = None
+            old.actor_nr = 0
+        actor.session = sess
+
     def _op_create_game(self, sess, params):
         name = params.get(PC_ROOM_NAME)
         if not name:
@@ -784,8 +816,6 @@ class PhotonServer(asyncio.DatagramProtocol):
         if sess.role == "master":
             if name in self.rooms:
                 return (ERR_GAME_ID_EXISTS, f"Room {name} already exists", {})
-            if sess.user_id:
-                self.pending_game_users.add(sess.user_id)
             return (0, "", {PC_ROOM_NAME: name, PC_ADDRESS: self.advertise_addr})
         # game server
         room = self.rooms.get(name)
@@ -793,9 +823,12 @@ class PhotonServer(asyncio.DatagramProtocol):
             nr = room.actor_nr_for_user(sess.user_id)
             if nr is None:
                 return (ERR_GAME_ID_EXISTS, f"Room {name} already exists", {})
+            self._bind_actor_session(room, nr, sess)
             sess.room = room
             sess.actor_nr = nr
+            self._detach_user_other_rooms(sess.user_id, name)
             return self._join_response(room, nr)
+        self._detach_user_other_rooms(sess.user_id, name)
         room = Room(name, sess.app_id)
         room.read_options(params)
         room.fake_allowed = True
@@ -823,13 +856,12 @@ class PhotonServer(asyncio.DatagramProtocol):
                     return (ERR_GAME_CLOSED, "Room is closed", {})
                 if room.real_actor_count() >= room.max_players:
                     return (ERR_GAME_FULL, "Room is full", {})
-            if sess.user_id:
-                self.pending_game_users.add(sess.user_id)
             return (0, "", {PC_ROOM_NAME: name, PC_ADDRESS: self.advertise_addr})
         # game server
         room = self.rooms.get(name)
         if room is None:
             if join_mode == 1:
+                self._detach_user_other_rooms(sess.user_id, name)
                 room = Room(name, sess.app_id)
                 room.read_options(params)
                 room.fake_allowed = True
@@ -854,9 +886,12 @@ class PhotonServer(asyncio.DatagramProtocol):
         nr = room.actor_nr_for_user(sess.user_id)
         if nr is not None:
             # rejoin existing actor
+            self._bind_actor_session(room, nr, sess)
             sess.room = room
             sess.actor_nr = nr
+            self._detach_user_other_rooms(sess.user_id, room.name)
             return self._join_response(room, nr)
+        self._detach_user_other_rooms(sess.user_id, room.name)
         return self._add_actor_and_join(room, sess, params)
 
     def _add_actor_and_join(self, room: Room, sess: Session, params: dict):
@@ -900,8 +935,8 @@ class PhotonServer(asyncio.DatagramProtocol):
         return (0, "", params)
 
     def _op_join_random(self, sess, params):
-        if sess.role != "master":
-            return (ERR_NO_RANDOM_MATCH, "JoinRandom is only for master", {})
+        if sess.room is not None:
+            return (ERR_NO_RANDOM_MATCH, "already in room", {})
         expected = params.get(PC_GAME_PROPERTIES)
         sql_filter = params.get(245)
         lobby_name = str(params.get(213) or "")
@@ -923,8 +958,6 @@ class PhotonServer(asyncio.DatagramProtocol):
         if not candidates:
             return (ERR_NO_RANDOM_MATCH, "No match found", {})
         room = candidates[0]
-        if sess.user_id:
-            self.pending_game_users.add(sess.user_id)
         return (0, "", {PC_ROOM_NAME: room.name, PC_ADDRESS: self.advertise_addr})
 
     @staticmethod

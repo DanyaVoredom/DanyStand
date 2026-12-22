@@ -339,6 +339,8 @@ class Handlers:
         return p
 
     def _emit(self, player_ids, listener, event, params):
+        if listener == "MatchmakingRemoteEventListener":
+            log.info("lobby event %s -> %s", event, list(player_ids or []))
         srv = getattr(self, "rpc_server", None)
         if srv is not None:
             srv.push_event(player_ids, listener, event, params)
@@ -365,9 +367,16 @@ class Handlers:
             one=rpc.Byte(value=bytes([int(value) & 0xFF])).SerializeToString(),
         )
 
-    def _player_friend_msg(self, p, status=0):
+    def _play_in_game_msg(self, lobby_id=""):
+        return bolt.PlayInGame(
+            gameCode="standoff2",
+            gameVersion="0.11.0",
+            lobbyId=str(lobby_id or ""),
+        )
+
+    def _player_friend_msg(self, p, status=0, play_in_game=None):
         return bolt.PlayerFriend(
-            player=self._player_msg(p),
+            player=self._player_msg(p, play_in_game=play_in_game),
             relationshipStatus=int(status),
             lastRelationshipUpdate=0,
         )
@@ -624,16 +633,19 @@ class Handlers:
         return C.bv_null()
 
     # ---- player ----
-    def _player_msg(self, p):
+    def _player_msg(self, p, play_in_game=None):
+        status = bolt.PlayerStatus(
+            playerId=p["id"], onlineStatus=int(p.get("online_status", 1))
+        )
+        if play_in_game is not None:
+            status.playInGame.CopyFrom(play_in_game)
         return bolt.Player(
             id=p["id"],
             uid=p.get("uid", ""),
             name=p.get("name", ""),
             avatarId=p.get("avatar_id", ""),
             timeInGame=int(p.get("time_in_game", 0)),
-            playerStatus=bolt.PlayerStatus(
-                playerId=p["id"], onlineStatus=int(p.get("online_status", 1))
-            ),
+            playerStatus=status,
             logoutDate=int(p.get("logout_date", 0)),
             registrationDate=int(p.get("registration_date", 0)),
         )
@@ -1762,16 +1774,25 @@ class Handlers:
                 lobbies.pop(lid, None)
 
     def _lobby_proto(self, lob):
+        lobby_id = lob.get("id", "")
         members = []
         for pid in lob.get("members", []):
             pp = self.store.get_player(pid)
             if pp is not None:
-                members.append(self._player_friend_msg(pp, 0))
+                members.append(
+                    self._player_friend_msg(
+                        pp, 0, play_in_game=self._play_in_game_msg(lobby_id)
+                    )
+                )
         spectators = []
         for pid in lob.get("spectators", []):
             pp = self.store.get_player(pid)
             if pp is not None:
-                spectators.append(self._player_friend_msg(pp, 0))
+                spectators.append(
+                    self._player_friend_msg(
+                        pp, 0, play_in_game=self._play_in_game_msg(lobby_id)
+                    )
+                )
         msg = bolt.Lobby(
             id=lob.get("id", ""),
             ownerPlayerId=lob.get("owner_player_id", ""),
@@ -1881,7 +1902,9 @@ class Handlers:
                 lob.setdefault("spectators", []).append(p["id"])
                 self.store.save()
                 ev = "onNewSpectatorJoinedLobby"
-                pf = self._player_friend_msg(p, 0)
+                pf = self._player_friend_msg(
+                    p, 0, play_in_game=self._play_in_game_msg(lob.get("id", ""))
+                )
                 self._emit(
                     [x for x in existing if x != p["id"]],
                     "MatchmakingRemoteEventListener",
@@ -1893,7 +1916,9 @@ class Handlers:
                 lob.setdefault("members", []).append(p["id"])
                 self.store.save()
                 ev = "onNewPlayerJoinedLobby"
-                pf = self._player_friend_msg(p, 0)
+                pf = self._player_friend_msg(
+                    p, 0, play_in_game=self._play_in_game_msg(lob.get("id", ""))
+                )
                 self._emit(
                     [x for x in existing if x != p["id"]],
                     "MatchmakingRemoteEventListener",
@@ -1962,10 +1987,15 @@ class Handlers:
         if lob is None:
             return C.bv_array([])
         players = []
+        lobby_id = lob.get("id", "")
         for pid in lob.get("members", []):
             pp = self.store.get_player(pid)
             if pp is not None:
-                players.append(self._player_msg(pp))
+                players.append(
+                    self._player_msg(
+                        pp, play_in_game=self._play_in_game_msg(lobby_id)
+                    )
+                )
         return C.bv_msg_array(players)
 
     def mm_get_lobby_owner(self, sess, req, params):
@@ -1976,7 +2006,11 @@ class Handlers:
         pp = self.store.get_player(lob.get("owner_player_id"))
         if pp is None:
             return C.bv_null()
-        return C.bv_msg(self._player_msg(pp))
+        return C.bv_msg(
+            self._player_msg(
+                pp, play_in_game=self._play_in_game_msg(lob.get("id", ""))
+            )
+        )
 
     def _own_lobby(self, sess):
         p = self._sess_player(sess)

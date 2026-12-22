@@ -79,7 +79,6 @@ const NATIVE = {
   boltPlayerApiInstance: null,
   accountClick: null,
   unityFrameAddr: null,
-  timeScaleSetter: null,
   base: null,
   frameHook: null,
   googleReplacement: null,
@@ -95,24 +94,9 @@ let credentialDelivered = false;
 let authWatchActive = false;
 let authWatchStartedAt = 0;
 let authSaved = false;
-let timeHook = null;
 let frameHookFired = false;
 let fallbackTimer = null;
 let currentActivity = null;
-let touchHookInstalled = false;
-let lastMenuGesture = 0;
-let menuDialog = null;
-let menuPollTimer = null;
-let menuOpening = false;
-let pendingTimeScale = null;
-const CHEAT_HOOKS = { infinityAmmo: false, noRecoil: false, freezeMatch: false };
-const cheat = {
-  infinityAmmo: false,
-  noRecoil: false,
-  fastTime: false,
-  freezeMatch: false,
-  timeScale: 1.0,
-};
 
 function findClass(
   classFromName,
@@ -218,264 +202,6 @@ function logLoadedModules() {
   }
 }
 
-function applyPendingTimeScale() {
-  if (pendingTimeScale === null || NATIVE.timeScaleSetter === null) return;
-  const v = pendingTimeScale;
-  pendingTimeScale = null;
-  try {
-    NATIVE.timeScaleSetter(v);
-    log("timeScale set to " + v);
-  } catch (e) {
-    log("timeScale error " + e);
-  }
-}
-
-function attachCheatHooksForState() {
-  const base = NATIVE.base;
-  if (!base) return;
-  if (cheat.infinityAmmo && !CHEAT_HOOKS.infinityAmmo) {
-    try {
-      Interceptor.attach(base.add(0xd747a0), {
-        onEnter: function (args) {
-          try {
-            args[0].add(0xf0).writeU8(cheat.infinityAmmo ? 1 : 0);
-          } catch (e) {}
-        },
-      });
-      Interceptor.attach(base.add(0xd746f8), {
-        onEnter: function (args) {
-          this.gun = args[0];
-        },
-        onLeave: function (retval) {
-          try {
-            if (
-              cheat.infinityAmmo &&
-              this.gun !== null &&
-              !this.gun.isNull() &&
-              this.gun.add(0xf0).readU8() !== 0
-            ) {
-              retval.replace(ptr(30));
-            }
-          } catch (e) {}
-        },
-      });
-      CHEAT_HOOKS.infinityAmmo = true;
-      log("cheat hook installed: infinity ammo");
-    } catch (e) {
-      log("infinity ammo hook error " + (e.stack || e));
-    }
-  }
-  if (cheat.noRecoil && !CHEAT_HOOKS.noRecoil) {
-    try {
-      Interceptor.attach(base.add(0xd7731c), {
-        onEnter: function (args) {
-          this.recoilRef = args[1];
-        },
-        onLeave: function () {
-          if (!cheat.noRecoil) return;
-          try {
-            const ref = this.recoilRef;
-            if (ref === null || ref.isNull()) return;
-            const obj = ref.readPointer();
-            if (obj.isNull()) return;
-            obj.add(0x10).writeFloat(0);
-            obj.add(0x14).writeFloat(0);
-            obj.add(0x18).writeFloat(0);
-            obj.add(0x1c).writeFloat(0);
-            obj.add(0x20).writeFloat(0);
-          } catch (e) {}
-        },
-      });
-      CHEAT_HOOKS.noRecoil = true;
-      log("cheat hook installed: no recoil");
-    } catch (e) {
-      log("no recoil hook error " + (e.stack || e));
-    }
-  }
-  if (cheat.freezeMatch && !CHEAT_HOOKS.freezeMatch) {
-    try {
-      Interceptor.attach(base.add(0xce9c88), {
-        onEnter: function (args) {
-          this.state = args[0];
-        },
-        onLeave: function (retval) {
-          if (!cheat.freezeMatch) return;
-          try {
-            const duration = this.state.add(0x10).readDouble();
-            if (duration > 30) retval.replace(0);
-          } catch (e) {}
-        },
-      });
-      CHEAT_HOOKS.freezeMatch = true;
-      log("cheat hook installed: freeze timer");
-    } catch (e) {
-      log("freeze timer hook error " + (e.stack || e));
-    }
-  }
-}
-
-function showCheatHint() {
-  const act = currentActivity;
-  if (act === null) return;
-  Java.scheduleOnMainThread(function () {
-    try {
-      const Toast = Java.use("android.widget.Toast");
-      const JString = Java.use("java.lang.String");
-      Toast.makeText(
-        act,
-        JString.$new("DanyStand: 3 пальца (удержать) = меню читов"),
-        Toast.LENGTH_LONG.value,
-      ).show();
-    } catch (e) {
-      log("cheat hint error " + e);
-    }
-  });
-}
-
-function openCheatMenu(activity) {
-  if (menuOpening) return;
-  if (menuDialog !== null) {
-    try {
-      if (menuDialog.isShowing()) return;
-    } catch (e) {}
-    menuDialog = null;
-  }
-  menuOpening = true;
-  Java.scheduleOnMainThread(function () {
-    try {
-      const AlertDialogBuilder = Java.use("android.app.AlertDialog$Builder");
-      const LinearLayout = Java.use("android.widget.LinearLayout");
-      const CheckBox = Java.use("android.widget.CheckBox");
-      const JString = Java.use("java.lang.String");
-      const jstr = function (v) {
-        return JString.$new(String(v));
-      };
-      const labels = [
-        "Бесконечные патроны",
-        "Без отдачи и разброса",
-        "Ускорение времени x2",
-        "Заморозка таймера матча (free roam)",
-      ];
-      const keys = ["infinityAmmo", "noRecoil", "fastTime", "freezeMatch"];
-      const builder = AlertDialogBuilder.$new(activity);
-      builder.setTitle(jstr("DanyStand: чит-меню"));
-      const layout = LinearLayout.$new(activity);
-      layout.setOrientation(1);
-      const boxes = [];
-      for (let i = 0; i < labels.length; i++) {
-        const box = CheckBox.$new(activity);
-        box.setText(jstr(labels[i]));
-        box.setChecked(!!cheat[keys[i]]);
-        layout.addView(box);
-        boxes.push({ box: box, key: keys[i] });
-      }
-      builder.setView(layout);
-      builder.setPositiveButton(jstr("Закрыть"), null);
-      builder.setCancelable(false);
-      const dlg = builder.create();
-      dlg.setCanceledOnTouchOutside(false);
-      dlg.show();
-      menuDialog = dlg;
-      log("cheat menu shown");
-      if (menuPollTimer !== null) clearInterval(menuPollTimer);
-      let busy = false;
-      let lastState = JSON.stringify(cheat);
-      menuPollTimer = setInterval(function () {
-        if (busy) return;
-        busy = true;
-        Java.perform(function () {
-          try {
-            if (!dlg.isShowing()) {
-              clearInterval(menuPollTimer);
-              menuPollTimer = null;
-              menuDialog = null;
-              menuOpening = false;
-              busy = false;
-              return;
-            }
-            for (let i = 0; i < boxes.length; i++) {
-              cheat[boxes[i].key] = !!boxes[i].box.isChecked();
-            }
-            const ts = cheat.fastTime ? 2.0 : 1.0;
-            if (Math.abs(ts - cheat.timeScale) > 0.001) {
-              cheat.timeScale = ts;
-              pendingTimeScale = ts;
-            }
-            attachCheatHooksForState();
-            const state = JSON.stringify(cheat);
-            if (state !== lastState) {
-              lastState = state;
-              log("cheat state " + state);
-            }
-          } catch (e) {
-            log("cheat poll error " + e);
-          }
-          busy = false;
-        });
-      }, 200);
-    } catch (e) {
-      log("openCheatMenu error " + (e.stack || e));
-      menuOpening = false;
-    }
-  });
-}
-
-let menuHoldTimer = null;
-let menuHoldArmed = false;
-
-function cancelMenuHold() {
-  menuHoldArmed = false;
-  if (menuHoldTimer !== null) {
-    clearTimeout(menuHoldTimer);
-    menuHoldTimer = null;
-  }
-}
-
-function installMenuTouchHook(activity) {
-  if (touchHookInstalled) return;
-  try {
-    const Activity = Java.use(
-      "com.google.firebase.MessagingUnityPlayerActivity",
-    );
-    const orig = Activity.dispatchTouchEvent;
-    Activity.dispatchTouchEvent.implementation = function (ev) {
-      try {
-        const action = ev.getActionMasked();
-        const count = ev.getPointerCount();
-        if ((action === 0 || action === 5) && count >= 3) {
-          if (!menuHoldArmed) {
-            menuHoldArmed = true;
-            const act = this;
-            menuHoldTimer = setTimeout(function () {
-              menuHoldTimer = null;
-              if (!menuHoldArmed) return;
-              menuHoldArmed = false;
-              if (Date.now() - lastMenuGesture < 1000) return;
-              lastMenuGesture = Date.now();
-              log("3-finger hold menu gesture");
-              openCheatMenu(act);
-            }, 900);
-          }
-        } else if (
-          action === 1 ||
-          action === 3 ||
-          action === 6 ||
-          count < 3
-        ) {
-          cancelMenuHold();
-        }
-      } catch (e) {
-        log("touch hook error " + e);
-      }
-      return orig.call(this, ev);
-    };
-    touchHookInstalled = true;
-    log("cheat menu touch hook installed");
-  } catch (e) {
-    log("installMenuTouchHook error " + e);
-  }
-}
-
 function deliverCredential(providerSelf) {
   const token = currentToken;
   credentialDelivered = true;
@@ -507,9 +233,6 @@ function checkAuthSaved() {
           authSaved = true;
           authWatchActive = false;
           if (currentToken) saveToken(currentToken);
-          setTimeout(function () {
-            showCheatHint();
-          }, 1500);
         }
       }
     }
@@ -519,9 +242,6 @@ function checkAuthSaved() {
 }
 
 function onUnityFrame() {
-  try {
-    applyPendingTimeScale();
-  } catch (e) {}
   if (!NATIVE.ready) return;
   if ((triggerPending || authWatchActive) && !frameHookFired) {
     frameHookFired = true;
@@ -536,7 +256,6 @@ function onUnityFrame() {
   }
 }
 
-function ensureTimeHook() {}
 
 function triggerLogin() {
   if (triggering) return;
@@ -672,9 +391,6 @@ function initNative() {
     "pointer",
   ]);
   NATIVE.unityFrameAddr = base.add(0x1d5d6e0);
-  NATIVE.timeScaleSetter = new NativeFunction(base.add(0x1c9efd8), "void", [
-    "float",
-  ]);
   NATIVE.base = base;
   if (NATIVE.frameHook === null) {
     try {
@@ -854,7 +570,6 @@ let dialogShown = false;
 
 function onActivityFound(activity) {
   currentActivity = activity;
-  installMenuTouchHook(activity);
   if (savedToken) {
     log("activity found, saved credentials present; skipping login dialog");
     fallbackTimer = setTimeout(function () {
