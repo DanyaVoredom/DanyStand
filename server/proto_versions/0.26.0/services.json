@@ -1,0 +1,2057 @@
+{
+ "version": "v0_26_0",
+ "services": [
+  {
+   "name": "AccountLinkRemoteService",
+   "classes": [
+    "GCAGCHGGBGBEFBG"
+   ],
+   "methods": [
+    {
+     "name": "getLinkedAuth",
+     "request": "DDABGGFEECFCCDB",
+     "response": "GHGBHADCCDEBCBD"
+    }
+   ]
+  },
+  {
+   "name": "AchievementRemoteService",
+   "classes": [
+    "EAFDFHCCAEDFCAG"
+   ],
+   "methods": [
+    {
+     "name": "getAchievementDefinitions",
+     "request": "EGDAGCGGFAFAFAF",
+     "response": "DGGGHFBBDECBBCG"
+    },
+    {
+     "name": "getPlayerAchievements",
+     "request": "CGBFBAHFHCDAEHA",
+     "response": "BEGBABHBGBEAAAA"
+    },
+    {
+     "name": "getCurrentPlayerAchievements",
+     "request": "HFBHEHHCDDFDHCD",
+     "response": "AHEDHFFAGADHAFH"
+    }
+   ]
+  },
+  {
+   "name": "AdsRemoteService",
+   "classes": [
+    "GBFAGHDHADGDGBF"
+   ],
+   "methods": [
+    {
+     "name": "giveAdReward2",
+     "request": "GFBAAHHDCAEADAC",
+     "response": "DBAGFGEGHAGHBHG"
+    }
+   ]
+  },
+  {
+   "name": "AmazonInAppRemoteService",
+   "classes": [
+    "BEHDCDDEHGFAEFB"
+   ],
+   "methods": [
+    {
+     "name": "buyInApp2",
+     "request": "GFBDDHBDBFDEDBH",
+     "response": "FFCDCBCFDACCCGA"
+    }
+   ]
+  },
+  {
+   "name": "AnalyticsRemoteService",
+   "classes": [
+    "CDEDGDDGFFFDACD"
+   ],
+   "methods": [
+    {
+     "name": "event2",
+     "request": "CEAHECCCGCFHHCB",
+     "response": "EBADEADCDBHDADC"
+    }
+   ]
+  },
+  {
+   "name": "AppGalleryInAppRemoteService",
+   "classes": [
+    "BDHHCADDBAFAGFD"
+   ],
+   "methods": [
+    {
+     "name": "buyInApp",
+     "request": "DGCFBHAFFFHBAEG",
+     "response": "BFDBFDFEFFFFGGC"
+    }
+   ]
+  },
+  {
+   "name": "AppleIdAuthRemoteService",
+   "classes": [
+    "HAEAHHBDGBEHFAA"
+   ],
+   "methods": [
+    {
+     "name": "unLinkAuth",
+     "request": "CFFHGHHABGGEEFB",
+     "response": "ECBDBDBFCGEFCHD"
+    },
+    {
+     "name": "encryptedAuth2",
+     "request": "ACHHAHDDEBFGGBC",
+     "response": "ACFCFECCBABDAHB"
+    },
+    {
+     "name": "linkAuth",
+     "request": "FAFHHADDDDFBBCC",
+     "response": "HADGAGFEBGEDBBD"
+    },
+    {
+     "name": "encryptedAuth",
+     "request": "ACHHAHDDEBFGGBC",
+     "response": "ACFCFECCBABDAHB"
+    }
+   ]
+  },
+  {
+   "name": "AppStoreInAppRemoteService",
+   "classes": [
+    "BCAECHCBFCAGGEA"
+   ],
+   "methods": [
+    {
+     "name": "buyInApp2",
+     "request": "BHFDDAAGFFFGAEH",
+     "response": "BFBDCECBEFEDEDC"
+    }
+   ]
+  },
+  {
+   "name": "AvatarRemoteService",
+   "classes": [
+    "EGBBEEGHFHFGBHH"
+   ],
+   "methods": [
+    {
+     "name": "getAvatars2",
+     "request": "CEEGBECCGAFCBFB",
+     "response": "CBGGAGDCEBCAHEA"
+    },
+    {
+     "name": "getDefaultAvatars",
+     "request": "BADBACGGADBHFEF",
+     "response": "AFCAFDHECCACDEA"
+    }
+   ]
+  },
+  {
+   "name": "BoltIdAuthRemoteService",
+   "classes": [
+    "CHDHGFGEGHCHBDD"
+   ],
+   "methods": [
+    {
+     "name": "encryptedAuth",
+     "request": "CDEDDGHHHGHCECG",
+     "response": "DGGGFCEAGGCDABE"
+    },
+    {
+     "name": "linkAuth",
+     "request": "FBACGAHFDEFFECG",
+     "response": "BBBDBBCABFEEEBH"
+    },
+    {
+     "name": "unLinkAuth",
+     "request": "FBBCDFGDAHCFFEH",
+     "response": "EAHAFDFAGGAAFGC"
+    },
+    {
+     "name": "encryptedAuth2",
+     "request": "CDEDDGHHHGHCECG",
+     "response": "DGGGFCEAGGCDABE"
+    }
+   ]
+  },
+  {
+   "name": "BoltRemoteService",
+   "classes": [
+    "DFCDFFBBGEFCHGB"
+   ],
+   "methods": [
+    {
+     "name": "subscribe2",
+     "request": "ECGBHDABBBDEDAF",
+     "response": "DCGAHDAFHBGDDFF"
+    },
+    {
+     "name": "unsubscribe2",
+     "request": "DCBDFDDGABHADAC",
+     "response": "EGBFEHHAHBCFAGD"
+    }
+   ]
+  },
+  {
+   "name": "ChatRemoteService",
+   "classes": [
+    "EACBDGFADCCFFFB"
+   ],
+   "methods": [
+    {
+     "name": "deleteFriendMsgs2",
+     "request": "GDACHHDABDAFECF",
+     "response": "EDBHCEDGDGBEHHH"
+    },
+    {
+     "name": "getChatUser",
+     "request": "HCEDDGDFAGBGAEH",
+     "response": "BDEBACHHEACFCCH"
+    },
+    {
+     "name": "deleteGroupMsgs2",
+     "request": "CDECDBGEGBABEEC",
+     "response": "CBDHCECHGBEGDGH"
+    },
+    {
+     "name": "getChatUsersLite",
+     "request": "GCHGBFCEGHDGHAE",
+     "response": "CGDDGBDBBAGFFHG"
+    },
+    {
+     "name": "readGroupMsgs2",
+     "request": "GFAEHHBFECAGACA",
+     "response": "HHCFBFGEBDECACD"
+    },
+    {
+     "name": "getFriendMsgsByPage2",
+     "request": "AGDEHHHEBBBEEHA",
+     "response": "CFDDAGHHGHBGBFD"
+    },
+    {
+     "name": "getGroupMsgs2",
+     "request": "EEGCBHHCEDHDBHH",
+     "response": "GGCHBEEECFFHGGG"
+    },
+    {
+     "name": "readFriendMsgs2",
+     "request": "GFHHBCBHACCFDHA",
+     "response": "EDHDHFDBGCDBGGG"
+    },
+    {
+     "name": "getChatUsers2",
+     "request": "EFDEEFAGDEAFCBG",
+     "response": "DHGFDFDDABECGAC"
+    },
+    {
+     "name": "sendGroupMsg2",
+     "request": "EGHBFHGDECDEDCB",
+     "response": "HGGFGACFEFBAEEE"
+    },
+    {
+     "name": "getUnreadChatUsersCount2",
+     "request": "CFEBFCAEFAFFEEH",
+     "response": "FADFHEGHCDDAEBB"
+    },
+    {
+     "name": "getChatUsersByPage2",
+     "request": "EEGEFDDHAFCACGC",
+     "response": "HAHFFGBABFBEEGD"
+    },
+    {
+     "name": "getChatUsersByOffset2",
+     "request": "HDGAFCCGCAFDADD",
+     "response": "BEHAEGHBAHFEEHA"
+    },
+    {
+     "name": "getFriendMsgsByOffset2",
+     "request": "HFFHHCFAHFBFBFG",
+     "response": "DBGBFECBGCDFCEC"
+    },
+    {
+     "name": "sendFriendMsg2",
+     "request": "HGDDDDCCDGAEHEF",
+     "response": "FBHGHHBFFBDGBFC"
+    }
+   ]
+  },
+  {
+   "name": "ClanMemberStatsRemoteService",
+   "classes": [
+    "HFGEFCHAHBAFCEG"
+   ],
+   "methods": [
+    {
+     "name": "saveCurrentClanMemberStats",
+     "request": "BFBADCBFFFADGDH",
+     "response": "BGFACHCGBGDCAHE"
+    },
+    {
+     "name": "getCurrentClanMemberStats",
+     "request": "EFBAGHFCEEDHEBE",
+     "response": "DBHCACAADEDHAHA"
+    },
+    {
+     "name": "getClanMembersStats",
+     "request": "DFGDCBHEEFEHECF",
+     "response": "CHBBDACBCDADDDA"
+    }
+   ]
+  },
+  {
+   "name": "ClanMessagesRemoteService",
+   "classes": [
+    "BHEBGCHHDBEEBDF"
+   ],
+   "methods": [
+    {
+     "name": "getClanLogMessages2",
+     "request": "CHAEBGHCHCCABFD",
+     "response": "EHEBAABDGDHHBFD"
+    },
+    {
+     "name": "getClanMessages2",
+     "request": "AHCDBBGEAFDBFEB",
+     "response": "GDDFFBHAGGFFFBB"
+    },
+    {
+     "name": "readClanLogMessages2",
+     "request": "DHFEDHDCFCFFHDH",
+     "response": "EEAFGHFFFFEECDB"
+    },
+    {
+     "name": "getClanChatMessages2",
+     "request": "DBDGBGFDCGHEBBD",
+     "response": "CCFHCDBDHEEHHDE"
+    },
+    {
+     "name": "sendClanChatMessage2",
+     "request": "GFFHHGADCGCBHHB",
+     "response": "FGHCGBFAEECBCHD"
+    },
+    {
+     "name": "getUnreadLogMessagesCount2",
+     "request": "BEBGGDDEHEBAGFE",
+     "response": "BHEGBAHDCCDCHAA"
+    },
+    {
+     "name": "readClanChatMessages2",
+     "request": "FGCCDHDBGBAHEBH",
+     "response": "EBEDEDFADCADDAE"
+    },
+    {
+     "name": "getUnreadChatMessagesCount2",
+     "request": "CDHHAHAFCGGHHAB",
+     "response": "GBBCADBGEDEBADF"
+    }
+   ]
+  },
+  {
+   "name": "ClanRemoteService",
+   "classes": [
+    "FAFABEFGDGBFHFC"
+   ],
+   "methods": [
+    {
+     "name": "getRoles2",
+     "request": "BFGCCCGDACFACCC",
+     "response": "DFBAACHCBEEHCDH"
+    },
+    {
+     "name": "getClanMembers2",
+     "request": "FACDFEFHFABCAAE",
+     "response": "HGCHCFGBABBBBCE"
+    },
+    {
+     "name": "requestToJoinClan2",
+     "request": "FGDGEFBCBHDHEED",
+     "response": "DHDECHBEGDADHCD"
+    },
+    {
+     "name": "getClanClosedInviteRequestsCount2",
+     "request": "BBAGHBEBFDFFEBA",
+     "response": "FFDGEFCABBFFABC"
+    },
+    {
+     "name": "declineJoinRequest2",
+     "request": "BGGDEGGBDCAGBAC",
+     "response": "CCBDABDEGCFDHFB"
+    },
+    {
+     "name": "getClanByTag",
+     "request": "AHGHHEHBGBBCBCA",
+     "response": "HBBGEADBBBCDEFD"
+    },
+    {
+     "name": "renameClan2",
+     "request": "DGDBBGCECGGEAFD",
+     "response": "BAHEFBCHGADHAHB"
+    },
+    {
+     "name": "getClanJoinRequestsCount2",
+     "request": "HDDBDFECDECBCAA",
+     "response": "CAHFHECCCHGBGHA"
+    },
+    {
+     "name": "createClan2",
+     "request": "CFHCGDBBFBBBCHD",
+     "response": "BBEBHCBBGCCCHHA"
+    },
+    {
+     "name": "setClanAvatar2",
+     "request": "HCFFHDBFDHAEBHE",
+     "response": "FFHBCDCCADAEEED"
+    },
+    {
+     "name": "getClanMembersById2",
+     "request": "GEEEBGGBGBBEGEE",
+     "response": "FGHHAAACAHHHGFB"
+    },
+    {
+     "name": "getClanSettings2",
+     "request": "BHHBGEDDBEEHGDF",
+     "response": "EDAFGCEECCFBEHE"
+    },
+    {
+     "name": "getPlayerInviteRequests2",
+     "request": "BEHBFDEGEFFGAGH",
+     "response": "FBHFDFAGDCGBDBF"
+    },
+    {
+     "name": "setClanDescription2",
+     "request": "EEECGGBEGGCHBHF",
+     "response": "FGACDFHDGEEGGGB"
+    },
+    {
+     "name": "declineInviteRequest2",
+     "request": "FCDGEBDBBEEEFDE",
+     "response": "CBHAACBHAEFEEEG"
+    },
+    {
+     "name": "assignRoleToMember2",
+     "request": "FCGBHDEHHFBGCHE",
+     "response": "BEBHFBFACBAHEDB"
+    },
+    {
+     "name": "deleteClosedInviteRequest2",
+     "request": "FBBCGECHFCEDGAE",
+     "response": "DFHAHDHGDEGGABA"
+    },
+    {
+     "name": "deleteClosedJoinRequest2",
+     "request": "EAEABAEHEBHHGEA",
+     "response": "ECECHHBFFGEDADB"
+    },
+    {
+     "name": "getPlayerClosedJoinRequestsCount2",
+     "request": "DCBAGAGHDAGEFAA",
+     "response": "CGDFHBEEFFAGBBE"
+    },
+    {
+     "name": "getClanInviteRequests2",
+     "request": "GGBEGCEDAAFHHHG",
+     "response": "FDEEHCHGEGFDAHG"
+    },
+    {
+     "name": "getClanById2",
+     "request": "AFGBDGHDFDACEAC",
+     "response": "GBDDBEGGCCGDDAD"
+    },
+    {
+     "name": "getClanJoinRequests2",
+     "request": "BAFHGADHHABDHGC",
+     "response": "FHFDDBCABHBHAGA"
+    },
+    {
+     "name": "getRecommendedClans2",
+     "request": "BEBGGEGEAABEEBE",
+     "response": "HHHHHCDCCFAAGFG"
+    },
+    {
+     "name": "changeClanType2",
+     "request": "DBBCEFFHHEGADGB",
+     "response": "AEDDEGDGDCGCDHD"
+    },
+    {
+     "name": "validateClanTag2",
+     "request": "EAGHHAGDHCBBEAG",
+     "response": "FFBCEBACEHFFDGH"
+    },
+    {
+     "name": "increaseMaxMembersCount2",
+     "request": "BAFAGHDFFEBHAEA",
+     "response": "ABFEDBFHDGABGFC"
+    },
+    {
+     "name": "assignLeaderRole2",
+     "request": "AEFBHHFGEBHAFAA",
+     "response": "FHBHHEDDACBBCGD"
+    },
+    {
+     "name": "leaveClan2",
+     "request": "HDFFFEGGGAEHBDG",
+     "response": "HGHFGFDBDDAECCF"
+    },
+    {
+     "name": "kickMember2",
+     "request": "GDFBEBBECFBFHGA",
+     "response": "HGEFHFGFDHFDEGB"
+    },
+    {
+     "name": "getClan2",
+     "request": "AFEHEHHBFCEGBHG",
+     "response": "EEEEFEABEDBFGHF"
+    },
+    {
+     "name": "findClan2",
+     "request": "CFBAGACHBFAEDCB",
+     "response": "EFBEFABDBECBEDH"
+    },
+    {
+     "name": "cancelInviteRequest2",
+     "request": "DCGCAAECFBBAAFC",
+     "response": "CAFFEHEFGBAHCGC"
+    },
+    {
+     "name": "inviteToClan2",
+     "request": "HBCFHGBHHBCDADF",
+     "response": "HFFBGGFECHCCGFF"
+    },
+    {
+     "name": "getPlayerInviteRequestsCount2",
+     "request": "GABDGEGADGFDCHA",
+     "response": "ADBGFFEDEECBFHF"
+    },
+    {
+     "name": "validateClanName2",
+     "request": "EBFGABFHBEGADBG",
+     "response": "EABBFFCHEHDBAGF"
+    },
+    {
+     "name": "getPlayerJoinRequests2",
+     "request": "FAFCBEADBFDDCGD",
+     "response": "GABBEAHHHBEFCEG"
+    },
+    {
+     "name": "cancelJoinRequest2",
+     "request": "FDHEEFHACDHFHHD",
+     "response": "HCCCFECFGDCCHBF"
+    }
+   ]
+  },
+  {
+   "name": "ClanStatsRemoteService",
+   "classes": [
+    "FACCFEFHDFACAED"
+   ],
+   "methods": [
+    {
+     "name": "getClanStats",
+     "request": "GFHDGGHGCDDFCCA",
+     "response": "HFDDGCACDHEHHBD"
+    },
+    {
+     "name": "getCurrentClanStats",
+     "request": "GEDCHBEBCCEEBGF",
+     "response": "GHHBAEFEHBFABDH"
+    }
+   ]
+  },
+  {
+   "name": "DlcRemoteService",
+   "classes": [
+    "HBFGDCHHAEFAECC"
+   ],
+   "methods": [
+    {
+     "name": "getAllDlc",
+     "request": "BDFCEHGEABHAEFF",
+     "response": "BBHAGDADGHCBHHG"
+    },
+    {
+     "name": "getAllReleasedDlc",
+     "request": "FCGGGBFABBGEAGF",
+     "response": "BBHAGDADGHCBHHG"
+    }
+   ]
+  },
+  {
+   "name": "FacebookAuthRemoteService",
+   "classes": [
+    "DCDBDEDBBEDGAHE"
+   ],
+   "methods": [
+    {
+     "name": "encryptedAuth",
+     "request": "DGACADHACGDAEFF",
+     "response": "DDHGHBBDBEEHHCB"
+    },
+    {
+     "name": "encryptedAuth2",
+     "request": "DGACADHACGDAEFF",
+     "response": "DDHGHBBDBEEHHCB"
+    },
+    {
+     "name": "linkAuth",
+     "request": "FDGHHBBCFADAGCF",
+     "response": "GFHHEBBBACDFDBF"
+    },
+    {
+     "name": "unLinkAuth",
+     "request": "FDAFEFHGDADBGHE",
+     "response": "ACFFDAAHFEHHHCD"
+    }
+   ]
+  },
+  {
+   "name": "FriendsRemoteService",
+   "classes": [
+    "AHEFDFCCDGDECHF"
+   ],
+   "methods": [
+    {
+     "name": "blockFriend2",
+     "request": "CFEBHGFHABDEFBE",
+     "response": "EACFGGHEAHHADDG"
+    },
+    {
+     "name": "sendFriendRequest2",
+     "request": "GEFECCBAFBFHDHE",
+     "response": "BCBAGFAHDGGDAFB"
+    },
+    {
+     "name": "removeFriend2",
+     "request": "DHBHEDEDGBADHEA",
+     "response": "CEEBADGFBBDFCGH"
+    },
+    {
+     "name": "getPlayerFriendByUid2",
+     "request": "DCBEGEGAEBEHFBG",
+     "response": "CBBAFFDABHFFFBD"
+    },
+    {
+     "name": "getOnlineStatus2",
+     "request": "HGHBBBGEDFDACCF",
+     "response": "EFHCGCEGGAGHHHD"
+    },
+    {
+     "name": "getPlayersCount2",
+     "request": "BGBBGDFDHFGFDAD",
+     "response": "FABHCDBFGEADGAG"
+    },
+    {
+     "name": "getPlayerFriendById2",
+     "request": "HFAAFCDDHFDCCGD",
+     "response": "HAGHGHHFDBCHBCD"
+    },
+    {
+     "name": "getPlayerFriendsIds2",
+     "request": "GDGADGEDBBFGGHF",
+     "response": "FBHAAGEBAHDBDEG"
+    },
+    {
+     "name": "acceptFriendRequest2",
+     "request": "EHDHFCBGFEGEDHH",
+     "response": "GHBBGEHFCEAFFCF"
+    },
+    {
+     "name": "unblockFriend2",
+     "request": "AHEBBHEDBABGFCD",
+     "response": "ACGHGCEHHEBFHGC"
+    },
+    {
+     "name": "searchPlayers2",
+     "request": "ABEHEGADAAHGFGA",
+     "response": "AEAGAFGCEECHHGG"
+    },
+    {
+     "name": "getPlayerFriends2",
+     "request": "BHBEFDGFFHEFHEF",
+     "response": "CEDBFFCGGAEBFBA"
+    },
+    {
+     "name": "getPlayerFriendsCount2",
+     "request": "FADDCBBGFEHEGAB",
+     "response": "BEABAHDFFBGCAEH"
+    },
+    {
+     "name": "revokeFriendRequest2",
+     "request": "FABEAEFDAHCHEDG",
+     "response": "CHGHFGHGABDHDHF"
+    },
+    {
+     "name": "ignoreFriendRequest2",
+     "request": "GGCHAFDAHFDDEHE",
+     "response": "CDFDHDHHCGAHCEG"
+    },
+    {
+     "name": "getPlayerById2",
+     "request": "BDHEDHECBEGADEG",
+     "response": "GADCDGEDFDAHDED"
+    }
+   ]
+  },
+  {
+   "name": "GameAnnouncementRemoteService",
+   "classes": [
+    "CHEAFAHFGEEGHBH"
+   ],
+   "methods": [
+    {
+     "name": "getAllAnnouncements",
+     "request": "DDHDGAHACGFGGBE",
+     "response": "EEHCDDGEGDBGGBE"
+    }
+   ]
+  },
+  {
+   "name": "GameCenterAuthRemoteService",
+   "classes": [
+    "DGHFFAGAHBEFEED"
+   ],
+   "methods": [
+    {
+     "name": "encryptedAuth2",
+     "request": "FDCHCFCEBHHECHA",
+     "response": "BGAGECEAGEHDABG"
+    },
+    {
+     "name": "unLinkAuth",
+     "request": "GHDGBFFDEGDBBCB",
+     "response": "ABDCBBHAGGGBCAA"
+    },
+    {
+     "name": "linkAuth",
+     "request": "HADBAGHEAGCHCAD",
+     "response": "FDGCACABHBFDDEB"
+    },
+    {
+     "name": "encryptedAuth",
+     "request": "FDCHCFCEBHHECHA",
+     "response": "BGAGECEAGEHDABG"
+    }
+   ]
+  },
+  {
+   "name": "GameEventRemoteService",
+   "classes": [
+    "ACAEACBCEHFDCGA"
+   ],
+   "methods": [
+    {
+     "name": "getCachedPlayerGameEvents",
+     "request": "FHDFEGHCDEADFDB",
+     "response": "AHHBEHBEHEFEBHG"
+    },
+    {
+     "name": "getPlayerCurrentGameEvents2",
+     "request": "CEDEBCGAGCCEGAC",
+     "response": "GCHEHDGFACEAHDB"
+    },
+    {
+     "name": "processChallenge",
+     "request": "EDEEEAFBBHFFABB",
+     "response": "HDECACBCHEHAEBG"
+    },
+    {
+     "name": "progressGameEvent",
+     "request": "EABBDGCFHFCCBCC",
+     "response": "AGAFBDDGAHEEEHG"
+    },
+    {
+     "name": "saveChallengeDefinition3",
+     "request": "FFGFFCCCGBCBGCA",
+     "response": "EDDBBFCEGDEFACG"
+    },
+    {
+     "name": "getCurrentChallenges",
+     "request": "GAACAGGACHDGBBA",
+     "response": "HDDDDEGHCCHABBC"
+    },
+    {
+     "name": "getPlayerGameEventsProgresses",
+     "request": "HCAGDDFFDAHACHF",
+     "response": "DBDEGBBGCEGEFEC"
+    },
+    {
+     "name": "getAllChallenges",
+     "request": "DGCBFGCBBCCCFFD",
+     "response": "CEADGEFDDCDFBFA"
+    }
+   ]
+  },
+  {
+   "name": "GameSeasonRemoteService",
+   "classes": [
+    "DHFEEEFGBBABEFB"
+   ],
+   "methods": [
+    {
+     "name": "getGameSeasons2",
+     "request": "BCHHEGABAFDDHED",
+     "response": "FGCEHDHHHGBCFEC"
+    }
+   ]
+  },
+  {
+   "name": "GameServerAccusationRemoteService",
+   "classes": [
+    "HDGFGCEGECHCBDG"
+   ],
+   "methods": [
+    {
+     "name": "accusationByServer",
+     "request": "DFDCFDCGAGDHCHA",
+     "response": "EBHAHHBEGAEHAHE"
+    }
+   ]
+  },
+  {
+   "name": "GameServerAchievementRemoteService",
+   "classes": [
+    "FEBDCADCAACGEHE"
+   ],
+   "methods": [
+    {
+     "name": "giveAchievements",
+     "request": "EAEEADAGEABADCA",
+     "response": "EECDBDEHAHGFEDH"
+    }
+   ]
+  },
+  {
+   "name": "GSClanStatsRemoteService",
+   "classes": [
+    "HGGECGHGBFCCFDA"
+   ],
+   "methods": [
+    {
+     "name": "getClanStats",
+     "request": "CBEBBBEFADAEBGB",
+     "response": "HBCGGAGHEHHCGAE"
+    },
+    {
+     "name": "saveClanStats",
+     "request": "HFBHCAGCFCCEDEG",
+     "response": "CFAGCBBGEFAGECE"
+    }
+   ]
+  },
+  {
+   "name": "GameServerGameEventRemoteService",
+   "classes": [
+    "GHHFABGECEDBHAB"
+   ],
+   "methods": [
+    {
+     "name": "progressGameEventsByServer",
+     "request": "ADDAGDDCDBFGFEH",
+     "response": "HCDDGHEHGAABFDB"
+    },
+    {
+     "name": "progressGameEventByServer",
+     "request": "EBAAEBEEDBEDEBE",
+     "response": "CFFEGDHDAFABGFH"
+    },
+    {
+     "name": "getCurrentGameEventsByServer",
+     "request": "GCBBBFABCADCGEG",
+     "response": "FBDHAFGGDDEBEBB"
+    },
+    {
+     "name": "getAllChallengesByServer",
+     "request": "DADHFHDADEDDFFG",
+     "response": "HFAEFFCCFACGGGA"
+    },
+    {
+     "name": "setChallengeProgressesByServer",
+     "request": "CHEGCGEGFDBBGHH",
+     "response": "DAAHDFGBCFHDEBE"
+    }
+   ]
+  },
+  {
+   "name": "GameServerInventoryRemoteService",
+   "classes": [
+    "ADAEHBACCCGEBCH"
+   ],
+   "methods": [
+    {
+     "name": "getPlayerInventoryItemsByServer",
+     "request": "DAGHAGFEBCAACAF",
+     "response": "AGHDBBFAHHDFDCG"
+    },
+    {
+     "name": "executeRecipeByServer",
+     "request": "HDGBADAHAGGCCEC",
+     "response": "FBDBDHACDCHBCAB"
+    },
+    {
+     "name": "consumeItemsByServer",
+     "request": "AHABHAHHDHEBHCG",
+     "response": "HCFEHDFEEDDCGBG"
+    },
+    {
+     "name": "giveInventoryByServer",
+     "request": "EFHAEFGBCFBDCEC",
+     "response": "AGFHCFFEAGGEGDE"
+    }
+   ]
+  },
+  {
+   "name": "GSMatchesRemoteService",
+   "classes": [
+    "FBDHFHGGAEFCFGD"
+   ],
+   "methods": [
+    {
+     "name": "finishMatch",
+     "request": "HADBCEDGDADDFEB",
+     "response": "CFCAHCCGACDGEAF"
+    }
+   ]
+  },
+  {
+   "name": "GameServerPlayerRemoteService",
+   "classes": [
+    "BEDADCAHGDHCECE"
+   ],
+   "methods": [
+    {
+     "name": "checkBan",
+     "request": "DDGFHCHDCFEFAAH",
+     "response": "HHBHGGEFHHFAGDB"
+    },
+    {
+     "name": "banGamePlayerCustom",
+     "request": "GBEDGADEAHDGFDG",
+     "response": "CGFHGDDHDECACBG"
+    },
+    {
+     "name": "banGamePlayer",
+     "request": "DDBBGFGEDFHGCBG",
+     "response": "CGFHGDDHDECACBG"
+    },
+    {
+     "name": "setPhotonGame2",
+     "request": "CEGFDCGFFAFBACF",
+     "response": "HDHEAHCBBGACGBD"
+    }
+   ]
+  },
+  {
+   "name": "GameServerRemoteService",
+   "classes": [
+    "BAFDCDGDCCCBFCH"
+   ],
+   "methods": [
+    {
+     "name": "serverHandshake2",
+     "request": "CADFEEEDEAFEHDE",
+     "response": "ACBBEBAABGCAHCA"
+    },
+    {
+     "name": "logout2",
+     "request": "GAGFDEEGFEHDAGB",
+     "response": "AADEACAECEBHHAA"
+    }
+   ]
+  },
+  {
+   "name": "GameServerStatsRemoteService",
+   "classes": [
+    "HFFCCHGDGAAEEGC"
+   ],
+   "methods": [
+    {
+     "name": "getPlayerStats",
+     "request": "DBBDEGFFHDHGACE",
+     "response": "GDEGABGCEDECFGH"
+    },
+    {
+     "name": "storePlayerStats2",
+     "request": "GBECDEDBEDABBDF",
+     "response": "HFHGBFCHBABHCHA"
+    },
+    {
+     "name": "storeStats2",
+     "request": "EBAEHDCHHHDHHGE",
+     "response": "CHEEGEHAEGCGDAC"
+    },
+    {
+     "name": "getStats2",
+     "request": "ABEABHECGFBDFBE",
+     "response": "AEHACEDDHCADFDF"
+    },
+    {
+     "name": "getPlayersStatsV2",
+     "request": "EBBFEEHACADHADB",
+     "response": "BGCHBFHHDHCBDDH"
+    },
+    {
+     "name": "storePlayersStats2",
+     "request": "AGGAGEEBBFAHBBH",
+     "response": "FBHEDDFHEAGEGBA"
+    }
+   ]
+  },
+  {
+   "name": "GameSettingsRemoteService",
+   "classes": [
+    "EFGCEDEEFFECHDE"
+   ],
+   "methods": [
+    {
+     "name": "getGameSettingsEncrypted2",
+     "request": "FEDEEHDFABBHGBF",
+     "response": "DHHDBGFCCBCHGGD"
+    }
+   ]
+  },
+  {
+   "name": "GdprRemoteService",
+   "classes": [
+    "ADAFGFEGGEDDGCA"
+   ],
+   "methods": [
+    {
+     "name": "recoverAccount",
+     "request": "GDGGCBCADBFGDGF",
+     "response": "BCEEGFBHABBABHC"
+    },
+    {
+     "name": "getRequestsEncrypted",
+     "request": "HBDCBDAEBCDBHEE",
+     "response": "DGHFDFFCFAHBAHE"
+    },
+    {
+     "name": "deleteAccount",
+     "request": "BECEHCBCEFBAECB",
+     "response": "DBAFHDFFGABABDH"
+    },
+    {
+     "name": "createRequestEncrypted",
+     "request": "EAEDCBGFCBFABEE",
+     "response": "CFHHHDCCGHFCCEH"
+    }
+   ]
+  },
+  {
+   "name": "GlobalChatRemoteService",
+   "classes": [
+    "FHHCHGHFBHGAAHD"
+   ],
+   "methods": [
+    {
+     "name": "sendGlobalChatMessage2",
+     "request": "FBFCFFDACCCEGHB",
+     "response": "FEGACEDGAHEACEE"
+    }
+   ]
+  },
+  {
+   "name": "GoogleAuthRemoteService",
+   "classes": [
+    "GDFACCDEDFDFGGE"
+   ],
+   "methods": [
+    {
+     "name": "encryptedAuth2",
+     "request": "DDBAHDBEGCBHAHB",
+     "response": "GEBDEFACAAGDFAB"
+    },
+    {
+     "name": "linkAuth",
+     "request": "GABFBEGHFHGAAEB",
+     "response": "FHBBFEGFBAGFECH"
+    },
+    {
+     "name": "encryptedAuth",
+     "request": "DDBAHDBEGCBHAHB",
+     "response": "GEBDEFACAAGDFAB"
+    },
+    {
+     "name": "unLinkAuth",
+     "request": "BCBHGCEBEGHHHHF",
+     "response": "FBBDCFDDDBFFDDF"
+    }
+   ]
+  },
+  {
+   "name": "GoogleInAppRemoteService",
+   "classes": [
+    "EEFEBABGDGBDEAF"
+   ],
+   "methods": [
+    {
+     "name": "buyInApp2",
+     "request": "AGHDGFBAEFHBFEE",
+     "response": "CABGGBCBBFGHDDG"
+    }
+   ]
+  },
+  {
+   "name": "GroupRemoteService",
+   "classes": [
+    "CCAAFCDECBEBHCD"
+   ],
+   "methods": [
+    {
+     "name": "joinGroup2",
+     "request": "CBAACADBBFECGFH",
+     "response": "FBCHHBDADDBFEAE"
+    },
+    {
+     "name": "leaveGroup2",
+     "request": "BBABBABCCAEEACD",
+     "response": "DCEGHHEHEBBCCEC"
+    },
+    {
+     "name": "createGroup2",
+     "request": "BHHCGCGDBGECDFF",
+     "response": "EFGEEFGHDEDEABF"
+    }
+   ]
+  },
+  {
+   "name": "HandshakeRemoteService",
+   "classes": [
+    "BDHEBACFBDBAEDB",
+    "CAGADGHCAEAHHED"
+   ],
+   "methods": [
+    {
+     "name": "logout2",
+     "request": "BACDCDDHECBFDHE",
+     "response": "DHACFFFGECGDBGG"
+    },
+    {
+     "name": "encryptedHandshake",
+     "request": "GCDGDHAGABEFBHH",
+     "response": "HHGHEGHFHHCHCBC"
+    },
+    {
+     "name": "handshake",
+     "request": "BHEGGGDBCDBCAAA",
+     "response": "Task"
+    },
+    {
+     "name": "encryptedHandshake",
+     "request": "BHEGGGDBCDBCAAA",
+     "response": "AFHGBBBCGEGEDAA"
+    },
+    {
+     "name": "logout",
+     "request": null,
+     "response": "Task"
+    }
+   ]
+  },
+  {
+   "name": "HuaweiAuthRemoteService",
+   "classes": [
+    "HFFFFDAAGFGGEBH"
+   ],
+   "methods": [
+    {
+     "name": "unLinkAuth",
+     "request": "HHEEBBHEHHEHFGD",
+     "response": "BGEGCADHACCDFEB"
+    },
+    {
+     "name": "linkAuth",
+     "request": "GHBEHGBEFGEDEGD",
+     "response": "FDHEBGHBAABGDAD"
+    },
+    {
+     "name": "encryptedAuth",
+     "request": "FBACBDHDHHDHHAA",
+     "response": "GDHBAEFAEAGABED"
+    },
+    {
+     "name": "encryptedAuth2",
+     "request": "FBACBDHDHHDHHAA",
+     "response": "GDHBAEFAEAGABED"
+    }
+   ]
+  },
+  {
+   "name": "IdTokenRemoteService",
+   "classes": [
+    "AHFCCHEEBFDGEDD"
+   ],
+   "methods": [
+    {
+     "name": "getIdToken",
+     "request": "EFBHHHABDDHFCCD",
+     "response": "BCGGDHHFGBFGHHD"
+    }
+   ]
+  },
+  {
+   "name": "InAppRemoteService",
+   "classes": [
+    "HCAFHBDEGFDGBBB"
+   ],
+   "methods": [
+    {
+     "name": "unsubscribeCreator",
+     "request": "HAFFDECCHCEBBDB",
+     "response": "ABGGEFCBCDEGHHE"
+    },
+    {
+     "name": "getSubscribedCreator",
+     "request": "DGGHEGECFGEGDEG",
+     "response": "CCGHDDAHDGAAEAG"
+    },
+    {
+     "name": "subscribeCreator",
+     "request": "HGGHBHHBBEECAGH",
+     "response": "CGBHHEAFBFCFCHF"
+    }
+   ]
+  },
+  {
+   "name": "InventoryRemoteService",
+   "classes": [
+    "BACCFFAECHGGHBA"
+   ],
+   "methods": [
+    {
+     "name": "getPlayerInventoryEncrypted",
+     "request": "EGCFEEBBCAHACBG",
+     "response": "GCFCABCCFCHHEGA"
+    },
+    {
+     "name": "setInventoryItemsPropertiesEncrypted",
+     "request": "EAGCGFFEECAEEEH",
+     "response": "EHBCEGCAFBEHAAH"
+    },
+    {
+     "name": "getInventoryItemDefinitionsEncrypted",
+     "request": "CFBHHGFAGEEBBGE",
+     "response": "BCDBEAFEFEGBCFH"
+    },
+    {
+     "name": "getInventoryItemPropertyDefinitionsEncrypted",
+     "request": "BFEAHBDAEEDFGAC",
+     "response": "AECFCFEDGFBACCH"
+    },
+    {
+     "name": "getOtherPlayerItemsEncrypted",
+     "request": "DGEHBBEFEFHFEFF",
+     "response": "GBFFGGEBCECGFGA"
+    },
+    {
+     "name": "sellInventoryItemEncrypted",
+     "request": "DFHHGHDAGBBEGHE",
+     "response": "DCFECEAHFDFCDHD"
+    },
+    {
+     "name": "tradeInventoryItemsEncrypted",
+     "request": "ABDEEDABAHFDAGF",
+     "response": "CHBADADFEBADEDF"
+    },
+    {
+     "name": "removeInventoryItemPropertyEncrypted",
+     "request": "HBHCGGAEEDFFDBC",
+     "response": "ACBBBECDFCFBDCH"
+    },
+    {
+     "name": "consumeInventoryItemEncrypted",
+     "request": "DDCEAGEBACGDADG",
+     "response": "FDGCGHHDEFCECHG"
+    },
+    {
+     "name": "unmountInventoryItemEncrypted",
+     "request": "CCDHCEFBDABAFEF",
+     "response": "EEDFFCEAAHACHAB"
+    },
+    {
+     "name": "getRecipeState",
+     "request": "GEECEDDGFHCFHHF",
+     "response": "FFBDDEDFCBHGACF"
+    },
+    {
+     "name": "activateCouponEncrypted",
+     "request": "BFEEHCFBHBCDCAE",
+     "response": "BDDFGHHBCDEGHBC"
+    },
+    {
+     "name": "getRecipeStatusEncrypted",
+     "request": "BFGDDFAGGEGBDBC",
+     "response": "GDDGBFFEHGHGGGF"
+    },
+    {
+     "name": "transferInventoryItemsEncrypted",
+     "request": "CCBAABFEBDAAFDC",
+     "response": "ACHGFFBBCHFGHCA"
+    },
+    {
+     "name": "setInventoryItemFlagsEncrypted",
+     "request": "EGDEDHGDEDEFEGH",
+     "response": "HGHEHECCAHCHEGC"
+    },
+    {
+     "name": "executeRecipeEncrypted2",
+     "request": "HBHFHBBBFHFFEDH",
+     "response": "CDEBCAEDDBABDEH"
+    },
+    {
+     "name": "buyInventoryItemEncrypted",
+     "request": "FAHDFDGBHFAECGB",
+     "response": "DADCDGHBHEGHAEB"
+    },
+    {
+     "name": "mountInventoryItemEncrypted",
+     "request": "HDDCGAEFGHGEAHD",
+     "response": "CDCFGDGHABGDFBB"
+    }
+   ]
+  },
+  {
+   "name": "LeaderboardRemoteService",
+   "classes": [
+    "DEBHBECDAHHHGHE"
+   ],
+   "methods": [
+    {
+     "name": "getPlayerRank",
+     "request": "EFHGBFFBEHBADDC",
+     "response": "HEGDHDAABEDEBCD"
+    },
+    {
+     "name": "getPlayerLeaderBoard",
+     "request": "GEGHCEECCCHCCEC",
+     "response": "FEHCDFHGADGDDCD"
+    },
+    {
+     "name": "getClanLeaderBoard",
+     "request": "HFFHEECFHDAAHEB",
+     "response": "BCBDEHEBECAEBCC"
+    },
+    {
+     "name": "getClanRank",
+     "request": "BHADHGECBCABABF",
+     "response": "EEBDGGECACCAAAA"
+    }
+   ]
+  },
+  {
+   "name": "MarketplaceRemoteService",
+   "classes": [
+    "BDBDDAHEBGHGCHD"
+   ],
+   "methods": [
+    {
+     "name": "getPlayerClosedRequestsCount2",
+     "request": "DEHADDAEBDCAEGF",
+     "response": "BBEAADEBEBDFEGG"
+    },
+    {
+     "name": "getTradeOpenSaleRequests2",
+     "request": "FGFFGEBGGEBHGAD",
+     "response": "HEEBECFGDGEHHBH"
+    },
+    {
+     "name": "getTrades2",
+     "request": "DAEGGAFFDCDBDCD",
+     "response": "DHEDFBECDHEDBAE"
+    },
+    {
+     "name": "getFilteredTradeOpenSaleRequests",
+     "request": "FGFFGEBGGEBHGAD",
+     "response": "HEEBECFGDGEHHBH"
+    },
+    {
+     "name": "createSale",
+     "request": "GHBDGADAAFGCDBG",
+     "response": "EDFGCHHDHDEEEHB"
+    },
+    {
+     "name": "getMarketplaceSettings2",
+     "request": "CDECDAFFGAHHFCA",
+     "response": "CEGBEHFGBABBGDC"
+    },
+    {
+     "name": "getPlayerOpenRequests2",
+     "request": "ACFDEGACFADDCAA",
+     "response": "HFHGGDEDHFBABED"
+    },
+    {
+     "name": "createPurchaseRequest2",
+     "request": "CFGHEBGGCAFAGHH",
+     "response": "CHAGEGBFGAAACAA"
+    },
+    {
+     "name": "getPlayerClosedRequests2",
+     "request": "FEDCCCACGEACBAD",
+     "response": "CBGBBHCGFHFGEDD"
+    },
+    {
+     "name": "getTrade2",
+     "request": "FDDCBAFCEAHBCFA",
+     "response": "DHDGCFGAEHCGCHE"
+    },
+    {
+     "name": "getTradeOpenPurchaseRequests2",
+     "request": "GAGHEEAGCCFCHCF",
+     "response": "CFEFDBFCABDGCEF"
+    },
+    {
+     "name": "cancelRequest2",
+     "request": "AFHHHHEAFGEBBHF",
+     "response": "DDCACAHBDHCFBEC"
+    },
+    {
+     "name": "getPlayerProcessingRequests2",
+     "request": "ECFDAEEFFFHHFHC",
+     "response": "AAEFAGGEEDCBHEG"
+    },
+    {
+     "name": "createPurchaseRequestBySale2",
+     "request": "FHHBBACGEDGCCCA",
+     "response": "FFEGBCEDABDHBHG"
+    }
+   ]
+  },
+  {
+   "name": "MatchesRemoteService",
+   "classes": [
+    "DACEDFFDABFDHAH"
+   ],
+   "methods": [
+    {
+     "name": "getMatch",
+     "request": "HEGCBEHFBHEEGHH",
+     "response": "DFEACFABFBFHDAF"
+    },
+    {
+     "name": "getCurrentPlayerLastMatch",
+     "request": "HHHDDCHCGAAGHGB",
+     "response": "AHDEEGEBCEEADGC"
+    },
+    {
+     "name": "getClanMatches",
+     "request": "BGFHEEBEBAFBBDF",
+     "response": "BADHGCFAFHABDHC"
+    },
+    {
+     "name": "getPlayerMatches",
+     "request": "DDEHDBBECDGDFHE",
+     "response": "EEAEGDGHEDHCEAB"
+    }
+   ]
+  },
+  {
+   "name": "MatchmakingRemoteService",
+   "classes": [
+    "GEEDBAFAFCDDDHB",
+    "FGGADGABEGAHHCG"
+   ],
+   "methods": [
+    {
+     "name": "sendLobbyChatMsg2",
+     "request": "GGDGFFEGABHDBAH",
+     "response": "BBFBCHFBDCBEAFG"
+    },
+    {
+     "name": "requestLobbyList2",
+     "request": "HHCHGEDGACDHHHG",
+     "response": "EGACEHDFCFCFGDG"
+    },
+    {
+     "name": "getGameServerPlayers2",
+     "request": "BAACFGDBGHFDHCA",
+     "response": "GDBAHFAEECHDEBF"
+    },
+    {
+     "name": "setLobbyMaxMembers2",
+     "request": "EFFHGGEEBFBFHAH",
+     "response": "DFBHFGGEHFBCEDG"
+    },
+    {
+     "name": "setLobbyJoinable2",
+     "request": "CFDHEBAGFAFECGC",
+     "response": "GBAHEEGGCGEBDHG"
+    },
+    {
+     "name": "getLobby2",
+     "request": "ADHCHCBDBHBCGGB",
+     "response": "GDFGEDCBHBHGCBA"
+    },
+    {
+     "name": "requestInternetServerList2",
+     "request": "HCDGHDAGGGGAFEA",
+     "response": "FCFGGAEAFBFFBFA"
+    },
+    {
+     "name": "setLobbyData2",
+     "request": "CDABDGEGAAFFBAD",
+     "response": "CEDCEGCFEAAEDHF"
+    },
+    {
+     "name": "getLobbyPhotonGame2",
+     "request": "AECAAFGBCGABBHB",
+     "response": "HEGBDGABGGECDGG"
+    },
+    {
+     "name": "joinLobbyAs2",
+     "request": "DDBAAACCEBDBEAH",
+     "response": "DDEHABBFGFDCEFE"
+    },
+    {
+     "name": "getLobbyGameServer2",
+     "request": "EHGBGFHEDGHEECC",
+     "response": "EHCDEGEGCACDCGG"
+    },
+    {
+     "name": "revokePlayerInvitationToLobby2",
+     "request": "AHEEEBHFFEEBDGD",
+     "response": "GCEDHCDHHGCHCEE"
+    },
+    {
+     "name": "invitePlayerToLobbyAs2",
+     "request": "FBECAGHHFHBBHDD",
+     "response": "CDFGCEABBBACHHB"
+    },
+    {
+     "name": "refuseInvitationToLobby2",
+     "request": "FCDFDCGDAEFGABE",
+     "response": "AGFCAADAEBAADGG"
+    },
+    {
+     "name": "setLobbyName2",
+     "request": "CCBDBCGGCEGBEHG",
+     "response": "CCABBEADDGEEBEB"
+    },
+    {
+     "name": "getGameServerDetails2",
+     "request": "FCCCGAEACEEDDCE",
+     "response": "BCBBBHFGGDBCHDD"
+    },
+    {
+     "name": "changeLobbyOtherPlayerType2",
+     "request": "FCFEBAECABEHFDD",
+     "response": "EBGHGEAAACCDAGH"
+    },
+    {
+     "name": "invitePlayerToLobby2",
+     "request": "AHGCDDDBGDABEGH",
+     "response": "FGCGHAGGDAHAAAB"
+    },
+    {
+     "name": "setLobbyMaxSpectators2",
+     "request": "ECCAEBGBAHBGGAE",
+     "response": "AFBDGBCEABDEGDF"
+    },
+    {
+     "name": "setLobbyType2",
+     "request": "HCBCBFEDCHFHAHB",
+     "response": "EDEHCEHACEFHAAG"
+    },
+    {
+     "name": "getLobbyOwner2",
+     "request": "CDEAACGCCHBGFDD",
+     "response": "HCECGGADFEDHDEE"
+    },
+    {
+     "name": "getInvitesToLobby2",
+     "request": "FABBCEFDBHGEGDB",
+     "response": "AGFCHAGAHBADAHD"
+    },
+    {
+     "name": "setLobbyPhotonGame2",
+     "request": "FHBCCHDBBAHCGBD",
+     "response": "CCGGGBABDEFBDBG"
+    },
+    {
+     "name": "setLobbyGameServer2",
+     "request": "GAGEGBCHEDACGBD",
+     "response": "GBGDBGEHGHABBHH"
+    },
+    {
+     "name": "joinLobby2",
+     "request": "GADFDEFBBHDAGHB",
+     "response": "ADHDBBADAGCAGHF"
+    },
+    {
+     "name": "getLobbyMembers2",
+     "request": "CABAFHCFCEBEAEA",
+     "response": "FBHFDECCFFCAEBH"
+    },
+    {
+     "name": "leaveLobby2",
+     "request": "CGAABADGFFFECEE",
+     "response": "DBGCBCAACGCABGD"
+    },
+    {
+     "name": "deleteLobbyData2",
+     "request": "ACACHBBBFCEHDFB",
+     "response": "BAACHGAHHGBCHHH"
+    },
+    {
+     "name": "createLobbyWithSpectators2",
+     "request": "GFDGDBGCCAEGDFG",
+     "response": "FEHEECHDACCAGEA"
+    },
+    {
+     "name": "changeLobbyPlayerType2",
+     "request": "EAAGEBCBFAAFDHD",
+     "response": "HAHEBGHCEFFAACH"
+    },
+    {
+     "name": "createLobby2",
+     "request": "FDGGCACHHHDEGHB",
+     "response": "FHCGFBEDFDADEFC"
+    },
+    {
+     "name": "searchLobby",
+     "request": "HDHBGGCEHECHHBF",
+     "response": "GGDHFHEBDHCEEBG"
+    },
+    {
+     "name": "kickPlayerFromLobby2",
+     "request": "EFCHEFABFAGEBHB",
+     "response": "CCCFCAFFFHHGAGH"
+    },
+    {
+     "name": "setLobbyOwner2",
+     "request": "DADCAECHBDCHEFH",
+     "response": "HDHEAAFDHFCABGC"
+    },
+    {
+     "name": "confirm",
+     "request": null,
+     "response": "Task"
+    },
+    {
+     "name": "start",
+     "request": "FDAGDDCDACCBDDC",
+     "response": "Task"
+    },
+    {
+     "name": "cancel",
+     "request": null,
+     "response": "Task"
+    }
+   ]
+  },
+  {
+   "name": "NewsFeedRemoteService",
+   "classes": [
+    "BEBBBBCGGHGFGEC"
+   ],
+   "methods": [
+    {
+     "name": "sendNews2",
+     "request": "CGAFGDDFDEFHBGG",
+     "response": "GCFHFAEBCFBCHED"
+    },
+    {
+     "name": "getItems2",
+     "request": "GGDFCGEAHHBAHGA",
+     "response": "EGHDCAAADCDEGFD"
+    }
+   ]
+  },
+  {
+   "name": "PlayerRemoteService",
+   "classes": [
+    "EFDHAHCEGBFHACC"
+   ],
+   "methods": [
+    {
+     "name": "setPlayerSettings2",
+     "request": "GHCEHFFFAEFFCAF",
+     "response": "AGHBBDGCDAEBBFF"
+    },
+    {
+     "name": "getPlayer2",
+     "request": "BHFFBBHBGBDGHDB",
+     "response": "FDAFCFDGHABFHAD"
+    },
+    {
+     "name": "getPlayerById3",
+     "request": "BDHEDHECBEGADEG",
+     "response": "GADCDGEDFDAHDED"
+    },
+    {
+     "name": "getOnlineStatus2",
+     "request": "HGHBBBGEDFDACCF",
+     "response": "EFHCGCEGGAGHHHD"
+    },
+    {
+     "name": "setAndGetPlayerName2",
+     "request": "FFCFECEBGFAECFF",
+     "response": "AEFAHCCBFBCADGF"
+    },
+    {
+     "name": "setPlayerName2",
+     "request": "HBCBHHADBFBCEEH",
+     "response": "BHHFFAEFDADACEC"
+    },
+    {
+     "name": "getPlayerByUid",
+     "request": "ACCHCAGGGCHGGBG",
+     "response": "FDAHCFDDDGABHDD"
+    },
+    {
+     "name": "setPlayerAvatar2",
+     "request": "FGECBCGGGFABEEC",
+     "response": "EBFAEGHEFACAHFA"
+    },
+    {
+     "name": "setAwayStatus2",
+     "request": "FAEDHCBFFFFCBCA",
+     "response": "EBHGEHDDBCFAEAG"
+    },
+    {
+     "name": "banMe2",
+     "request": "BGBAHCCCEFEFHCC",
+     "response": "BEBDABAEBHFGDAE"
+    },
+    {
+     "name": "getPlayerSettings2",
+     "request": "AEBDGFEBDCBDABF",
+     "response": "DEFEHHBGADHAFBA"
+    },
+    {
+     "name": "setDefaultAvatar",
+     "request": "GADDBFADECGEFBH",
+     "response": "BCFAGDCDFGHGBDB"
+    },
+    {
+     "name": "setOnlineStatus2",
+     "request": "BAEGEBFAECHDBHD",
+     "response": "FAEGFHEAECAEAAG"
+    },
+    {
+     "name": "setPlayerFirebaseToken2",
+     "request": "CCHFDGFGDABCFCE",
+     "response": "AHCDBCCAAEDCEGB"
+    },
+    {
+     "name": "deleteAccountByPermission",
+     "request": "ACDDFFAEGFHGBFA",
+     "response": "HCFCHEEBBCFDFHD"
+    }
+   ]
+  },
+  {
+   "name": "PlayerStatsRemoteService",
+   "classes": [
+    "ADFCFEFDAEEBHGH"
+   ],
+   "methods": [
+    {
+     "name": "getGlobalStats2",
+     "request": "BHFHHGHBACHEABD",
+     "response": "GHHFABEABEEFEGE"
+    },
+    {
+     "name": "getCurrentStats",
+     "request": "DDEBECDABGFFFFH",
+     "response": "CCGGGBHDHCGGAEC"
+    },
+    {
+     "name": "storeStats2",
+     "request": "GBECDEDBEDABBDF",
+     "response": "HFHGBFCHBABHCHA"
+    },
+    {
+     "name": "getStats",
+     "request": null,
+     "response": "HFHAECDEHEHDHGD"
+    },
+    {
+     "name": "resetStats2",
+     "request": "FAEDCHHCFDAHGHA",
+     "response": "ECFFDFBGDBEADGF"
+    },
+    {
+     "name": "getPlayerStats2",
+     "request": "DBBDEGFFHDHGACE",
+     "response": "GDEGABGCEDECFGH"
+    }
+   ]
+  },
+  {
+   "name": "RateGameRemoteService",
+   "classes": [
+    "CGEEEGADBDFFFHF"
+   ],
+   "methods": [
+    {
+     "name": "getLastRateGame",
+     "request": "HBGBCBDBDEEDAEF",
+     "response": "HBGBHBCBCCCBFHB"
+    },
+    {
+     "name": "askLater",
+     "request": "BEEDDBBCFHEBGHG",
+     "response": "HCBDDGFCAFCHBFG"
+    },
+    {
+     "name": "rateGame",
+     "request": "CFBDCGEGDGEBCDH",
+     "response": "FDCDGGCHFFGCECH"
+    },
+    {
+     "name": "dontAskLater",
+     "request": "DGDEHBDDCAEABFE",
+     "response": "BAFHDDFBECDBFEB"
+    }
+   ]
+  },
+  {
+   "name": "SeasonalStatsRemoteService",
+   "classes": [
+    "HBDAGHGGHFBAFEH"
+   ],
+   "methods": [
+    {
+     "name": "getPlayerStatsForSeason",
+     "request": "HAGGDCEBGACEGDE",
+     "response": "GGHEABCCGDGDDGD"
+    },
+    {
+     "name": "getCurrentClanStatsForSeason",
+     "request": "ECEBHDGAHAEAGGB",
+     "response": "CAGEGCDGGAGAHFF"
+    },
+    {
+     "name": "getStatsForSeason",
+     "request": "HDCCDECADCGDGAA",
+     "response": "GGHEABCCGDGDDGD"
+    },
+    {
+     "name": "getClanStatsForSeason",
+     "request": "EEBDAFHGAFAEFAF",
+     "response": "HHCBEEGBEBHDBEC"
+    }
+   ]
+  },
+  {
+   "name": "OffersRemoteService",
+   "classes": [
+    "DDCEADHBBGCBFEB"
+   ],
+   "methods": [
+    {
+     "name": "getSpecialOffers",
+     "request": "EHHGDDECBACHFEA",
+     "response": "CCABDDFAEEFBHEE"
+    }
+   ]
+  },
+  {
+   "name": "StorageRemoteService",
+   "classes": [
+    "EEGEDFFDECCEGCE"
+   ],
+   "methods": [
+    {
+     "name": "writeFile",
+     "request": "string",
+     "response": "Task"
+    },
+    {
+     "name": "readAllFiles2",
+     "request": "FFEHHDDABEABDBF",
+     "response": "EHAADFEBBGCEGDH"
+    },
+    {
+     "name": "writeFile2",
+     "request": "EEDFHECADAAFGAA",
+     "response": "DDAFAFGHBGCHDGC"
+    },
+    {
+     "name": "getFilenames",
+     "request": "DEDAGEDABEEGFBH",
+     "response": "EGBAFAHBEHFHBAE"
+    },
+    {
+     "name": "readFiles",
+     "request": "CBEEDEAFDBAHCHH",
+     "response": "HDACAEFHBEGBGBC"
+    },
+    {
+     "name": "readFile2",
+     "request": "AGBGEAFCGACBBFF",
+     "response": "GCABHCDGGEDEGDC"
+    },
+    {
+     "name": "deleteFile2",
+     "request": "AEHBAABECDDFCGH",
+     "response": "EHADFFAFEDAGGDC"
+    }
+   ]
+  },
+  {
+   "name": "SystemMessagesRemoteService",
+   "classes": [
+    "GCCEGABHFGFEFFB"
+   ],
+   "methods": [
+    {
+     "name": "deleteSystemMessages",
+     "request": "GAAEGEEDHAHEGDB",
+     "response": "CAHBBCHACDECBCA"
+    },
+    {
+     "name": "readSystemMessages",
+     "request": "HAFFDDGEHEDCHHG",
+     "response": "FFEAFEHGHDABHCG"
+    },
+    {
+     "name": "getSystemMessages",
+     "request": "GABCDBEBGHEAADG",
+     "response": "EGDFGFDBEECHEBF"
+    },
+    {
+     "name": "countUnreadSystemMessages",
+     "request": "FEDEFEAEEDDEFAG",
+     "response": "GEEAAEGGEFGFCDC"
+    },
+    {
+     "name": "getSystemMessageDetails",
+     "request": "AGEEEHGFCEGFHFD",
+     "response": "GEAEDBDDHBAFEFE"
+    }
+   ]
+  },
+  {
+   "name": "TestAuthRemoteService",
+   "classes": [
+    "ECCAFBDDHCFGDFF"
+   ],
+   "methods": [
+    {
+     "name": "encryptedAuth",
+     "request": "GAEBAEBHCEBAAED",
+     "response": "BHHECFBABDHGBHC"
+    },
+    {
+     "name": "encryptedAuth2",
+     "request": "GAEBAEBHCEBAAED",
+     "response": "BHHECFBABDHGBHC"
+    }
+   ]
+  },
+  {
+   "name": "TournamentsRemoteService",
+   "classes": [
+    "CDHGBACHBBBGEEC"
+   ],
+   "methods": [
+    {
+     "name": "getTournament2",
+     "request": "DAAHDGFGBACDDEG",
+     "response": "EECAHHCEHBCHEEH"
+    },
+    {
+     "name": "startTournament2",
+     "request": "GEAGFGBHDHGGEGH",
+     "response": "CFADEFBGFFHHECG"
+    },
+    {
+     "name": "playTournamentGame2",
+     "request": "BHGEBDGACEAAGGG",
+     "response": "EHHHEHHCCEFHGHG"
+    },
+    {
+     "name": "finishTournament2",
+     "request": "GEEGHBBEHBGBFDA",
+     "response": "CABECGCAGGBBHHB"
+    },
+    {
+     "name": "tournaments2",
+     "request": "GGDCEECAGFBGHHF",
+     "response": "CACBABDCAAEBHEG"
+    },
+    {
+     "name": "joinTournament2",
+     "request": "DHFCADBFDHBDFFH",
+     "response": "EAHEHDHFFGHGCDD"
+    },
+    {
+     "name": "announceTournament2",
+     "request": "GFHBCFAECACGCFF",
+     "response": "CDEEECABFGHGGHE"
+    },
+    {
+     "name": "leaveTournament2",
+     "request": "CEGFHBCEDGDFHFA",
+     "response": "BFBFCAFEBBFAHEC"
+    }
+   ]
+  },
+  {
+   "name": "UgcRemoteService",
+   "classes": [
+    "CAGHCABHCBHEFEG"
+   ],
+   "methods": [
+    {
+     "name": "listFeedback2",
+     "request": "AECGBBECGBAHBHC",
+     "response": "CGCDBADGGHEDBHD"
+    },
+    {
+     "name": "saveFeedback2",
+     "request": "ABAFBFHEAHFFBCD",
+     "response": "BFAAEHGHFFCHEED"
+    },
+    {
+     "name": "listUgc2",
+     "request": "DAEDABHAFEAGFCC",
+     "response": "GBABBAEBDAGHHDE"
+    }
+   ]
+  },
+  {
+   "name": "VkAuthRemoteService",
+   "classes": [
+    "BEBCDCAFGAHHFDB"
+   ],
+   "methods": [
+    {
+     "name": "encryptedAuth2",
+     "request": "ECBAFGADFGBCFCH",
+     "response": "BEADAAHABBFECCA"
+    },
+    {
+     "name": "encryptedAuth",
+     "request": "ECBAFGADFGBCFCH",
+     "response": "BEADAAHABBFECCA"
+    },
+    {
+     "name": "unLinkAuth",
+     "request": "FFGEFGDBFCAAECD",
+     "response": "BEHBABCGEACCCGF"
+    },
+    {
+     "name": "linkAuth",
+     "request": "ABEFDBCEHFBCAEE",
+     "response": "FHADFHHBHECECAH"
+    }
+   ]
+  },
+  {
+   "name": "HelloRemoteService",
+   "classes": [
+    "CFEBFBBBDBFBECF"
+   ],
+   "methods": [
+    {
+     "name": "hello",
+     "request": "FEAACCECCEAAHDC",
+     "response": "BHABCBCCABFHDDF"
+    }
+   ]
+  }
+ ]
+}
