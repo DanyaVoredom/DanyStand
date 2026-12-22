@@ -25,6 +25,13 @@ SYMBOLS = {
 
 BOTS_VERSIONS = {"0.11.0"}
 
+# Some builds obfuscate property accessor names. Values below were resolved by
+# disassembling the candidate methods (they read the class static field at
+# offset 8, i.e. the Instance backing field) - see analysis/03-requirements...
+OVERRIDES = {
+    "0.15.6": {"boltManagerInstance": 0x1F9F604},
+}
+
 
 def parse_class_fields(dump, class_name):
     """Return {field_name: offset} for the first block of class_name."""
@@ -61,6 +68,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--dump-dir", required=True)
     ap.add_argument("--version", required=True)
+    ap.add_argument("--ptr-size", type=int, default=8, help="4 for 32-bit IL2CPP")
     ap.add_argument("--out", default="")
     args = ap.parse_args()
 
@@ -69,11 +77,19 @@ def main():
     for x in script["ScriptMethod"]:
         by_name.setdefault(x["Name"], x["Address"])
 
-    cfg = {"version": args.version, "bots": args.version in BOTS_VERSIONS}
+    cfg = {
+        "version": args.version,
+        "ptrSize": args.ptr_size,
+        "bots": args.version in BOTS_VERSIONS,
+    }
+    overrides = OVERRIDES.get(args.version, {})
     for key, name in SYMBOLS.items():
-        if name not in by_name:
+        if key in overrides:
+            cfg[key] = overrides[key]
+        elif name not in by_name:
             raise SystemExit(f"missing symbol {name}")
-        cfg[key] = by_name[name]
+        else:
+            cfg[key] = by_name[name]
 
     # AccountManager click lambda: <Init>b__N_M, signature (self, int, method).
     candidates = sorted(

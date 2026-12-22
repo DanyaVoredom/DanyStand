@@ -21,6 +21,7 @@ OLD_PACKAGE = "com.danystand.standoff2"
 def render_cfg(cfg):
     keys = [
         "version",
+        "ptrSize",
         "bots",
         "tokenCtor",
         "resultSuccess",
@@ -44,6 +45,8 @@ def render_cfg(cfg):
             v = json.dumps(v)
         elif k == "bots":
             v = "true" if v else "false"
+        elif k == "ptrSize":
+            v = int(v)
         elif v is None:
             v = "null"
         else:

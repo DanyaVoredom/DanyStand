@@ -16,6 +16,7 @@ const SERVER_HOST = "185.105.117.230";
 // Replaced by the client build script; offsets are RVAs in libil2cpp.so.
 const VERSION_CFG = {
   version: "0.11.0",
+  ptrSize: 8,
   bots: true,
   tokenCtor: 0xed20dc,
   resultSuccess: 0xd081b8,
@@ -164,7 +165,7 @@ function findClass(
     const nsPtr = Memory.allocUtf8String(ns);
     const namePtr = Memory.allocUtf8String(name);
     for (let i = 0; i < n; i++) {
-      const asm = asms.add(i * 8).readPointer();
+      const asm = asms.add(i * VERSION_CFG.ptrSize).readPointer();
       if (asm.isNull()) continue;
       const img = assemblyGetImage(asm);
       if (img.isNull()) continue;
@@ -187,10 +188,11 @@ function makeTokenCredential(token) {
 function readIl2CppString(p) {
   try {
     if (p === null || p.isNull()) return null;
-    const len = p.add(0x10).readS32();
+    const hdr = 2 * VERSION_CFG.ptrSize;
+    const len = p.add(hdr).readS32();
     if (len < 0 || len > 256) return null;
     if (len === 0) return "";
-    return p.add(0x14).readUtf16String(len);
+    return p.add(hdr + 4).readUtf16String(len);
   } catch (e) {
     return null;
   }

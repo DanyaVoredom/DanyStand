@@ -15,5 +15,6 @@
   "ipOffset": 16,
   "dnsOffset": 24,
   "accountManagerOffset": 64,
-  "ticketOffset": 168
+  "ticketOffset": 168,
+  "ptrSize": 8
 }
