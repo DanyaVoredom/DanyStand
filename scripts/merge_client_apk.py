@@ -44,6 +44,11 @@ def main():
     ap.add_argument("--built", required=True, help="APK produced by apktool b")
     ap.add_argument("--out", required=True)
     ap.add_argument("--host", required=True, help="RPC host to patch into metadata")
+    ap.add_argument(
+        "--domains",
+        default="",
+        help="comma-separated host literals to replace (default: 0.11 ams list)",
+    )
     args = ap.parse_args()
 
     tmp = args.out + ".tmp"
@@ -63,14 +68,17 @@ def main():
             data = zo.read(name)
             if name.endswith("global-metadata.dat"):
                 before = len(data)
-                data = patch_metadata(data, args.host)
+                domains = [d for d in args.domains.split(",") if d] or None
+                data = patch_metadata(data, args.host, domains)
                 print(f"patched metadata host -> {args.host} ({before} bytes)")
             write_entry(zw, name, data, info)
             counts["orig"] += 1
         for name, info in built.items():
             if not (is_replaced(name) or is_gadget(name)):
                 continue
-            stored = name.startswith("lib/") and name.endswith(".so")
+            stored = name == "resources.arsc" or (
+                name.startswith("lib/") and name.endswith(".so")
+            )
             write_entry(zw, name, zb.read(name), info, stored=stored)
             counts["built" if not is_gadget(name) else "gadget"] += 1
     os.replace(tmp, args.out)
