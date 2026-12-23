@@ -134,6 +134,54 @@ function botsLog(msg) {
   }
 }
 
+let obbReadyHookInstalled = false;
+
+function installObbReadyHook(base) {
+  if (VERSION_CFG.obbReadyCheck == null || obbReadyHookInstalled) return;
+  try {
+    obbReadyHookInstalled = true;
+    const pathOff =
+      VERSION_CFG.obbReadyPathOffset != null
+        ? VERSION_CFG.obbReadyPathOffset
+        : 0x50;
+    const nameOff =
+      VERSION_CFG.obbReadyNameOffset != null
+        ? VERSION_CFG.obbReadyNameOffset
+        : 0x58;
+    Interceptor.attach(base.add(VERSION_CFG.obbReadyCheck), {
+      onEnter: function (args) {
+        this.obbDesc = "?";
+        try {
+          const p = readIl2CppString(args[0].add(pathOff).readPointer());
+          const n = readIl2CppString(args[0].add(nameOff).readPointer());
+          this.obbDesc = "path=" + p + " name=" + n;
+        } catch (e) {
+          this.obbDesc = "read error " + e;
+        }
+      },
+      onLeave: function (retval) {
+        let orig = -1;
+        try {
+          orig = retval.toInt32();
+        } catch (e) {
+          try {
+            orig = retval.toUInt32();
+          } catch (e2) {}
+        }
+        log("obbReady " + this.obbDesc + " orig=" + orig + " -> 1");
+        try {
+          retval.replace(ptr(1));
+        } catch (e) {
+          log("obbReady replace error " + e);
+        }
+      },
+    });
+    log("obbReady hook installed");
+  } catch (e) {
+    log("obbReady hook error " + e);
+  }
+}
+
 let currentToken = loadSavedToken();
 let savedToken = currentToken !== null;
 let triggerPending = false;
@@ -210,7 +258,7 @@ function forceServerHost(reason) {
     if (!NATIVE.boltPlayerApiInstance || !NATIVE.stringNew) return false;
     if (VERSION_CFG.dnsOffset == null || VERSION_CFG.ipOffset == null)
       return false;
-    const inst = NATIVE.boltPlayerApiInstance(ptr(0));
+    const inst = callStaticGetter(NATIVE.boltPlayerApiInstance);
     if (inst === null || inst.isNull()) return false;
     let target = inst;
     if (VERSION_CFG.endpointConfigOffset != null) {
@@ -273,6 +321,14 @@ function logLoadedModules() {
   }
 }
 
+// Some 32-bit builds emit a hidden dummy `this` argument for static methods;
+// explicit arguments (and MethodInfo) shift right by one. 0.10.11 is such a
+// build: CredentialResult.Success(this=null, credential, method).
+function callStaticGetter(fn) {
+  if (VERSION_CFG.staticDummyThis) return fn(ptr(0), ptr(0));
+  return fn(ptr(0));
+}
+
 function deliverCredential(providerSelf) {
   const token = currentToken;
   credentialDelivered = true;
@@ -283,7 +339,9 @@ function deliverCredential(providerSelf) {
   authWatchStartedAt = Date.now();
   log("deliverCredential token len=" + (token ? token.length : -1));
   const cred = makeTokenCredential(token);
-  const res = NATIVE.resultSuccess(cred, ptr(0));
+  const res = VERSION_CFG.staticDummyThis
+    ? NATIVE.resultSuccess(ptr(0), cred, ptr(0))
+    : NATIVE.resultSuccess(cred, ptr(0));
   log("cred=" + cred + " result=" + res);
   NATIVE.providerCallback(providerSelf, res, ptr(0));
   log("CredentialProvider.Callback invoked");
@@ -297,7 +355,7 @@ function checkAuthSaved() {
     return;
   }
   try {
-    const inst = NATIVE.boltPlayerApiInstance(ptr(0));
+    const inst = callStaticGetter(NATIVE.boltPlayerApiInstance);
     if (!inst.isNull()) {
       const ticket = inst.add(VERSION_CFG.ticketOffset).readPointer();
       if (!ticket.isNull()) {
@@ -368,7 +426,7 @@ function triggerLogin() {
       return;
     }
     forceServerHost("triggerLogin");
-    const bm = NATIVE.boltManagerInstance(ptr(0));
+    const bm = callStaticGetter(NATIVE.boltManagerInstance);
     log("BoltManager.Instance=" + bm);
     if (bm.isNull()) {
       triggering = false;
@@ -1067,7 +1125,9 @@ function initNative() {
   NATIVE.resultSuccess = new NativeFunction(
     base.add(VERSION_CFG.resultSuccess),
     "pointer",
-    ["pointer", "pointer"],
+    VERSION_CFG.staticDummyThis
+      ? ["pointer", "pointer", "pointer"]
+      : ["pointer", "pointer"],
   );
   NATIVE.providerBaseSignIn = new NativeFunction(
     base.add(VERSION_CFG.providerBaseSignIn),
@@ -1082,12 +1142,12 @@ function initNative() {
   NATIVE.boltManagerInstance = new NativeFunction(
     base.add(VERSION_CFG.boltManagerInstance),
     "pointer",
-    ["pointer"],
+    VERSION_CFG.staticDummyThis ? ["pointer", "pointer"] : ["pointer"],
   );
   NATIVE.boltPlayerApiInstance = new NativeFunction(
     base.add(VERSION_CFG.boltPlayerApiInstance),
     "pointer",
-    ["pointer"],
+    VERSION_CFG.staticDummyThis ? ["pointer", "pointer"] : ["pointer"],
   );
   NATIVE.accountClick = new NativeFunction(
     base.add(VERSION_CFG.accountClick),
@@ -1096,6 +1156,7 @@ function initNative() {
   );
   NATIVE.unityFrameAddr = base.add(VERSION_CFG.unityFrameAddr);
   NATIVE.base = base;
+  installObbReadyHook(base);
   if (NATIVE.frameHook === null) {
     try {
       NATIVE.frameHook = Interceptor.attach(NATIVE.unityFrameAddr, {

@@ -23,5 +23,8 @@
   "ipOffset": 24,
   "portSelectOffset": 40,
   "portBOffset": 36,
-  "boltSetIp": 48260256
+  "boltSetIp": 48260256,
+  "obbReadyCheck": 38919900,
+  "obbReadyPathOffset": 80,
+  "obbReadyNameOffset": 88
 }

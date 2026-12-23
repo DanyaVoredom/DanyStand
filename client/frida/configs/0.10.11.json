@@ -17,5 +17,6 @@
   "ipOffset": 52,
   "dnsOffset": 56,
   "accountManagerOffset": 32,
-  "ticketOffset": 40
+  "ticketOffset": 40,
+  "staticDummyThis": true
 }

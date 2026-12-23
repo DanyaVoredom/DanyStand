@@ -55,6 +55,9 @@ FULL_CFGS = {
         "portSelectOffset": 0x28,
         "portBOffset": 0x24,
         "boltSetIp": 0x2E064A0,
+        "obbReadyCheck": 0x251DEDC,
+        "obbReadyPathOffset": 0x50,
+        "obbReadyNameOffset": 0x58,
     },
 }
 
@@ -67,6 +70,7 @@ OVERRIDES = {
     "0.10.11": {
         "boltPlayerApiInstance": 0x1698690,
         "unityFrameAddr": 0x149D878,
+        "staticDummyThis": True,
     },
 }
 

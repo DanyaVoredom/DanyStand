@@ -432,6 +432,11 @@ class Handlers:
                 "GetSpecialOffersResponse",
             ),
             (
+                "OffersRemoteService",
+                "getSpecialOffers",
+                "GetSpecialOffersResponse",
+            ),
+            (
                 "ClanMemberStatsRemoteService",
                 "getCurrentClanMemberStats",
                 "GetCurrentClanMemberStatsResponse",
