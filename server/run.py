@@ -12,6 +12,7 @@ sys.path.insert(0, HERE)
 
 from so2.accounts import Accounts  # noqa: E402
 from so2.handlers import Handlers  # noqa: E402
+from so2.handlers026 import Handlers026  # noqa: E402
 from so2.photon_server import start_photon_server  # noqa: E402
 from so2.router import VersionRouter  # noqa: E402
 from so2.schema import ORDER  # noqa: E402
@@ -98,7 +99,10 @@ def main():
             "photon_host": args.photon_host,
             "version": ver,
         }
-        handlers[ver] = Handlers(store, config, version=ver)
+        if ver == "0.26.0":
+            handlers[ver] = Handlers026(store, config, version=ver)
+        else:
+            handlers[ver] = Handlers(store, config, version=ver)
         photon_config["versions"][ver] = store
     router = VersionRouter(handlers)
     try:

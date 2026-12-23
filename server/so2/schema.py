@@ -18,9 +18,16 @@ VERSION_MODULES = {
         "proto_gen.v0_15_6.v0_15_6_rpc_pb2",
         "proto_gen.v0_15_6.v0_15_6_bolt_pb2",
     ),
+    # 0.26 wire payloads are handled through the rpc_compat reader and the
+    # 0.26 RpcSupport transport (so2/handlers026.py); its Bolt request/response
+    # wrappers are parsed with proto_gen.v0_26_0.bolt_0_26_0_pb2.
+    "0.26.0": (
+        "proto_gen.v0_26_0.rpc_compat_0_26_0_pb2",
+        "proto_gen.v0_15_6.v0_15_6_bolt_pb2",
+    ),
 }
 
-ORDER = ["0.10.11", "0.11.0", "0.12.0", "0.15.6"]
+ORDER = ["0.10.11", "0.11.0", "0.12.0", "0.15.6", "0.26.0"]
 
 
 class Schema:

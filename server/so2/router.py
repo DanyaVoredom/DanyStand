@@ -43,6 +43,11 @@ class VersionRouter:
             found.sort()
             return found[0][1]
         key = (req.serviceName, req.methodName)
+        if (
+            key == ("HelloRemoteService", "hello")
+            and "0.26.0" in self.handlers
+        ):
+            return "0.26.0"
         if key == ("TestAuthRemoteService", "encryptedAuth"):
             if "0.26.0" in self.handlers:
                 return "0.26.0"

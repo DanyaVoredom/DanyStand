@@ -264,7 +264,9 @@ def main():
         if not re.search(r":.*\bIMessage<", header):
             continue
         fields = parse_message(c["block"])
-        if not fields and re.search(r"\{ get;", "\n".join(c["block"])):
+        if not fields and re.search(
+            r"\{ get; set; \}", "\n".join(c["block"])
+        ):
             # Codegen whose field numbers are not consts (well-known types):
             # keep the payload opaque rather than silently dropping fields.
             opaque.add(flat)

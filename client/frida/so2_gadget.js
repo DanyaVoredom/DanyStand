@@ -207,14 +207,20 @@ function forceServerHost(reason) {
       return false;
     const inst = NATIVE.boltPlayerApiInstance(ptr(0));
     if (inst === null || inst.isNull()) return false;
-    const dnsPtr = inst.add(VERSION_CFG.dnsOffset).readPointer();
-    const ipPtr = inst.add(VERSION_CFG.ipOffset).readPointer();
+    let target = inst;
+    if (VERSION_CFG.endpointConfigOffset != null) {
+      target = inst.add(VERSION_CFG.endpointConfigOffset).readPointer();
+      if (target === null || target.isNull()) return false;
+    }
+    let changed = false;
+    const dnsPtr = target.add(VERSION_CFG.dnsOffset).readPointer();
+    const ipPtr = target.add(VERSION_CFG.ipOffset).readPointer();
     const curDns = readIl2CppString(dnsPtr);
     const curIp = readIl2CppString(ipPtr);
     if (curDns !== SERVER_HOST || curIp !== SERVER_HOST) {
       const hostPtr = NATIVE.stringNew(Memory.allocUtf8String(SERVER_HOST));
-      inst.add(VERSION_CFG.dnsOffset).writePointer(hostPtr);
-      inst.add(VERSION_CFG.ipOffset).writePointer(hostPtr);
+      target.add(VERSION_CFG.dnsOffset).writePointer(hostPtr);
+      target.add(VERSION_CFG.ipOffset).writePointer(hostPtr);
       if (lastLoggedDns !== curDns + "|" + curIp) {
         lastLoggedDns = curDns + "|" + curIp;
         log(
@@ -228,9 +234,17 @@ function forceServerHost(reason) {
             SERVER_HOST,
         );
       }
-      return true;
+      changed = true;
     }
-    return false;
+    if (VERSION_CFG.portSelectOffset != null) {
+      const sel = target.add(VERSION_CFG.portSelectOffset).readU8() & 1;
+      if (sel !== 0) {
+        target.add(VERSION_CFG.portSelectOffset).writeU8(0);
+        log("server port override (" + reason + "): cleared alt port flag");
+        changed = true;
+      }
+    }
+    return changed;
   } catch (e) {
     log("forceServerHost error " + e);
     return false;
@@ -304,6 +318,7 @@ function onUnityFrame() {
     triggerLogin();
   }
   if (authWatchActive) {
+    forceServerHost("authwatch");
     checkAuthSaved();
   }
   try {
@@ -998,15 +1013,23 @@ function initNative() {
   NATIVE.stringNew = new NativeFunction(exps["il2cpp_string_new"], "pointer", [
     "pointer",
   ]);
+  const tokenNs =
+    VERSION_CFG.tokenNamespace != null
+      ? VERSION_CFG.tokenNamespace
+      : "Axlebolt.Bolt.Auth";
+  const tokenName =
+    VERSION_CFG.tokenClassName != null
+      ? VERSION_CFG.tokenClassName
+      : "TokenCredential";
   const tokenCls = findClass(
     classFromName,
     getAssemblies,
     assemblyGetImage,
     domainGet,
-    "Axlebolt.Bolt.Auth",
-    "TokenCredential",
+    tokenNs,
+    tokenName,
   );
-  log("TokenCredential class=" + tokenCls);
+  log(tokenName + " class=" + tokenCls);
   if (!tokenCls) return false;
   NATIVE.tokenCls = tokenCls;
   const base = lib.base;
@@ -1066,6 +1089,17 @@ function initNative() {
     });
   } catch (e) {
     log("BoltUnityApi.Init hook error " + e);
+  }
+  if (VERSION_CFG.boltSetIp != null) {
+    try {
+      Interceptor.attach(base.add(VERSION_CFG.boltSetIp), {
+        onLeave: function () {
+          forceServerHost("SetBoltIp");
+        },
+      });
+    } catch (e) {
+      log("SetBoltIp hook error " + e);
+    }
   }
 
   NATIVE.googleReplacement = new NativeCallback(

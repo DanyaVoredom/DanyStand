@@ -37,12 +37,22 @@ def render_cfg(cfg):
         "ticketOffset",
         "ipOffset",
         "dnsOffset",
+        "tokenNamespace",
+        "tokenClassName",
+        "endpointConfigOffset",
+        "portSelectOffset",
+        "portBOffset",
+        "boltSetIp",
     ]
     lines = ["const VERSION_CFG = {"]
     for k in keys:
         v = cfg.get(k)
         if k == "version":
             v = json.dumps(v)
+        elif k == "tokenNamespace":
+            v = json.dumps(cfg.get(k, "Axlebolt.Bolt.Auth"))
+        elif k == "tokenClassName":
+            v = json.dumps(cfg.get(k, "TokenCredential"))
         elif k == "bots":
             v = "true" if v else "false"
         elif k == "ptrSize":

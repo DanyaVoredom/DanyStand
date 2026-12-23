@@ -25,6 +25,37 @@ SYMBOLS = {
 
 BOTS_VERSIONS = {"0.11.0"}
 
+# Versions whose symbols/offsets were resolved manually and whose readable
+# class names were removed by obfuscation (0.26.0). Values are documented in
+# analysis/0.26-client.md; RVAs come from analysis/dump-0.26.0/script.json.
+FULL_CFGS = {
+    "0.26.0": {
+        "ptrSize": 8,
+        "bots": False,
+        "tokenCtor": 0x257E510,
+        "tokenNamespace": "",
+        "tokenClassName": "GHBFAFFBBBGFCAF",
+        "resultSuccess": 0x231DB8C,
+        "providerBaseSignIn": 0x231D7C8,
+        "providerCallback": 0x231D850,
+        "boltManagerInstance": 0x1E91408,
+        "boltPlayerApiInstance": 0x314BA50,
+        "unityFrameAddr": 0x13D9FF0,
+        "boltUnityInit": 0x2E06128,
+        "googleSignIn": 0x231E970,
+        "accountClick": 0x231CFCC,
+        "accountClickSymbol": "Axlebolt.Standoff.Main.Account.AccountManager$$<Init>b__14_4",
+        "accountManagerOffset": 0x20,
+        "ticketOffset": 0xB0,
+        "endpointConfigOffset": 0x20,
+        "dnsOffset": 0x10,
+        "ipOffset": 0x18,
+        "portSelectOffset": 0x28,
+        "portBOffset": 0x24,
+        "boltSetIp": 0x2E064A0,
+    },
+}
+
 # Some builds obfuscate property accessor names. Values below were resolved by
 # disassembling the candidate methods (they read the class static field at
 # offset 8, i.e. the Instance backing field) - see analysis/03-requirements...
@@ -87,6 +118,13 @@ def main():
         "ptrSize": args.ptr_size,
         "bots": args.version in BOTS_VERSIONS,
     }
+    if args.version in FULL_CFGS:
+        cfg.update(FULL_CFGS[args.version])
+        text = json.dumps(cfg, indent=2)
+        if args.out:
+            open(args.out, "w").write(text + "\n")
+        print(text)
+        return
     overrides = OVERRIDES.get(args.version, {})
     for key, name in SYMBOLS.items():
         if key in overrides:

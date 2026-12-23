@@ -831,25 +831,25 @@ class Handlers:
 
     def _regions_json(self):
         host = self.config.get("photon_host", "127.0.0.1")
+
+        def server(location, name):
+            item = {
+                "Dns": host,
+                "Location": location,
+                "DisplayName": name,
+                "Ip": host,
+                "Online": True,
+                "Enabled": True,
+            }
+            if self.version == "0.26.0":
+                item["PingEndpoint"] = host
+            return item
+
         return json.dumps(
             {
                 "Servers": [
-                    {
-                        "Dns": host,
-                        "Location": "test",
-                        "DisplayName": "Test",
-                        "Ip": host,
-                        "Online": True,
-                        "Enabled": True,
-                    },
-                    {
-                        "Dns": host,
-                        "Location": "ams",
-                        "DisplayName": "Europe East",
-                        "Ip": host,
-                        "Online": True,
-                        "Enabled": True,
-                    },
+                    server("test", "Test"),
+                    server("ams", "Europe East"),
                 ]
             }
         )
