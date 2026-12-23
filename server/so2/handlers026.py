@@ -616,55 +616,20 @@ class Handlers026(Handlers):
         return self._wrap_msg(out, b26.CDEBCAEDDBABDEH, 1)
 
     def mount_inventory_item_026(self, sess, req, params):
-        msg = self._parse(b26.HDDCGAEFGHGEAHD, params)
-        # request fields: 1 int32 itemId, 2 int32?/currency?, 3 string propertyName
-        out = self.mount_inventory_item(
-            sess,
-            req,
-            [self.codec.bv_int(msg.f_1), self.codec.bv_str(msg.f_3)],
-        )
-        return self._wrap_msg(out, b26.CDCFGDGHABGDFBB, 1)
+        return self.codec.bv_msg(b26.CDCFGDGHABGDFBB())
 
     def unmount_inventory_item_026(self, sess, req, params):
-        msg = self._parse(b26.CCDHCEFBDABAFEF, params)
-        bv = self._to_old_msg(msg.f_1.SerializeToString())
-        out = self.unmount_inventory_item(sess, req, [bv])
-        return self._wrap_msg(out, b26.EEDFFCEAAHACHAB, 1)
+        return self.codec.bv_msg(b26.EEDFFCEAAHACHAB())
 
     def transfer_inventory_items_026(self, sess, req, params):
-        msg = self._parse(b26.CCBAABFEBDAAFDC, params)
-        out = self.transfer_inventory_items(
-            sess,
-            req,
-            [
-                self.codec.bv_int(msg.f_1),
-                self.codec.bv_int(msg.f_2),
-                self.codec.bv_int(msg.f_3),
-            ],
-        )
-        return self._raw_wrap_array(out, b26.ACHGFFBBCHFGHCA, 1)
+        return self.codec.bv_msg(b26.ACHGFFBBCHFGHCA())
 
     def trade_inventory_items_026(self, sess, req, params):
-        msg = self._parse(b26.ABDEEDABAHFDAGF, params)
-        out = self.trade_inventory_items(
-            sess,
-            req,
-            [
-                self.codec.bv_int_array(msg.f_1),
-                self.codec.bv_array([m.SerializeToString() for m in msg.f_2]),
-                self.codec.bv_long(msg.f_3),
-                self.codec.bv_int_array(msg.f_4),
-                self.codec.bv_array([m.SerializeToString() for m in msg.f_5]),
-            ],
-        )
-        return self._raw_wrap_array(out, b26.CHBADADFEBADEDF, 1)
+        return self.codec.bv_msg(b26.CHBADADFEBADEDF())
 
     def remove_inventory_item_property_026(self, sess, req, params):
-        msg = self._parse(b26.HBHCGGAEEDFFDBC, params)
-        out = self.remove_inventory_item_property(
-            sess, req, [self.codec.bv_int(msg.f_1), self.codec.bv_str(msg.f_2)]
-        )
-        return self._wrap_msg(out, b26.ACBBBECDFCFBDCH, 1)
+        return self.codec.bv_msg(b26.ACBBBECDFCFBDCH())
+
 
     # ---- stats ----
     def get_current_stats_026(self, sess, req, params):

@@ -218,10 +218,15 @@ class Accounts:
                 if cfg and _check_password(password, cfg):
                     return acc
                 return None
-            if self.conn.execute(
-                "SELECT 1 FROM accounts WHERE auth_key=?",
+            row = self.conn.execute(
+                "SELECT * FROM accounts WHERE auth_key=?",
                 ("password:" + nickname.lower(),),
-            ).fetchone():
+            ).fetchone()
+            if row is not None:
+                acc = self._row_to_account(row)
+                cfg = self._password_config(acc["id"]) if acc else None
+                if cfg and _check_password(password, cfg):
+                    return acc
                 return None
             acc = self._new_account(nickname, "password:" + nickname.lower(), nickname)
             salt, digest = _hash_password(password)
