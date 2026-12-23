@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>DanyStand — приватный сервер Standoff 2</title>
+    <meta
+      name="description"
+      content="DanyStand — приватный онлайн-сервер Standoff 2 для версий 0.10.11–0.26.0: все скины, встроенное чит-меню, лобби, бои и одиночный режим."
+    />
+    <meta name="theme-color" content="#0b0e13" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <div class="bg-grid" aria-hidden="true"></div>
+    <header class="site-header">
+      <a class="brand" href="/" aria-label="DanyStand — главная">
+        <span class="brand-mark" aria-hidden="true">DS</span>
+        <span class="brand-text">DANY<span>STAND</span></span>
+      </a>
+      <nav class="top-nav" aria-label="Навигация">
+        <a href="#versions">Клиенты</a>
+        <a href="#features">Возможности</a>
+        <a href="#install">Установка</a>
+        <a href="#telegram">Telegram</a>
+      </nav>
+      <a class="btn btn-small btn-primary" href="#versions">Скачать</a>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="hero-glow" aria-hidden="true"></div>
+        <div class="hero-content">
+          <div class="eyebrow">
+            <span class="status-dot"></span> Приватный сервер Standoff 2 ·
+            онлайн
+          </div>
+          <h1>STANDOFF 2<br /><span>DANYSTAND</span></h1>
+          <p class="hero-lead">
+            Свой онлайн-сервер и патченные клиенты Standoff 2 для версий
+            <strong>0.10.11, 0.11.0, 0.12.0, 0.15.6 и 0.26.0</strong>. Все скины
+            открыты, встроенное меню, общие аккаунты и изолированные игровые
+            миры под каждую версию.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary btn-lg" href="#versions"
+              >Выбрать версию</a
+            >
+            <a
+              class="btn btn-ghost btn-lg"
+              href="https://t.me/DanyStandBot"
+              target="_blank"
+              rel="noopener"
+              >APK в Telegram-боте</a
+            >
+          </div>
+          <dl class="hero-stats">
+            <div>
+              <dt>Версии</dt>
+              <dd>5 клиентов</dd>
+            </div>
+            <div>
+              <dt>RPC сервер</dt>
+              <dd>185.105.117.230:2222</dd>
+            </div>
+            <div>
+              <dt>Photon</dt>
+              <dd>UDP 5055</dd>
+            </div>
+            <div>
+              <dt>Скины</dt>
+              <dd>Все открыты</dd>
+            </div>
+          </dl>
+        </div>
+      </section>
+
+      <section class="section" id="features">
+        <div class="section-head">
+          <span class="section-kicker">Возможности</span>
+          <h2>Всё для игры на своём сервере</h2>
+        </div>
+        <div class="feature-grid">
+          <article class="feature-card">
+            <div class="feature-icon">01</div>
+            <h3>Онлайн-сервер</h3>
+            <p>
+              Лобби, матчи, дуэли и матчмейкинг на выделенном сервере. Работают
+              все пять версий клиентов.
+            </p>
+          </article>
+          <article class="feature-card">
+            <div class="feature-icon">02</div>
+            <h3>Все скины</h3>
+            <p>
+              Скины, оружие, кейсы и предметы открыты по умолчанию. Инвентарь и
+              валюта подтягиваются с сервера.
+            </p>
+          </article>
+          <article class="feature-card">
+            <div class="feature-icon">03</div>
+            <h3>Встроенное чит-меню</h3>
+            <p>
+              Меню встроено прямо в клиент, без внешнего оверлея. Быстрый доступ
+              к функциям во время игры.
+            </p>
+          </article>
+          <article class="feature-card">
+            <div class="feature-icon">04</div>
+            <h3>Одиночный free roam</h3>
+            <p>
+              Свободное перемещение по карте без игроков и ботов. Удобно для
+              теста и изучения карт.
+            </p>
+          </article>
+          <article class="feature-card">
+            <div class="feature-icon">05</div>
+            <h3>Общие аккаунты</h3>
+            <p>
+              Единая база аккаунтов DanyStand. Придумай ник и пароль в окне
+              входа — аккаунт создастся автоматически.
+            </p>
+          </article>
+          <article class="feature-card">
+            <div class="feature-icon">06</div>
+            <h3>Свои хосты</h3>
+            <p>
+              Клиенты уже настроены на сервер DanyStand: домены RPC пропатчены,
+              вход выполняется через встроенный диалог.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section" id="versions">
+        <div class="section-head">
+          <span class="section-kicker">Клиенты</span>
+          <h2>Скачать DanyStand</h2>
+          <p class="section-sub">
+            Выбери свою версию Standoff 2. APK подписаны, готовы к установке и
+            доступны также в Telegram-боте.
+          </p>
+        </div>
+        <div class="version-grid" id="version-grid">
+          <article class="version-card" data-version="0.11.0">
+            <div class="version-top">
+              <span class="version-tag">Стабильная</span>
+              <h3>DanyStand 0.11.0</h3>
+            </div>
+            <p>
+              Рекомендуемый клиент. Проверенный вход, лобби, бои и все скины.
+            </p>
+            <ul class="version-meta">
+              <li><span>Файл</span><code>DanyStand-0.11.0.apk</code></li>
+              <li><span>Размер</span><code>89 МБ</code></li>
+            </ul>
+            <div class="version-actions">
+              <a
+                class="btn btn-primary"
+                href="/apk/DanyStand-0.11.0.apk"
+                download
+                >Скачать APK</a
+              >
+              <a
+                class="btn btn-ghost"
+                href="https://t.me/DanyStandBot"
+                target="_blank"
+                rel="noopener"
+                >В боте</a
+              >
+            </div>
+          </article>
+          <article class="version-card" data-version="0.12.0">
+            <div class="version-top">
+              <span class="version-tag">Стабильная</span>
+              <h3>DanyStand 0.12.0</h3>
+            </div>
+            <p>
+              Более новая версия с тем же набором возможностей и общим
+              аккаунтом.
+            </p>
+            <ul class="version-meta">
+              <li><span>Файл</span><code>DanyStand-0.12.0.apk</code></li>
+              <li><span>Размер</span><code>89 МБ</code></li>
+            </ul>
+            <div class="version-actions">
+              <a
+                class="btn btn-primary"
+                href="/apk/DanyStand-0.12.0.apk"
+                download
+                >Скачать APK</a
+              >
+              <a
+                class="btn btn-ghost"
+                href="https://t.me/DanyStandBot"
+                target="_blank"
+                rel="noopener"
+                >В боте</a
+              >
+            </div>
+          </article>
+          <article class="version-card" data-version="0.26.0">
+            <div class="version-top">
+              <span class="version-tag tag-new">Новая</span>
+              <h3>DanyStand 0.26.0</h3>
+            </div>
+            <p>Самая свежая версия Standoff 2 в линейке DanyStand.</p>
+            <ul class="version-meta">
+              <li><span>Файл</span><code>DanyStand-0.26.0.apk</code></li>
+              <li><span>Размер</span><code>130 МБ</code></li>
+            </ul>
+            <div class="version-actions">
+              <a
+                class="btn btn-primary"
+                href="/apk/DanyStand-0.26.0.apk"
+                download
+                >Скачать APK</a
+              >
+              <a
+                class="btn btn-ghost"
+                href="https://t.me/DanyStandBot"
+                target="_blank"
+                rel="noopener"
+                >В боте</a
+              >
+            </div>
+          </article>
+          <article class="version-card" data-version="0.15.6">
+            <div class="version-top">
+              <span class="version-tag tag-legacy">Legacy</span>
+              <h3>DanyStand 0.15.6</h3>
+            </div>
+            <p>
+              Клиент 0.15.6 с поддержкой зашифрованных RPC-методов и полным
+              инвентарём.
+            </p>
+            <ul class="version-meta">
+              <li><span>Файл</span><code>DanyStand-0.15.6.apk</code></li>
+              <li><span>Размер</span><code>101 МБ</code></li>
+            </ul>
+            <div class="version-actions">
+              <a
+                class="btn btn-primary"
+                href="/apk/DanyStand-0.15.6.apk"
+                download
+                >Скачать APK</a
+              >
+              <a
+                class="btn btn-ghost"
+                href="https://t.me/DanyStandBot"
+                target="_blank"
+                rel="noopener"
+                >В боте</a
+              >
+            </div>
+          </article>
+          <article class="version-card" data-version="0.10.11">
+            <div class="version-top">
+              <span class="version-tag tag-legacy">Legacy</span>
+              <h3>DanyStand 0.10.11</h3>
+            </div>
+            <p>
+              Архивный 32-битный клиент. Подходит для старых устройств и тестов.
+            </p>
+            <ul class="version-meta">
+              <li><span>Файл</span><code>DanyStand-0.10.11.apk</code></li>
+              <li><span>Размер</span><code>75 МБ</code></li>
+            </ul>
+            <div class="version-actions">
+              <a
+                class="btn btn-primary"
+                href="/apk/DanyStand-0.10.11.apk"
+                download
+                >Скачать APK</a
+              >
+              <a
+                class="btn btn-ghost"
+                href="https://t.me/DanyStandBot"
+                target="_blank"
+                rel="noopener"
+                >В боте</a
+              >
+            </div>
+          </article>
+        </div>
+        <div class="checksum-box">
+          <div>
+            <h3>Контрольные суммы SHA-256</h3>
+            <p>
+              Сверь хеш APK после скачивания. Файлы в Telegram-боте и на сайте
+              одинаковые.
+            </p>
+          </div>
+          <div class="checksum-list" id="checksum-list">
+            <div>
+              <span>0.10.11</span
+              ><code
+                >aa0369dc9861b20b5a00dc7ea7a490eb463ac99187a9b84ef7ac685c2acfd6a4</code
+              >
+            </div>
+            <div>
+              <span>0.11.0</span
+              ><code
+                >28bdbad97b6236f6b5187256a3eea8a9f926550e5d5f29d043655b234aa2d70e</code
+              >
+            </div>
+            <div>
+              <span>0.12.0</span
+              ><code
+                >129e6a639a7e687585ba32353fcfe2f797d50d2c088d94b925d4ccb3c95ff5a5</code
+              >
+            </div>
+            <div>
+              <span>0.15.6</span
+              ><code
+                >409d7ab03a3d0afbc974eae0c2ab3132d6728801b5084dda5a3fd310f09489d1</code
+              >
+            </div>
+            <div>
+              <span>0.26.0</span
+              ><code
+                >b3f0c94b7014de87afc40637f4a48668d9ec215a550f55fb286d85d6210489ad</code
+              >
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="install">
+        <div class="section-head">
+          <span class="section-kicker">Инструкция</span>
+          <h2>Установка и вход</h2>
+        </div>
+        <div class="steps">
+          <article class="step">
+            <span>1</span>
+            <h3>Скачай APK</h3>
+            <p>
+              Выбери нужную версию выше и скачай файл. Можно получить APK прямо
+              в Telegram-боте.
+            </p>
+          </article>
+          <article class="step">
+            <span>2</span>
+            <h3>Установи</h3>
+            <p>
+              Разреши установку из неизвестных источников, если Android
+              попросит. Установи DanyStand.
+            </p>
+          </article>
+          <article class="step">
+            <span>3</span>
+            <h3>Войди в игре</h3>
+            <p>
+              Запусти клиент, введи ник и пароль в окне DanyStand. Вход на
+              сервер выполнится автоматически.
+            </p>
+          </article>
+          <article class="step">
+            <span>4</span>
+            <h3>Играй</h3>
+            <p>
+              Выбирай режим, создавай лобби или тестируй карту в одиночном free
+              roam. Все скины уже открыты.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section section-telegram" id="telegram">
+        <div class="telegram-card">
+          <div>
+            <span class="section-kicker">Telegram</span>
+            <h2>Бот и канал DanyStand</h2>
+            <p>
+              В боте <strong>@DanyStandBot</strong> можно получить APK нужной
+              версии, посмотреть список клиентов и ссылки. Новости и обновления
+              публикуются в Telegram-канале DanyStand.
+            </p>
+            <div class="telegram-actions">
+              <a
+                class="btn btn-primary"
+                href="https://t.me/DanyStandBot"
+                target="_blank"
+                rel="noopener"
+                >Открыть @DanyStandBot</a
+              >
+              <a
+                class="btn btn-ghost"
+                href="https://t.me/+rnLuHG0dJ-gxZWEy"
+                target="_blank"
+                rel="noopener"
+                >Вступить в канал</a
+              >
+            </div>
+          </div>
+          <div class="telegram-side">
+            <div class="tg-row"><span>Бот</span><code>@DanyStandBot</code></div>
+            <div class="tg-row"><span>Канал</span><code>DanyStand</code></div>
+            <div class="tg-row">
+              <span>Сервер</span><code>185.105.117.230</code>
+            </div>
+            <div class="tg-row"><span>Порт RPC</span><code>2222/TCP</code></div>
+            <div class="tg-row"><span>Photon</span><code>5055/UDP</code></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-brand">
+        <span class="brand-mark" aria-hidden="true">DS</span
+        ><span>DanyStand</span>
+      </div>
+      <p>Приватный сервер Standoff 2 · 0.10.11–0.26.0</p>
+      <p>
+        <a
+          href="https://github.com/DanyaVoredom/DanyStand"
+          target="_blank"
+          rel="noopener"
+          >GitHub</a
+        >
+        ·
+        <a href="https://t.me/DanyStandBot" target="_blank" rel="noopener"
+          >Telegram</a
+        >
+      </p>
+    </footer>
+    <script src="/app.js"></script>
+  </body>
+</html>
