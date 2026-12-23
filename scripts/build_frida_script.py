@@ -30,6 +30,7 @@ def render_cfg(cfg):
         "boltManagerInstance",
         "boltPlayerApiInstance",
         "accountClick",
+        "getLastSignInAccount",
         "unityFrameAddr",
         "boltUnityInit",
         "googleSignIn",

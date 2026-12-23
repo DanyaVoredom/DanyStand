@@ -21,6 +21,7 @@ SYMBOLS = {
     "unityFrameAddr": "Axlebolt.Bolt.Unity.BoltUnityBridge$$Update",
     "boltUnityInit": "Axlebolt.Bolt.Unity.BoltUnityApi$$Init",
     "googleSignIn": "Axlebolt.Standoff.Main.Account.GoogleCredentialProvider$$SignIn",
+    "getLastSignInAccount": "Axlebolt.Standoff.Main.Account.AccountManager$$GetLastSignInAccount",
 }
 
 BOTS_VERSIONS = {"0.11.0"}
@@ -44,6 +45,7 @@ FULL_CFGS = {
         "boltUnityInit": 0x2E06128,
         "googleSignIn": 0x231E970,
         "accountClick": 0x231CFCC,
+        "getLastSignInAccount": 0x231C3E4,
         "accountClickSymbol": "Axlebolt.Standoff.Main.Account.AccountManager$$<Init>b__14_4",
         "accountManagerOffset": 0x20,
         "ticketOffset": 0xB0,

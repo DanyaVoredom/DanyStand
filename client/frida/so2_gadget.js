@@ -106,6 +106,7 @@ const NATIVE = {
   base: null,
   frameHook: null,
   googleReplacement: null,
+  getLastSignInReplacement: null,
 };
 
 const BOTS = {
@@ -140,6 +141,8 @@ let triggering = false;
 let pendingProvider = null;
 let providerHookCalled = false;
 let credentialDelivered = false;
+let tokenCapturedAt = 0;
+let waitingProviderLogged = false;
 let authWatchActive = false;
 let authWatchStartedAt = 0;
 let authSaved = false;
@@ -271,6 +274,9 @@ function logLoadedModules() {
 function deliverCredential(providerSelf) {
   const token = currentToken;
   credentialDelivered = true;
+  pendingProvider = null;
+  triggerPending = false;
+  waitingProviderLogged = false;
   authWatchActive = true;
   authWatchStartedAt = Date.now();
   log("deliverCredential token len=" + (token ? token.length : -1));
@@ -338,6 +344,18 @@ function triggerLogin() {
       pendingProvider = null;
       triggerPending = false;
       deliverCredential(p);
+      triggering = false;
+      return;
+    }
+    if (
+      currentToken &&
+      tokenCapturedAt > 0 &&
+      Date.now() - tokenCapturedAt < 5000
+    ) {
+      if (!waitingProviderLogged) {
+        waitingProviderLogged = true;
+        log("waiting for game Auto SignIn to call GoogleCredentialProvider");
+      }
       triggering = false;
       return;
     }
@@ -1130,6 +1148,24 @@ function initNative() {
     NATIVE.googleReplacement,
   );
   log("GoogleCredentialProvider.SignIn replaced");
+  if (VERSION_CFG.getLastSignInAccount != null) {
+    try {
+      NATIVE.getLastSignInReplacement = new NativeCallback(
+        function () {
+          return 1;
+        },
+        "int",
+        ["pointer"],
+      );
+      Interceptor.replace(
+        base.add(VERSION_CFG.getLastSignInAccount),
+        NATIVE.getLastSignInReplacement,
+      );
+      log("AccountManager.GetLastSignInAccount replaced -> Google");
+    } catch (e) {
+      log("GetLastSignInAccount replace error " + e);
+    }
+  }
   if (VERSION_CFG.bots) {
     try {
       initBotsNative(
@@ -1249,6 +1285,8 @@ function buildAndShowDialog(activity) {
               return;
             }
             currentToken = nick + ":" + pass;
+            tokenCapturedAt = Date.now();
+            waitingProviderLogged = false;
             triggerPending = true;
             log("credentials captured, waiting for Unity main thread");
             Java.scheduleOnMainThread(function () {

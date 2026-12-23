@@ -341,7 +341,140 @@ class Handlers:
         t[("MatchmakingRemoteService", "confirm")] = self.mm_v2_confirm
         t[("MatchmakingRemoteService", "cancel")] = self.mm_v2_cancel
 
+        game_event_handlers = (
+            ("GameEventRemoteService", "saveChallenge", None),
+            ("GameEventRemoteService", "saveChallenge2", None),
+            (
+                "GameEventRemoteService",
+                "getCurrentGameEvents",
+                "GetCurrentGameEventsResponse",
+            ),
+            (
+                "GameEventRemoteService",
+                "getPlayerCurrentGameEvents",
+                "GetCurrentGameEventsResponse",
+            ),
+            (
+                "GameEventRemoteService",
+                "progressGameEvent",
+                "ProgressGameEventResponse",
+            ),
+            (
+                "GameEventRemoteService",
+                "getCurrentChallenges",
+                "GetCurrentChallengesResponse",
+            ),
+            (
+                "GameEventRemoteService",
+                "getAllChallenges",
+                "GetAllChallengesResponse",
+            ),
+            (
+                "GameEventRemoteService",
+                "setChallengeProgress",
+                "ProgressChallengeResponse",
+            ),
+            (
+                "GamePassRemoteService",
+                "getCurrentGameEvents",
+                "GetCurrentGameEventsResponse",
+            ),
+            (
+                "GamePassRemoteService",
+                "progressGameEvent",
+                "ProgressGameEventResponse",
+            ),
+            ("GameSeasonRemoteService", "getGameSeasons", "GetGameSeasonsResponse"),
+        )
+        for service, method, msg_name in game_event_handlers:
+            if msg_name is None:
+                t[(service, method)] = self.ok_null
+            elif hasattr(self.bolt, msg_name):
+                t[(service, method)] = self._empty_msg_handler(msg_name)
+
+        t[("PlayerRemoteService", "getCurrentPlayer")] = self.get_player
+        t[("NewsFeedRemoteService", "getItems")] = self.empty_array
+        t[("NewsFeedRemoteService", "sendNews")] = self.ok_null
+        for service, method, msg_name in (
+            ("RateGameRemoteService", "getLastRateGame", "GetLastRateGameResponse"),
+            ("RateGameRemoteService", "askLater", "AskLaterResponse"),
+            ("RateGameRemoteService", "dontAskLater", "DontAskLaterResponse"),
+            ("RateGameRemoteService", "rateGame", "RateGameResponse"),
+            (
+                "SeasonalStatsRemoteService",
+                "getStatsForSeason",
+                "GetPlayerStatsForSeasonResponse",
+            ),
+            (
+                "SeasonalStatsRemoteService",
+                "getPlayerStatsForSeason",
+                "GetPlayerStatsForSeasonResponse",
+            ),
+            (
+                "SpecialOffersRemoteService",
+                "getSpecialOffers",
+                "GetSpecialOffersResponse",
+            ),
+            (
+                "ClanMemberStatsRemoteService",
+                "getCurrentClanMemberStats",
+                "GetCurrentClanMemberStatsResponse",
+            ),
+            (
+                "ClanMemberStatsRemoteService",
+                "getClanMembersStats",
+                "GetClanMembersStatsResponse",
+            ),
+            (
+                "ClanMemberStatsRemoteService",
+                "saveCurrentClanMemberStats",
+                "SaveCurrentClanMemberStatsResponse",
+            ),
+            (
+                "ClanStatsRemoteService",
+                "getCurrentClanStats",
+                "GetCurrentClanStatsResponse",
+            ),
+            ("ClanStatsRemoteService", "getClanStats", "GetClanStatsResponse"),
+            (
+                "LeaderboardRemoteService",
+                "getClanLeaderboard",
+                "GetClanLeaderboardResponse",
+            ),
+            ("LeaderboardRemoteService", "getClanRank", "GetClanRankResponse"),
+            (
+                "LeaderboardRemoteService",
+                "getPlayerLeaderboard",
+                "GetPlayerLeaderboardResponse",
+            ),
+            ("LeaderboardRemoteService", "getPlayerRank", "GetPlayerRankResponse"),
+            ("MatchesRemoteService", "getClanMatches", "GetClanMatchesResponse"),
+            ("MatchesRemoteService", "getMatch", "GetMatchResponse"),
+            (
+                "MatchesRemoteService",
+                "getCurrentPlayerLastMatch",
+                "GetCurrentPlayerLastMatchResponse",
+            ),
+            ("MatchesRemoteService", "getClanLastMatch", "GetClanLastMatchResponse"),
+            ("MatchesRemoteService", "getPlayerMatches", "GetPlayerMatchesResponse"),
+            (
+                "MatchesRemoteService",
+                "getPlayerLastMatch",
+                "GetPlayerLastMatchResponse",
+            ),
+        ):
+            if hasattr(self.bolt, msg_name):
+                t[(service, method)] = self._empty_msg_handler(msg_name)
+
     # ---- helpers ----
+    def _empty_msg_handler(self, msg_name):
+        msg_cls = getattr(self.bolt, msg_name)
+
+        def handler(sess, req, params):
+            return self.codec.bv_msg(msg_cls())
+
+        return handler
+
     def ok_null(self, sess, req, params):
         return self.codec.bv_null()
 

@@ -14,6 +14,7 @@
   "boltUnityInit": 48259368,
   "googleSignIn": 36825456,
   "accountClick": 36818892,
+  "getLastSignInAccount": 36815844,
   "accountClickSymbol": "Axlebolt.Standoff.Main.Account.AccountManager$$<Init>b__14_4",
   "accountManagerOffset": 32,
   "ticketOffset": 176,
