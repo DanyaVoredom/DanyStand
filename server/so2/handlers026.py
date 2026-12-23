@@ -398,7 +398,12 @@ class Handlers026(Handlers):
             log.warning("hello missing client RSA key")
             return self.codec.bv_null()
         resp.f_2 = "DanyStand"
-        sess.rpc026 = {"key": key, "iv": iv}
+        sess.rpc026 = {
+            "key": key,
+            "iv": iv,
+            "rsa_modulus": bytes(modulus),
+            "rsa_exponent": bytes(exponent),
+        }
         log.info("0.26 hello ok: ip=%s", sess.peer)
         return self.codec.bv_msg(resp)
 
@@ -407,6 +412,13 @@ class Handlers026(Handlers):
         token = req_msg.f_1.f_4 or "test"
         mod = bytes(req_msg.f_2.f_7)
         exp = bytes(req_msg.f_2.f_8)
+        state = getattr(sess, "rpc026", None) or {}
+        if state.get("rsa_modulus") and state.get("rsa_exponent"):
+            # TicketBinary is decrypted by the client with the private key
+            # matching the public key sent in hello; auth fields 7/8 are not
+            # that RSA key.
+            mod = state["rsa_modulus"]
+            exp = state["rsa_exponent"]
         log.info("0.26 encryptedAuth token=%r rsa=%s/%s", token, len(mod), len(exp))
         ticket_bv = self._login_token(sess, token)
         ticket = self.codec.parse_str(ticket_bv) or ""

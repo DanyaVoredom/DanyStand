@@ -6,6 +6,7 @@ import time
 import uuid
 
 from . import rpc026
+from .items_0156 import ITEMS as ITEMS_0156
 from .schema import load_schema
 from .skins import skins_for_version
 
@@ -95,6 +96,37 @@ _MISSING_SKIN_ALIASES = {
     72001: 72002,
     72005: 72002,
 }
+
+
+_EXTRA_0156_NAMES = {
+    100: "Medal Assistance Bronze",
+    101: "Medal Assistance Silver",
+    102: "Medal Assistance Gold",
+    103: "Medal Assistance Platinum",
+    104: "Medal Assistance Brilliant",
+    305: "Scorpion Case",
+    405: "Scorpion Box",
+    501: "Gift New Year 2019",
+    601: "2 Years Event Gold Pass",
+    602: "New Year Madness 2020 Gold Pass",
+    603: "Project Z9 Gold Pass",
+    604: "Revival Gold Pass",
+    605: "New Year 2021 Gold Pass",
+    606: "Four Year Gold Pass",
+    701: "Halloween 2019 Stickers Pack",
+    702: "Rainbow Stickers Pack",
+    801: "500 XP",
+    802: "1000 XP",
+    901: "Halloween 2020 Charms Pack",
+}
+
+
+def _extra_0156_items():
+    """All InventoryId entries from 0.15.6 enum, with readable names for key items."""
+    return [
+        (def_id, _EXTRA_0156_NAMES.get(def_id, name))
+        for def_id, name in ITEMS_0156
+    ]
 
 
 class Handlers:
@@ -1023,13 +1055,29 @@ class Handlers:
         )
 
     def _game_settings_list(self):
-        return [
+        settings = [
             self._setting_string("regions", self._regions_json()),
             self._setting_string(
                 "ranked_client_matchmaking_config", self._matchmaking_config_json()
             ),
             self._setting_int("global_chat_rooms_count", 1),
         ]
+        if self.version == "0.10.11":
+            # EventProfileManager.OnInit reads these via
+            # BoltSettingsService.GetSetting and calls Single.Parse directly;
+            # missing values return null and throw MainInitError.
+            settings.extend(
+                [
+                    self._setting_string("event_2years_capture_the_flag_k", "1.0"),
+                    self._setting_string("event_2years_sniper_duel_k", "1.0"),
+                    self._setting_string("event_2years_rampage_k", "1.0"),
+                    self._setting_string(
+                        "event_2years_end_date_android",
+                        str(int(time.time()) + 30 * 86400),
+                    ),
+                ]
+            )
+        return settings
 
     def get_game_settings(self, sess, req, params):
         return self.codec.bv_msg_array(self._game_settings_list())
@@ -1194,6 +1242,25 @@ class Handlers:
             defs.append(
                 self._make_item_def(def_id, name, 7, rarity=value, can_be_traded=False)
             )
+        if self.version == "0.15.6":
+            existing = {int(d.id) for d in defs}
+            for def_id, name in _extra_0156_items():
+                if def_id in existing:
+                    continue
+                if def_id == 305:
+                    defs.append(
+                        self._make_item_def(
+                            def_id, name, 2, buy_currency_id=102, buy_value=100
+                        )
+                    )
+                elif def_id == 405:
+                    defs.append(
+                        self._make_item_def(
+                            def_id, name, 2, buy_currency_id=101, buy_value=100
+                        )
+                    )
+                else:
+                    defs.append(self._make_item_def(def_id, name, 2))
         return defs
 
     def get_item_definitions(self, sess, req, params):
