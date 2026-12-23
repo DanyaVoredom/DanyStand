@@ -20,6 +20,7 @@ APK_REDIRECT_BASE = os.environ.get("DS_APK_REDIRECT_BASE", "").strip()
 EXTRA_TYPES = {
     ".apk": "application/vnd.android.package-archive",
     ".svg": "image/svg+xml",
+    ".webmanifest": "application/manifest+json",
     ".css": "text/css; charset=utf-8",
     ".js": "application/javascript; charset=utf-8",
     ".html": "text/html; charset=utf-8",
@@ -42,7 +43,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
     def end_headers(self):
         path = self.translate_path(self.path)
-        if path.endswith(".apk"):
+        if path.endswith((".apk", ".png", ".jpg", ".svg", ".webmanifest")):
             self.send_header("Cache-Control", "public, max-age=86400")
         elif path.endswith((".html", ".css", ".js")):
             self.send_header("Cache-Control", "no-cache")

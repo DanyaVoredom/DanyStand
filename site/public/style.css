@@ -90,15 +90,10 @@ code {
   gap: 12px;
 }
 .brand-mark {
-  display: grid;
-  place-items: center;
+  display: block;
   width: 40px;
   height: 40px;
-  border-radius: 12px;
-  background: linear-gradient(135deg, var(--accent), #b32b05);
-  color: #fff;
-  font-weight: 900;
-  letter-spacing: -0.04em;
+  flex: none;
 }
 .brand-text {
   font-weight: 900;
@@ -314,11 +309,14 @@ code {
   display: grid;
   place-items: center;
   border-radius: 12px;
-  background: rgba(255, 90, 31, 0.12);
-  color: var(--accent-2);
-  font-weight: 900;
-  font-size: 13px;
-  letter-spacing: 0.04em;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #e6edf5;
+}
+.feature-icon svg {
+  display: block;
+  width: 22px;
+  height: 22px;
 }
 .feature-card h3 {
   margin: 16px 0 8px;
@@ -560,8 +558,6 @@ code {
 .site-footer .brand-mark {
   width: 28px;
   height: 28px;
-  border-radius: 8px;
-  font-size: 11px;
 }
 .site-footer a {
   color: #cbd5e1;

@@ -109,16 +109,16 @@ class Bot:
             rows.append(
                 [
                     {
-                        "text": "📱 APK %s" % v,
+                        "text": "APK %s" % v,
                         "callback_data": "apk:%s" % v,
                     }
                 ]
             )
         links = []
         if self.cfg.get("site_url"):
-            links.append({"text": "🌐 Сайт", "url": self.cfg["site_url"]})
+            links.append({"text": "Сайт", "url": self.cfg["site_url"]})
         if self.cfg.get("channel_invite"):
-            links.append({"text": "📣 Канал", "url": self.cfg["channel_invite"]})
+            links.append({"text": "Канал", "url": self.cfg["channel_invite"]})
         if links:
             rows.append(links)
         return rows
