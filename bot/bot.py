@@ -284,6 +284,21 @@ class Bot:
                     ]
                 },
             )
+            site_url = (self.cfg.get("site_url") or "").strip()
+            if site_url.startswith("https://"):
+                try:
+                    self.api(
+                        "setChatMenuButton",
+                        {
+                            "menu_button": {
+                                "type": "web_app",
+                                "text": "DanyStand",
+                                "web_app": {"url": site_url},
+                            }
+                        },
+                    )
+                except Exception as e:
+                    log("menu button warning: %r" % (e,))
             me = self.api("getMe")
             log("bot started @%s id=%s" % (me.get("username"), me.get("id")))
         except Exception as e:
