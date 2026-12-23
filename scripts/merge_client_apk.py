@@ -16,7 +16,7 @@ import zipfile
 sys.path.insert(
     0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tools")
 )
-from patch_client import patch_metadata  # noqa: E402
+from patch_client import patch_metadata, patch_metadata_replace  # noqa: E402
 
 DEX_RE = re.compile(r"^classes\d*\.dex$")
 REPLACED_EXACT = {"AndroidManifest.xml", "resources.arsc"}
@@ -49,6 +49,13 @@ def main():
         default="",
         help="comma-separated host literals to replace (default: 0.11 ams list)",
     )
+    ap.add_argument(
+        "--replace",
+        action="append",
+        default=[],
+        metavar="OLD=NEW",
+        help="additional exact metadata string literal replacement (repeatable)",
+    )
     args = ap.parse_args()
 
     tmp = args.out + ".tmp"
@@ -70,6 +77,14 @@ def main():
                 before = len(data)
                 domains = [d for d in args.domains.split(",") if d] or None
                 data = patch_metadata(data, args.host, domains)
+                for spec in args.replace:
+                    if "=" not in spec:
+                        raise SystemExit(
+                            f"bad --replace value (expected OLD=NEW): {spec!r}"
+                        )
+                    old, new = spec.split("=", 1)
+                    data = patch_metadata_replace(data, old, new)
+                    print(f"replaced metadata literal {old!r} -> {new!r}")
                 print(f"patched metadata host -> {args.host} ({before} bytes)")
             write_entry(zw, name, data, info)
             counts["orig"] += 1

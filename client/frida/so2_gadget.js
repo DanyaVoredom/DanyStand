@@ -143,6 +143,7 @@ let providerHookCalled = false;
 let credentialDelivered = false;
 let tokenCapturedAt = 0;
 let waitingProviderLogged = false;
+let boltUnityInitSeen = false;
 let authWatchActive = false;
 let authWatchStartedAt = 0;
 let authSaved = false;
@@ -205,6 +206,7 @@ let lastLoggedDns = null;
 
 function forceServerHost(reason) {
   try {
+    if (VERSION_CFG.version === "0.26.0" && !boltUnityInitSeen) return false;
     if (!NATIVE.boltPlayerApiInstance || !NATIVE.stringNew) return false;
     if (VERSION_CFG.dnsOffset == null || VERSION_CFG.ipOffset == null)
       return false;
@@ -356,6 +358,12 @@ function triggerLogin() {
         waitingProviderLogged = true;
         log("waiting for game Auto SignIn to call GoogleCredentialProvider");
       }
+      triggering = false;
+      return;
+    }
+    if (VERSION_CFG.version === "0.26.0") {
+      // 0.26 AccountManager is initialized later in the welcome flow; the
+      // GetLastSignInAccount hook makes the game call the provider itself.
       triggering = false;
       return;
     }
@@ -1102,6 +1110,7 @@ function initNative() {
   try {
     Interceptor.attach(base.add(VERSION_CFG.boltUnityInit), {
       onLeave: function () {
+        boltUnityInitSeen = true;
         forceServerHost("BoltUnityApi.Init");
       },
     });
@@ -1112,6 +1121,7 @@ function initNative() {
     try {
       Interceptor.attach(base.add(VERSION_CFG.boltSetIp), {
         onLeave: function () {
+          boltUnityInitSeen = true;
           forceServerHost("SetBoltIp");
         },
       });
@@ -1123,6 +1133,7 @@ function initNative() {
   NATIVE.googleReplacement = new NativeCallback(
     function (self, callback) {
       providerHookCalled = true;
+      boltUnityInitSeen = true;
       if (fallbackTimer !== null) {
         clearTimeout(fallbackTimer);
         fallbackTimer = null;
@@ -1326,6 +1337,23 @@ function onActivityFound(activity) {
     return;
   }
   log("activity found, showing dialog in 6s");
+  if (VERSION_CFG.version === "0.26.0") {
+    let waited = 0;
+    const waitTimer = setInterval(function () {
+      waited += 500;
+      if (boltUnityInitSeen || waited >= 20000) {
+        clearInterval(waitTimer);
+        log("0.26 dialog timer fired (initSeen=" + boltUnityInitSeen + ")");
+        setTimeout(function () {
+          log("dialog timer fired");
+          Java.perform(function () {
+            buildAndShowDialog(activity);
+          });
+        }, 1000);
+      }
+    }, 500);
+    return;
+  }
   setTimeout(function () {
     log("dialog timer fired");
     Java.perform(function () {

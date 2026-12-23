@@ -5,10 +5,26 @@ import logging
 import time
 import uuid
 
+from . import rpc026
 from .schema import load_schema
 from .skins import skins_for_version
 
 log = logging.getLogger("so2.handlers")
+
+# 0.15.6 marks these RpcAttribute methods as encrypted. The same fixed
+# AES-128-CBC key/IV baked into the client is used for every request/response
+# BinaryValue; there is no hello/session key in 0.15.6.
+ENCRYPTED_METHODS_0156 = frozenset(
+    {
+        ("TestAuthRemoteService", "encryptedAuth"),
+        ("GoogleAuthRemoteService", "encryptedAuth"),
+        ("FacebookAuthRemoteService", "encryptedAuth"),
+        ("GameCenterAuthRemoteService", "encryptedAuth"),
+        ("HuaweiAuthRemoteService", "encryptedAuth"),
+        ("AppleIdAuthRemoteService", "encryptedAuth"),
+        ("GameSettingsRemoteService", "getGameSettingsEncrypted"),
+    }
+)
 
 # Names of stats known to the 0.11.0 client (kept close to the 0.12 reference server).
 _BASE_STATS = [
@@ -2918,6 +2934,25 @@ class Handlers:
     def mm_v2_cancel(self, sess, req, params):
         return self.codec.bv_null()
 
+    def _crypt_bv_0156(self, bv, decrypt):
+        out = self.rpc.BinaryValue()
+        out.isNull = bv.isNull
+        if bv.one:
+            out.one = (
+                rpc026.aes_cbc_decrypt(rpc026.INITIAL_KEY, rpc026.INITIAL_IV, bv.one)
+                if decrypt
+                else rpc026.aes_cbc_encrypt(
+                    rpc026.INITIAL_KEY, rpc026.INITIAL_IV, bv.one
+                )
+            )
+        for part in bv.array:
+            out.array.append(
+                rpc026.aes_cbc_decrypt(rpc026.INITIAL_KEY, rpc026.INITIAL_IV, part)
+                if decrypt
+                else rpc026.aes_cbc_encrypt(rpc026.INITIAL_KEY, rpc026.INITIAL_IV, part)
+            )
+        return out
+
     # ---- dispatch ----
     def dispatch(self, sess, req):
         key = (req.serviceName, req.methodName)
@@ -2930,11 +2965,25 @@ class Handlers:
                 [p.one[:24].hex() for p in req.params],
             )
             return self.codec.bv_null()
+        params = list(req.params)
+        encrypted = self.version == "0.15.6" and key in ENCRYPTED_METHODS_0156
+        if encrypted:
+            try:
+                params = [self._crypt_bv_0156(p, True) for p in params]
+            except Exception:
+                log.exception("decrypt failed for %s.%s", *key)
+                return self.codec.bv_null()
         try:
-            ret = fn(sess, req, list(req.params))
+            ret = fn(sess, req, params)
         except Exception:
             log.exception("handler error for %s.%s", req.serviceName, req.methodName)
             raise
         if ret is None:
             ret = self.codec.bv_null()
+        if encrypted and not ret.isNull:
+            try:
+                ret = self._crypt_bv_0156(ret, False)
+            except Exception:
+                log.exception("encrypt failed for %s.%s", *key)
+                return self.codec.bv_null()
         return ret

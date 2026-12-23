@@ -51,6 +51,41 @@ def patch_metadata(data: bytes, host: str, domains=None) -> bytes:
     return bytes(b)
 
 
+def patch_metadata_replace(data: bytes, old: str, new: str) -> bytes:
+    """Rewrite exact string literals in global-metadata.dat in place.
+
+    The replacement must not be longer than the original literal because the
+    literal data area is fixed-size; remaining bytes are NUL padded.
+    """
+    old_b = old.encode("utf-8")
+    new_b = new.encode("utf-8")
+    if len(new_b) > len(old_b):
+        raise SystemExit(f"replacement too long ({len(new_b)} > {len(old_b)}): {new!r}")
+    if len(data) < 0x100 or struct.unpack_from("<I", data, 0)[0] != 0xFAB11BAF:
+        raise SystemExit("not an IL2CPP global-metadata.dat")
+    lit_off, lit_size, lit_data_off, lit_data_size = struct.unpack_from(
+        "<IIII", data, 8
+    )
+    count = lit_size // 8
+    b = bytearray(data)
+    patched = 0
+    for i in range(count):
+        length, data_index = struct.unpack_from("<Ii", b, lit_off + i * 8)
+        if length != len(old_b):
+            continue
+        start = lit_data_off + data_index
+        if start + length > len(b):
+            continue
+        if bytes(b[start : start + length]) != old_b:
+            continue
+        b[start : start + length] = new_b + b"\x00" * (length - len(new_b))
+        struct.pack_into("<I", b, lit_off + i * 8, len(new_b))
+        patched += 1
+    if not patched:
+        raise SystemExit(f"literal not found in metadata: {old!r}")
+    return bytes(b)
+
+
 def repack(apk_in: str, apk_out: str, metadata: bytes):
     tmp = apk_out + ".tmp"
     with zipfile.ZipFile(apk_in, "r") as zin, zipfile.ZipFile(tmp, "w") as zout:
