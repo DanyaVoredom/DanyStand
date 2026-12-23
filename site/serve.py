@@ -93,6 +93,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             return False
         host, _, port_s = APK_UPSTREAM.partition(":")
         port = int(port_s or "80")
+        upstream_path = clean[len("/apk") :] or "/"
         conn = None
         try:
             conn = http.client.HTTPConnection(host, port, timeout=30)
@@ -100,9 +101,9 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             if self.headers.get("Range"):
                 headers["Range"] = self.headers["Range"]
             if head_only:
-                conn.request("HEAD", clean, headers=headers)
+                conn.request("HEAD", upstream_path, headers=headers)
             else:
-                conn.request("GET", clean, headers=headers)
+                conn.request("GET", upstream_path, headers=headers)
             resp = conn.getresponse()
             if resp.status >= 400:
                 self.send_error(resp.status)
