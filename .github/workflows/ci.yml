@@ -1,0 +1,121 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Python dependencies
+        run: python3 -m pip install "protobuf>=7.35.1"
+      - name: Compile Python sources
+        run: python3 -m compileall -q server bot scripts site tools/*.py
+      - name: Smoke import
+        run: |
+          python3 - <<'PY'
+          import sys
+          sys.path.insert(0, "server")
+          import proto_gen.axlebolt_rpc_pb2  # noqa: F401
+          import proto_gen.axlebolt_bolt_pb2  # noqa: F401
+          from so2 import codec, items_0156, schema, skins
+          assert len(skins.SKINS) == 164
+          assert len(items_0156.ITEMS) > 500
+          print("python smoke ok")
+          PY
+
+  frida-bundle:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install bundler dependencies
+        run: |
+          BUILD_DIR="$RUNNER_TEMP/frida-build"
+          mkdir -p "$BUILD_DIR"
+          cat > "$BUILD_DIR/package.json" <<'JSON'
+          {
+            "name": "frida-build",
+            "private": true,
+            "type": "commonjs",
+            "dependencies": {
+              "buffer": "6.0.3",
+              "esbuild": "0.28.2",
+              "frida-java-bridge": "7.1.0"
+            }
+          }
+          JSON
+          (cd "$BUILD_DIR" && npm install --no-audit --no-fund --silent)
+      - name: Build gadget bundles
+        run: |
+          BUILD_DIR="$RUNNER_TEMP/frida-build"
+          for item in "0.10.11:com.danystand.v0_10_11" "0.11.0:com.danystand.v0_11_0" "0.12.0:com.danystand.v0_12_0"; do
+            ver="${item%%:*}"
+            pkg="${item#*:}"
+            out="$RUNNER_TEMP/gadget-$ver.js"
+            python3 scripts/build_frida_script.py --package "$pkg" \
+              --config "client/frida/configs/$ver.json" \
+              --build-dir "$BUILD_DIR" --out "$out"
+            test "$(wc -c < "$out")" -gt 400000
+          done
+          ls -lh "$RUNNER_TEMP"/gadget-*.js
+
+  public-files:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check public texts and site assets
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          import re
+          import subprocess
+
+          badchars = "\u2013\u2014\u00b7\u201c\u201d\u00ab\u00bb\u2026"
+          bad = []
+          for name in subprocess.check_output(["git", "ls-files"], text=True).splitlines():
+              p = pathlib.Path(name)
+              if not p.is_file():
+                  continue
+              try:
+                  text = p.read_text(encoding="utf-8")
+              except UnicodeDecodeError:
+                  continue
+              if any(ch in text for ch in badchars):
+                  bad.append(name)
+          assert not bad, f"typographic characters in: {bad}"
+
+          public = ["README.md", "bot/bot.py"]
+          suffix = {".html", ".css", ".js", ".txt", ".xml", ".webmanifest", ".svg"}
+          public += [
+              str(p)
+              for p in pathlib.Path("site/public").rglob("*")
+              if p.is_file() and p.suffix in suffix
+          ]
+          forbidden = ["185.105.117.230", "2222", "5055", "чит", "cheat", "0.15.6", "0.26.0"]
+          for name in public:
+              text = pathlib.Path(name).read_text(encoding="utf-8", errors="ignore").lower()
+              hits = [kw for kw in forbidden if kw.lower() in text]
+              assert not hits, f"{name}: {hits}"
+
+          index = pathlib.Path("site/public/index.html").read_text(encoding="utf-8")
+          refs = set(re.findall(r'(?:href|src)="(/[^"#?]+)"', index))
+          for ref in sorted(refs):
+              if ref == "/":
+                  continue
+              target = pathlib.Path("site/public") / ref.lstrip("/")
+              assert target.is_file(), f"missing site asset: {ref}"
+          print("public checks ok")
+          PY
