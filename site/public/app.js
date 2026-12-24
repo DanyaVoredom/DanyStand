@@ -8,7 +8,7 @@
         try {
           await navigator.clipboard.writeText(code.textContent.trim());
           const old = code.style.color;
-          code.style.color = "#36e27b";
+          code.style.color = "#f2f2f2";
           setTimeout(() => {
             code.style.color = old;
           }, 700);

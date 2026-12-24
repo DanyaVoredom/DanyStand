@@ -1,16 +1,16 @@
 :root {
-  --bg: #080b10;
-  --bg-2: #0e131b;
-  --panel: #111923;
-  --panel-2: #141f2b;
+  --bg: #090909;
+  --bg-2: #111111;
+  --panel: #141414;
+  --panel-2: #1a1a1a;
   --line: rgba(255, 255, 255, 0.08);
   --line-strong: rgba(255, 255, 255, 0.16);
-  --text: #edf2f7;
-  --muted: #8b99aa;
-  --accent: #ff5a1f;
-  --accent-2: #ffb11a;
-  --ok: #36e27b;
-  --blue: #59a7ff;
+  --text: #f2f2f2;
+  --muted: #9c9c9c;
+  --accent: #f2f2f2;
+  --accent-2: #d4d4d4;
+  --ok: #d4d4d4;
+  --blue: #a1a1a1;
   --radius: 18px;
 }
 
@@ -52,12 +52,12 @@ code {
   background:
     radial-gradient(
       900px 480px at 82% 8%,
-      rgba(255, 90, 31, 0.16),
+      rgba(255, 255, 255, 0.06),
       transparent 60%
     ),
     radial-gradient(
       700px 420px at 8% 42%,
-      rgba(89, 167, 255, 0.1),
+      rgba(255, 255, 255, 0.035),
       transparent 60%
     ),
     linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
@@ -80,7 +80,7 @@ code {
   align-items: center;
   gap: 28px;
   padding: 14px clamp(18px, 5vw, 64px);
-  background: rgba(8, 11, 16, 0.78);
+  background: rgba(9, 9, 9, 0.82);
   backdrop-filter: blur(14px);
   border-bottom: 1px solid var(--line);
 }
@@ -138,12 +138,12 @@ code {
   transform: translateY(-1px);
 }
 .btn-primary {
-  background: linear-gradient(135deg, var(--accent), #e6420b);
-  color: #fff;
-  box-shadow: 0 12px 28px rgba(255, 90, 31, 0.25);
+  background: #f2f2f2;
+  color: #090909;
+  box-shadow: 0 12px 28px rgba(255, 255, 255, 0.1);
 }
 .btn-primary:hover {
-  box-shadow: 0 16px 34px rgba(255, 90, 31, 0.35);
+  box-shadow: 0 16px 34px rgba(255, 255, 255, 0.18);
 }
 .btn-ghost {
   background: rgba(255, 255, 255, 0.04);
@@ -184,7 +184,7 @@ code {
   height: 520px;
   right: -160px;
   top: 10px;
-  background: radial-gradient(circle, rgba(255, 90, 31, 0.2), transparent 66%);
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.08), transparent 66%);
   filter: blur(10px);
   pointer-events: none;
 }
@@ -193,9 +193,9 @@ code {
   align-items: center;
   gap: 10px;
   padding: 8px 14px;
-  border: 1px solid rgba(54, 226, 123, 0.25);
-  background: rgba(54, 226, 123, 0.08);
-  color: #b9f7d0;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.06);
+  color: #d4d4d4;
   border-radius: 999px;
   font-size: 13px;
   font-weight: 700;
@@ -206,7 +206,7 @@ code {
   height: 8px;
   border-radius: 50%;
   background: var(--ok);
-  box-shadow: 0 0 0 4px rgba(54, 226, 123, 0.15);
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.12);
 }
 .hero h1 {
   margin: 22px 0 20px;
@@ -222,7 +222,7 @@ code {
 .hero-lead {
   max-width: 700px;
   margin: 0 0 30px;
-  color: #b3bed0;
+  color: #b4b4b4;
   font-size: clamp(16px, 2vw, 19px);
 }
 .hero-lead strong {
@@ -243,7 +243,7 @@ code {
 }
 .hero-stats div {
   padding: 16px 18px;
-  background: rgba(17, 25, 35, 0.72);
+  background: rgba(20, 20, 20, 0.72);
   border: 1px solid var(--line);
   border-radius: 16px;
 }
@@ -297,8 +297,8 @@ code {
   padding: 24px;
   background: linear-gradient(
     180deg,
-    rgba(20, 31, 43, 0.9),
-    rgba(17, 25, 35, 0.75)
+    rgba(24, 24, 24, 0.9),
+    rgba(20, 20, 20, 0.75)
   );
   border: 1px solid var(--line);
   border-radius: var(--radius);
@@ -311,7 +311,7 @@ code {
   border-radius: 12px;
   background: rgba(255, 255, 255, 0.05);
   border: 1px solid rgba(255, 255, 255, 0.12);
-  color: #e6edf5;
+  color: #e8e8e8;
 }
 .feature-icon svg {
   display: block;
@@ -337,7 +337,7 @@ code {
   display: flex;
   flex-direction: column;
   padding: 24px;
-  background: rgba(17, 25, 35, 0.88);
+  background: rgba(20, 20, 20, 0.88);
   border: 1px solid var(--line);
   border-radius: var(--radius);
   transition:
@@ -345,7 +345,7 @@ code {
     transform 0.15s ease;
 }
 .version-card:hover {
-  border-color: rgba(255, 90, 31, 0.4);
+  border-color: rgba(255, 255, 255, 0.3);
   transform: translateY(-2px);
 }
 .version-top h3 {
@@ -356,20 +356,20 @@ code {
   display: inline-flex;
   padding: 4px 9px;
   border-radius: 999px;
-  background: rgba(54, 226, 123, 0.12);
-  color: #93efba;
+  background: rgba(255, 255, 255, 0.08);
+  color: #d4d4d4;
   font-size: 11px;
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.08em;
 }
 .version-tag.tag-new {
-  background: rgba(255, 90, 31, 0.15);
-  color: #ffb08f;
+  background: rgba(255, 255, 255, 0.14);
+  color: #f2f2f2;
 }
 .version-tag.tag-legacy {
-  background: rgba(89, 167, 255, 0.12);
-  color: #a8ceff;
+  background: rgba(255, 255, 255, 0.04);
+  color: #b4b4b4;
 }
 .version-card > p {
   color: var(--muted);
@@ -393,7 +393,7 @@ code {
   color: var(--muted);
 }
 .version-meta code {
-  color: #cbd5e1;
+  color: #d4d4d4;
   font-size: 12px;
   overflow-wrap: anywhere;
 }
@@ -413,7 +413,7 @@ code {
   gap: 24px;
   margin-top: 24px;
   padding: 24px;
-  background: rgba(17, 25, 35, 0.7);
+  background: rgba(20, 20, 20, 0.7);
   border: 1px solid var(--line);
   border-radius: var(--radius);
 }
@@ -445,7 +445,7 @@ code {
   font-weight: 800;
 }
 .checksum-list code {
-  color: #9fb0c4;
+  color: #b4b4b4;
   font-size: 11px;
   overflow-wrap: anywhere;
 }
@@ -457,7 +457,7 @@ code {
 }
 .step {
   padding: 22px;
-  background: rgba(17, 25, 35, 0.7);
+  background: rgba(20, 20, 20, 0.7);
   border: 1px solid var(--line);
   border-radius: var(--radius);
 }
@@ -467,8 +467,8 @@ code {
   width: 34px;
   height: 34px;
   border-radius: 10px;
-  background: var(--accent);
-  color: #fff;
+  background: #f2f2f2;
+  color: #090909;
   font-weight: 900;
 }
 .step h3 {
@@ -491,10 +491,10 @@ code {
   padding: clamp(24px, 4vw, 42px);
   background: linear-gradient(
     135deg,
-    rgba(28, 48, 70, 0.75),
-    rgba(17, 25, 35, 0.85)
+    rgba(30, 30, 30, 0.8),
+    rgba(20, 20, 20, 0.88)
   );
-  border: 1px solid rgba(89, 167, 255, 0.22);
+  border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 24px;
 }
 .telegram-card h2 {
@@ -504,7 +504,7 @@ code {
   letter-spacing: -0.03em;
 }
 .telegram-card p {
-  color: #b5c2d4;
+  color: #b4b4b4;
   margin: 0 0 22px;
   max-width: 620px;
 }
@@ -532,7 +532,7 @@ code {
   color: var(--muted);
 }
 .tg-row code {
-  color: #dbe6f3;
+  color: #e4e4e4;
 }
 
 .site-footer {
@@ -560,10 +560,10 @@ code {
   height: 28px;
 }
 .site-footer a {
-  color: #cbd5e1;
+  color: #d4d4d4;
 }
 .site-footer a:hover {
-  color: var(--accent-2);
+  color: #f2f2f2;
 }
 
 @media (max-width: 980px) {
