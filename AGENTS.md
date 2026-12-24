@@ -29,6 +29,8 @@
 - GameSettings: `regions` (JSON `{"Servers":[{"Dns","Location","DisplayName","Ip","Online","Enabled"}]}`) задаёт адрес Photon (`Dns`), `ranked_client_matchmaking_config` (JSON: `SearchRange, CalibrationMathces, PlayerTTL, BanDurations, SearchRoomCreateInterval, SearchRoomSizeStep, SearchStepDelay, RequiredLevel`).
 - Photon: PUN 1.96, UDP 5055, appId-кандидат `d93f4564c41d463ed3d3cd207594ee1b`; EG UDP заголовок 12 байт, payload `[0xF3, msgType]`, Protocol16. Сервер `server/so2/photon_server.py` (Connect/Init/Auth/JoinLobby/Create/Join/JoinRandom/RaiseEvent/Properties/FindFriends/GameList). Комнату с одним игроком через 1 с после создания добивает filler-актор `DanyaStand`, иначе клиентский `WaitOtherPlayers` (3-9 с) отменяет матч; при входе реального игрока filler удаляется.
 
+- Трафик: на этом хосте (телефон в proot) запрещено расходовать мобильный трафик на загрузки/передачи/большие ssh-сессии. Тяжелые операции и передачу файлов выполнять на домашних серверах, преимущественно на `fold` (также можно j6), когда телефон не в мобильной сети.
+
 ## Команды
 
 - Прототип RPC-сервера: `cd server && python3 run.py --host 0.0.0.0 --port 2222 --photon-host <ip>`; данные в `server/data/players.json`; смоук: `python3 tools/test_rpc_client.py 127.0.0.1 2222`, `python3 tools/test_photon_client.py 127.0.0.1 5055`.
