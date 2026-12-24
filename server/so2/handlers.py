@@ -2237,18 +2237,22 @@ class Handlers:
                         pp, 0, play_in_game=self._play_in_game_msg(lobby_id)
                     )
                 )
-        msg = self.bolt.Lobby(
-            id=lob.get("id", ""),
-            ownerPlayerId=lob.get("owner_player_id", ""),
-            name=lob.get("name", ""),
-            lobbyType=int(lob.get("lobby_type", 0)),
-            joinable=bool(lob.get("joinable", True)),
-            maxMembers=int(lob.get("max_members", 5)),
-            data=dict(lob.get("data", {})),
-            members=members,
-            maxSpectators=int(lob.get("max_spectators", 0)),
-            spectators=spectators,
-        )
+        lobby_fields = self.bolt.Lobby.DESCRIPTOR.fields_by_name
+        lobby_kwargs = {
+            "id": lob.get("id", ""),
+            "ownerPlayerId": lob.get("owner_player_id", ""),
+            "name": lob.get("name", ""),
+            "lobbyType": int(lob.get("lobby_type", 0)),
+            "joinable": bool(lob.get("joinable", True)),
+            "maxMembers": int(lob.get("max_members", 5)),
+            "data": dict(lob.get("data", {})),
+            "members": members,
+        }
+        if "maxSpectators" in lobby_fields:
+            lobby_kwargs["maxSpectators"] = int(lob.get("max_spectators", 0))
+        if "spectators" in lobby_fields:
+            lobby_kwargs["spectators"] = spectators
+        msg = self.bolt.Lobby(**lobby_kwargs)
         pg = lob.get("photon_game")
         if pg:
             msg.photonGame.region = pg.get("region", "")
