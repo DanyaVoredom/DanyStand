@@ -24,12 +24,12 @@ python3 -m grpc_tools.protoc -I server/proto --python_out=server/proto_gen \
   server/proto/axlebolt_rpc.proto server/proto/axlebolt_bolt.proto
 
 # запуск сервера
-cd server && python3 run.py --host 0.0.0.0 --port 2222 \
-  --photon-host 127.0.0.1 --photon-bind 0.0.0.0 --photon-port 5055
+cd server && python3 run.py --host 0.0.0.0 --port <rpc-port> \
+  --photon-host 127.0.0.1 --photon-bind 0.0.0.0 --photon-port <photon-port>
 
 # смоук-тест в другом терминале
-python3 tools/test_rpc_client.py 127.0.0.1 2222
-python3 tools/test_photon_client.py 127.0.0.1 5055
+python3 tools/test_rpc_client.py 127.0.0.1 <rpc-port>
+python3 tools/test_photon_client.py 127.0.0.1 <photon-port>
 
 # деплой на VPS (vpsru, /opt/danystand, systemd danystand.service)
 python3 scripts/deploy_vps.py --public-ip <public-ip>
