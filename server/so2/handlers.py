@@ -1089,11 +1089,15 @@ class Handlers:
     # ---- stats ----
     def _stats_msg(self, p):
         stored = p.get("stats", {})
+        names = DEFAULT_STAT_NAMES
+        if self.version == "0.10.11":
+            # Event2YearsController.Init looks up the event stat by API name.
+            names = DEFAULT_STAT_NAMES + ["event_2years_score"]
         stats = [
             self.bolt.PlayerStat(
                 name=n, intValue=int(stored.get(n, 0)), type=self.bolt.StatDefType_Int
             )
-            for n in DEFAULT_STAT_NAMES
+            for n in names
         ]
         return self.bolt.Stats(stat=stats, achievement=[])
 
