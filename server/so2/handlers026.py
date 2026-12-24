@@ -346,8 +346,14 @@ class Handlers026(Handlers):
 
     def _wrap_msg(self, bv, cls, field=1):
         w = cls()
-        if bv is not None and not bv.isNull and bv.one:
-            getattr(w, f"f_{field}").ParseFromString(bv.one)
+        if bv is not None and not bv.isNull:
+            target = getattr(w, f"f_{field}")
+            if bv.one:
+                target.ParseFromString(bv.one)
+            else:
+                # Keep the field present even when the inner message is empty;
+                # a missing submessage reaches the client mapper as null.
+                target.SetInParent()
         return self.codec.bv_msg(w)
 
     def _wrap_scalar(self, value, cls, field=1):

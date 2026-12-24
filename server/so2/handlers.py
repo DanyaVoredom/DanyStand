@@ -1263,6 +1263,14 @@ class Handlers:
                             def_id, name, 2, buy_currency_id=101, buy_value=100
                         )
                     )
+                elif def_id == 702:
+                    # ShopTabController indexes BuyPrice[102] for the rainbow
+                    # sticker pack view without a ContainsKey guard.
+                    defs.append(
+                        self._make_item_def(
+                            def_id, name, 2, buy_currency_id=102, buy_value=100
+                        )
+                    )
                 else:
                     defs.append(self._make_item_def(def_id, name, 2))
         return defs
