@@ -22,18 +22,18 @@
 
 ## Что уже сделано и проверено
 
-| Область                                | Статус                                           | Доказательства/файлы                                                                                                                                   |
-| -------------------------------------- | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| APK 0.11.0                             | скачан, распакован                               | `artifacts/standoff2-0.11.0.apk`, SHA256 `3cecb1f5...`, `artifacts/apk-0.11.0/`                                                                        |
-| OBB 0.11.0                             | скачан, распакован (1013 МБ, 3443 файла)         | `artifacts/main.100.com.axlebolt.standoff2.obb`, SHA256 `c2bbb0da9301f5bc620638b884220f57d66f278e0ff3a660b0fb9b169733a1ad`, `artifacts/obb-0.11.0/`    |
-| IL2CPP дамп                            | готов (metadata 24.2, Unity 2019.2.6f1)          | `analysis/dump-0.11.0/{dump.cs,script.json,stringliteral.json,il2cpp.h}`                                                                               |
-| Protobuf-схемы                         | сгенерированы, компилируются                     | `server/proto/*.proto`, `server/proto_gen/*_pb2.py`, генератор `tools/gen_proto.py`                                                                    |
-| RPC-каталог                            | 32 сервиса, 191 метод с wire-именами             | `analysis/rpc-catalog.json`                                                                                                                            |
-| RPC-прототип                           | работает на симулированном клиенте               | `server/run.py`, `server/so2/*`, `tools/test_rpc_client.py`                                                                                            |
-| Админ-аккаунт                          | готов (локально, в git не входит)                | ник `DanyaVoredom`, scrypt-хеш пароля в `server/data/admin.json`, управление `tools/admin.py`, вход через TestAuth token = пароль или `<ник>:<пароль>` |
-| Auth/handshake                         | разобраны                                        | `analysis/01-protocol.md`                                                                                                                              |
-| Photon/PUN 1.96                        | протокол и операции разобраны, сервер не написан | `analysis/02-photon.md`, декомпиляция в `/tmp/opencode/so2-research/pun196/`                                                                           |
-| rizin + rz-ghidra                      | собраны нативно, `pdg` работает                  | `/opt/rizin-full`, копия ELF без релокаций `/tmp/opencode/libil2cpp_rz.so`                                                                             |
+| Область                                          | Статус                                           | Доказательства/файлы                                                                                                                                   |
+| ------------------------------------------------ | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| APK 0.11.0                                       | скачан, распакован                               | `artifacts/standoff2-0.11.0.apk`, SHA256 `3cecb1f5...`, `artifacts/apk-0.11.0/`                                                                        |
+| OBB 0.11.0                                       | скачан, распакован (1013 МБ, 3443 файла)         | `artifacts/main.100.com.axlebolt.standoff2.obb`, SHA256 `c2bbb0da9301f5bc620638b884220f57d66f278e0ff3a660b0fb9b169733a1ad`, `artifacts/obb-0.11.0/`    |
+| IL2CPP дамп                                      | готов (metadata 24.2, Unity 2019.2.6f1)          | `analysis/dump-0.11.0/{dump.cs,script.json,stringliteral.json,il2cpp.h}`                                                                               |
+| Protobuf-схемы                                   | сгенерированы, компилируются                     | `server/proto/*.proto`, `server/proto_gen/*_pb2.py`, генератор `tools/gen_proto.py`                                                                    |
+| RPC-каталог                                      | 32 сервиса, 191 метод с wire-именами             | `analysis/rpc-catalog.json`                                                                                                                            |
+| RPC-прототип                                     | работает на симулированном клиенте               | `server/run.py`, `server/so2/*`, `tools/test_rpc_client.py`                                                                                            |
+| Админ-аккаунт                                    | готов (локально, в git не входит)                | ник `DanyaVoredom`, scrypt-хеш пароля в `server/data/admin.json`, управление `tools/admin.py`, вход через TestAuth token = пароль или `<ник>:<пароль>` |
+| Auth/handshake                                   | разобраны                                        | `analysis/01-protocol.md`                                                                                                                              |
+| Photon/PUN 1.96                                  | протокол и операции разобраны, сервер не написан | `analysis/02-photon.md`, декомпиляция в `/tmp/opencode/so2-research/pun196/`                                                                           |
+| rizin + rz-ghidra                                | собраны нативно, `pdg` работает                  | `/opt/rizin-full`, копия ELF без релокаций `/tmp/opencode/libil2cpp_rz.so`                                                                             |
 | Патч клиента, скины, одиночка, хостинг | не сделано                                       | план ниже                                                                                                                                              |
 
 ## Результаты промежуточного реверса (сводка)
@@ -95,6 +95,8 @@
 - Вход: обойти Google Play (`GoogleCredentialProvider.SignIn`/`GooglePlugin.SignIn` -> `TokenCredential`), чтобы клиент вызвал `TestAuthRemoteService.auth` на нашем сервере.
 - Подпись APK (apksigner/zipalign из Android SDK), установка поверх/заново; OBB положить в `Android/obb/com.axlebolt.standoff2/`.
 - Проверять целостность/лицензию (`CHECK_LICENSE`) и `AppVerification.apkHash`/`HackDetection` - серверные проверки в прототипе принимают всё; клиентские проверки при необходимости патчить.
+
+
 
 ### 4. Все скины разблокированы
 
@@ -267,7 +269,6 @@
 - 0.10.11 UI подтверждён пользователем: загрузка и инвентарь работают (скриншоты инвентаря 06:03). При попытке создать лобби 0.10.11 сервер падал в `_lobby_proto`: `ValueError: Protocol message Lobby has no "maxSpectators" field` (в 0.10.11 Lobby нет полей `maxSpectators`/`spectators`). `_lobby_proto` теперь добавляет эти поля только если они есть в дескрипторе версии; VPS задеплоен, проверка локально для 0.10.11/0.11.0/0.12.0/0.15.6 проходит. Frida watcher исправлен: сопоставление запущенных приложений через `enumerate_applications()` по identifier (старый матчинг по process name не срабатывал, т.к. frida отдаёт label `DanyStand 0.15.6`).
 
 ## 2026-12-24: фиксы 0.15.6 KeyNotFound и 0.26 NRE по Frida-стекам
-
 - 0.15.6: по Frida-стеку KeyNotFoundException выброшен в `ShopTabController.GDMCHLDMJNE` на `Dictionary<int,float>.get_Item` (BuyPrice[102]) для `_rainbowSickerPackView`: `InventoryManager.GetInventoryItemDefinition(702)` возвращал определение без buyPrice. В `_item_def_list` для 0.15.6 item 702 (Rainbow Sticker Pack) добавлен `buy_currency_id=102`, `buy_value=100`. VPS задеплоен.
 - 0.26.0: Frida-стек NRE в `GameSettings`/`PlayerSettings` mapper (`FGCAEDBGHECGGHE`) на `AABCBDEGBHAFFCF..ctor`/`cbz x19`: `getPlayerSettings2` возвращал `DEFEHHBGADHAFBA` без поля f_1, когда `PlayerSettings` пустой (`_wrap_msg` пропускал пустой `bv.one`). Исправлено: `_wrap_msg` в `handlers026.py` теперь вызывает `target.SetInParent()` для не-null пустого вложения (сериализуется `0a00`), так что клиент получает непустой wrapper с пустой map, mapper не падает. VPS задеплоен.
 
