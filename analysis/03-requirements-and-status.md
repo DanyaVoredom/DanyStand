@@ -3,7 +3,6 @@
 ## Требования пользователя
 
 - Приватный сервер Standoff 2 0.11.0 (Competitive Update, versionCode 100): онлайн, живые серверы/матчи, несколько игроков.
-- Встроенное в клиент чит-меню (внутри приватного клиента, не внешний оверлей).
 - По умолчанию все скины разблокированы.
 - Одиночный режим: свободное передвижение по карте без других игроков и ботов ("одиночка", free roam).
 - Серверную часть можно хостить на `ssh fold` и/или `ssh j6` (см. `~/.ssh/config`).
@@ -35,7 +34,7 @@
 | Auth/handshake                                   | разобраны                                        | `analysis/01-protocol.md`                                                                                                                              |
 | Photon/PUN 1.96                                  | протокол и операции разобраны, сервер не написан | `analysis/02-photon.md`, декомпиляция в `/tmp/opencode/so2-research/pun196/`                                                                           |
 | rizin + rz-ghidra                                | собраны нативно, `pdg` работает                  | `/opt/rizin-full`, копия ELF без релокаций `/tmp/opencode/libil2cpp_rz.so`                                                                             |
-| Патч клиента, чит-меню, скины, одиночка, хостинг | не сделано                                       | план ниже                                                                                                                                              |
+| Патч клиента, скины, одиночка, хостинг | не сделано                                       | план ниже                                                                                                                                              |
 
 ## Результаты промежуточного реверса (сводка)
 
@@ -97,10 +96,7 @@
 - Подпись APK (apksigner/zipalign из Android SDK), установка поверх/заново; OBB положить в `Android/obb/com.axlebolt.standoff2/`.
 - Проверять целостность/лицензию (`CHECK_LICENSE`) и `AppVerification.apkHash`/`HackDetection` - серверные проверки в прототипе принимают всё; клиентские проверки при необходимости патчить.
 
-### 3. Встроенное чит-меню
 
-- Требование: меню внутри приватного клиента. Варианты: нативный injected lib + ImGui поверх Unity (как в `DanyStandoff2External`, но встроить в APK через патч `libmain.so`/загрузчика Activity), либо мод UI средствами самой игры. Решение и минимальный набор функций (ESP/аим/скины и т.п.) уточнить у пользователя.
-- Нужно учесть, что на 0.11.0 оффсеты/сигнатуры отличаются от 1.1.0; дамп и rizin уже готовы для их поиска.
 
 ### 4. Все скины разблокированы
 
@@ -122,7 +118,6 @@
 
 ## Открытые вопросы к пользователю
 
-- Какой минимальный набор функций встроенного чит-меню нужен в первую очередь (ESP, аим, вх, скины, скорость и т.п.)?
 - Устраивает ли одиночный режим через свой Photon-сервер (комната на 1 игрока) или нужен именно офлайн-режим без сети?
 - На каком устройстве/эмуляторе будет тестироваться клиент и можно ли включить wireless debugging/USB для adb?
 
@@ -145,22 +140,18 @@
 
 - По логу реального клиента 05:03-05:05: открытие Origin Box и Fable Case дошло до `exchangeInventoryItems` (`RECIPE_401`, `RECIPE_304`), но `int[]` приходит в `BinaryValue.one` как `IntegerArray` (`0a0106`), поэтому сервер не видел input ids и не удалял предмет; исправлен парсер `IntegerArray` + fallback. `buyInventoryItem` с `toManyItems=true` теперь создаёт отдельные предметы (клиент удаляет предмет по id целиком). `EXCHANGE_GOLD` теперь меняет 10 gold (102) на 100 coins (101) и возвращает `ExchangeResult.currencies`; раньше уходил в ветку кейса и выдавал скин. Добавлены пустые ответы Marketplace (`getPlayerClosedRequests` и др.), убран спам UNHANDLED. Состояние store починено: 49 отдельных Fable Case, лишний скин от EXCHANGE_GOLD удалён.
 
-## 2026-12-22: все скины, чит-меню, free roam/дуэли, деплой на VPS
+## 2026-12-22: все скины, free roam/дуэли, деплой на VPS
 
 - Photon: `_op_raise_event` пропускает акторов без сессии (filler с `session=None` больше не вызывает `AttributeError`), при первом событии реального игрока filler снимается (`fake_allowed=False`) и клиенту отправляется Leave; высокочастотные op 252/253 логируются на DEBUG. Filler получает номер `max(actors)+1`, чтобы не становиться master client при выходе первого игрока. `MAX_PENDING_TRIES` увеличен с 12 до 40 (20 с на ретрансмит для мобильной сети). `_op_join_random` учитывает `LobbyName` (param 213) и SQL-фильтр (param 245): разбираются условия `KEY="val"`, `KEY IN (...)`, `KEY>=/<=/>/<` по `extra_props` комнаты (C0=gameMode, C1=level, C3=sandbox). Проверено 4 игроками в одной комнате: actor 1..4, ретрансляция RaiseEvent, Leave.
 - RPC: реализован `InventoryRemoteService.setInventoryItemsProperties` (сохранение `InventoryItemProperties[]` в item.properties, возврат свойств в `getPlayerInventory`). Исправлены лобби: `_find_lobby_of_player` выбирает лобби с максимальным `create_date`, новая лобби отцепляет игрока от старых, `leaveLobby` проходит по всем лобби игрока и сохраняет store (удаление пустых больше не теряется). Проверено создание/список/join/leave двух клиентов, доставка событий `onLobbyDataChanged`, `onNewPlayerJoinedLobby`, `onLobbyPhotonGameChanged`, `onLobbyJoinableChanged`, `onLobbyChatMessage`, `onLobbyOwnerChanged`.
 - Скины: из OBB извлечены все реальные `SkinDefinition` (116) и `StatTrackSkinDefinition` (48) ассетов, каталог в `server/so2/skins.py` (164 ID; id/weapon/collection/rarity). `getInventoryItemDefinitions` отдаёт 164 скина + 4 кейса + 4 бокса = 172 определения; при входе (`_ticket_for`) и для админа выдаются все недостающие скины. 11 ID из enum без OBB-ассетов (11003, 11004, 41602, 41604, 43501, 45201, 46004, 46005, 51005, 72001, 72005) мигрируются алиасами в `_grant_all_skins`, чтобы клиент не искал отсутствующее определение. Store очищен: только `dev` (DanyaVoredom), клан `c_dev`, пустые лобби, 164 уникальных скина + 54 кейса/бокса.
-- Встроенное чит-меню: добавлено в `client/frida/so2_gadget.js` (пересобран бандл 537 416 Б, md5 `14b74ee59b786e14a593de16a31947fe`, встроен в APK). Открывается удержанием трёх пальцев ~0.9 с (хук `MessagingUnityPlayerActivity.dispatchTouchEvent` в Frida, без внешнего оверлея), показывает нативный `AlertDialog` с `LinearLayout` и `CheckBox` (опрос `isChecked()` каждые 200 мс): бесконечные патроны (`GunController.ExecuteCommands` 0xD747A0 ставит InfinityAmmo 0xF0; `get_MagazineCapacity` 0xD746F8 возвращает 30), без отдачи/разброса (`GetRelativeDispertion` 0xD7731C обнуляет поля `RecoilData` +0x10..+0x20), ускорение времени x2 (`UnityEngine.Time.set_timeScale` 0x1C9EFD8 через frame hook `BoltUnityBridge.Update` 0x1D5D6E0), заморозка таймера матча (`TimeBasedGameState.CheckExit` 0xCE9C88 -> false при Duration > 30 с). Хуки ставятся лениво при включении соответствующего пункта. После подтверждения авторизации показывается Toast-подсказка. UI и хуки не запускались на устройстве по требованию пользователя (тестирует он).
-- Free roam: отдельный режим в клиенте не нужен - DeathMatch без других игроков (в 0.11.0 нет ботов в PvP-режимах, filler только запускает матч и удаляется), для бесконечного времени включить заморозку таймера в чит-меню.
+- Free roam: отдельный режим в клиенте не нужен - DeathMatch без других игроков (в 0.11.0 нет ботов в PvP-режимах, filler только запускает матч и удаляется).
 - Дуэли 1v1/2v2: клиентские константы `LobbyUtility.PublicLobbyMaxMembers=5`, `PrivateLobbyMaxMembers=10`; приватное/дружеское лобби с 2 или 4 игроками + выбранный режим (DeathMatch/Defuse/SniperDuel) стартует через `setLobbyPhotonGame` и `JoinGame`; сервер допускает до 10 акторов. Другие игроки входят через тот же диалог логина (авторегистрация нового ника).
 - Деплой: `ssh vpsru` (Debian 13, x86_64, публичный IP 185.105.117.230). Установлен `/opt/danystand` (server code + data), venv `/opt/danystand/venv` (protobuf 7.37.1), systemd `danystand.service`. RPC слушает `185.105.117.230:2222` (на 127.0.0.1:2222 на VPS уже висит sshd-session пользователя phone, поэтому bind только на публичный IP), Photon UDP `0.0.0.0:5055` с advertise `185.105.117.230:5055`; `GameSettings.regions` отдаёт публичный IP. Проверено с телефона по публичному IP: RPC auth/handshake/getPlayer/getGameSettings/inventory/defs, Photon 2P и 4P, лобби-события. Деплой-скрипт: `python3 scripts/deploy_vps.py --public-ip 185.105.117.230` (данные только с `--with-data`).
 - APK: `artifacts/patched/standoff2-0.11.0-private.apk` (66 503 799 Б, SHA256 `fc8f2f996c14c968df9150b6cf7c336576270e9899c16dfdfcd52d1e4486d676`, подписан `danystand`), metadata RPC-хост `185.105.117.230`, libfrida-gadget.script.so md5 `7b2d4b0d978929dc12b5ae1b48bf0cf0`. Установлен через `pm install -r` (копия в `/sdcard/DanyStand/standoff2-0.11.0-private.apk`). OBB без изменений: SHA256 `d264436dcb896fa12f0f13dc1c5fcb92f4abc8799d37abe9b4ef671880cd822c`.
-- 2026-12-22: исправление краша при открытии чит-меню. Причина: `openCheatMenu` вызывался синхронно из хука `dispatchTouchEvent` и сразу ставил все нативные хуки, а диалог использовал `Java.array`/`setMultiChoiceItems`/`getCheckedItemPositions`; на реальном запуске после `cheat native hooks installed` процесс падал SIGSEGV (fault addr 0x10, main thread) до `cheat menu shown`. Теперь меню открывается только после удержания 3 пальцев 0.9 с через таймер (не на каждое касание), строится на `LinearLayout`+`CheckBox` (как рабочий диалог логина), нативные хуки ставятся лениво только при включении опции; в `so2g.log` добавлены базовые адреса модулей и шаги меню. Попутно подтверждено по логу: `BoltUnityApi.Init` выставлял Dns=127.0.0.1/Ip=95.179.145.122, скрипт переопределяет оба на 185.105.117.230, авторизация и тикет проходят.
-- Осталось подтвердить пользователем в UI: работу чит-меню (жест, диалог, эффекты), отображение всех 164 скинов, старт матча из лобби после фикса stale-лобби, заморозку таймера, дуэли с 2/4 игроками.
 
-## 2026-12-22: удаление чит-меню, фикс обычных и лобби-боёв
+## 2026-12-22: фикс обычных и лобби-боёв
 
-- Чит-меню полностью удалено из `client/frida/so2_gadget.js` по требованию пользователя: убраны touch-hook `dispatchTouchEvent`, меню `AlertDialog`/`CheckBox`, нативные хуки, `timeScale` и Toast-подсказка. В APK остались только вход/авто-вход через Frida и принудительная подстановка RPC-хоста `185.105.117.230`. Новый APK: SHA256 `fc8f2f996c14c968df9150b6cf7c336576270e9899c16dfdfcd52d1e4486d676`, script md5 `7b2d4b0d978929dc12b5ae1b48bf0cf0`; установлен через `pm install -r`.
 - Обычные бои (бесконечный поиск/нестарт): в Photon-сервере роль сессии определялась глобальным `pending_game_users`; после успешного `JoinRandom` новая master-сессия того же игрока ложно считалась game, её `op 225` отклонялся, а `op 227` создавал комнату без опций и сразу терял соединение. Плюс старая комната с filler из прошлого запуска не удалялась, т.к. сессии в комнате не таймаутились, и повторный `JoinRandom` находил её с `fake_allowed=false` (filler больше не добавлялся). Исправлено: роль определяется по параметрам каждой операции (`249/250/248/191/241/239` -> game, иначе master), `pending_game_users` удалён; `SESSION_TIMEOUT=30с` действует и для сессий в комнате; при rejoin актор перепривязывается к новой сессии, старые комнаты пользователя очищаются. Проверено локально: master JoinRandom(no match) -> master CreateGame -> game CreateGame с опциями -> filler -> JoinRandom находит комнату -> второй игрок JoinGame.
 - Лобби-бои (кнопка Play ничего не делает): в `_player_msg` для членов лобби не заполнялся `PlayerStatus.playInGame`, из-за чего `LobbyController.ValidateVersionsCompatibility` не проходил/падал до запуска поиска. Теперь `_lobby_proto`, `onNewPlayerJoinedLobby`, `getLobbyMembers`, `getLobbyOwner` отдают `PlayInGame(gameCode="standoff2", gameVersion="0.11.0", lobbyId=...)`. Добавлено логирование `lobby event ...`. Проверено локально: события `onLobbyDataChanged`/`onLobbyJoinableChanged` доставляются, `playInGame` в лобби присутствует.
 - Сервер задеплоен на VPS (`scripts/deploy_vps.py --public-ip 185.105.117.230`), сервис перезапущен, комнаты в памяти очищены.
