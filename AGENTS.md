@@ -7,7 +7,7 @@
 - Онлайн: живой сервер, матчи/лобби, несколько игроков.
 - По умолчанию все скины разблокированы.
 - Одиночный режим: свободное перемещение по карте без игроков и ботов.
-- Хостинг: `vpsru` (Debian 13, root, публичный IP `185.105.117.230`) проверен и задеплоен: `/opt/danystand` (venv `/opt/danystand/venv`, protobuf 7.37.1), systemd `danystand.service`, RPC TCP `185.105.117.230:2222`, Photon UDP `0.0.0.0:5055` (advertise `185.105.117.230:5055`). Привязка RPC только к публичному IP, т.к. `127.0.0.1:2222` на VPS занят sshd-session пользователя phone. Деплой: `python3 scripts/deploy_vps.py --public-ip 185.105.117.230` (данные только с `--with-data`). `fold` доступен по локальной сети (`ssh foldlan`) и через `fold-connect`, `j6` через `ssh j6ext`/`j6n`; `fold` используется для сборки и тяжёлых задач.
+- Хостинг: `vpsru` (Debian 13, root, публичный IP `185.105.117.230`) проверен и задеплоен: `/opt/danystand` (venv `/opt/danystand/venv`, protobuf 7.37.1), systemd `danystand.service`, RPC TCP `185.105.117.230:2222`, Photon UDP `0.0.0.0:5055` (advertise `185.105.117.230:5055`). Привязка RPC только к публичному IP, т.к. `127.0.0.1:2222` на VPS занят sshd-session пользователя phone. Деплой: `python3 scripts/deploy_vps.py --public-ip 185.105.117.230` (данные только с `--with-data`). Доступ к домашним серверам из любой сети: `ssh fold` (reverse-туннель fold->vpsru, порт 22023) и `ssh j6` (reverse-туннель j6->vpsru, порт 22022); runit-сервисы `ssh-vps-tunnel` на fold и j6 переподключаются автоматически. Также `ssh vpsru`, `ssh vpsde` (ProxyJump vpsru), `ssh termux`; `fold` используется для сборки и тяжёлых задач.
 - Полный список требований, статус, результаты реверса и планы: `analysis/03-requirements-and-status.md`.
 
 ## Артефакты и факты
@@ -47,6 +47,7 @@
 - Мы в proot Debian 13 на Android (aarch64, SM-A175F), 8 ядер, ~7.5 ГБ RAM.
 - Телефон: `ssh termux` (u0_a392@127.0.0.1:8022) даёт Termux на этом же устройстве; `/mnt/termux-home`, `/mnt/sdcard`. Через `ssh termux` доступен root: `su -c '...'` -> uid=0, контекст `u:r:ksu:s0` (KernelSU, SELinux Enforcing). Можно ставить APK (`pm install`), запускать (`am start`), смотреть logcat, запускать frida-server. Wi-Fi IP телефона 192.168.0.101; wireless adb выключен, `adb devices` пуст.
 - frida на хосте 17.32.1 (в `~/.local`); frida-server на устройстве не установлен, нужна версия 17.32.1.
+- SSH-алиасы в `/root/.ssh/config`: `termux`, `fold`, `j6`, `vpsru`, `vpsde`. Старые алиасы `foldlan`, `foldext`, `foldn1`, `fold-n1`, `j6lan`, `j6n`, `j6ext`, `j1ext`, `j1dext`, `j1`, `j1d`, `vpsru-physical`, `vpsde-via-physical`, `vpsdedirect` удалены как мёртвые/дублирующие. `fold` и `j6` доступны из любой сети через reverse-туннели на vpsru (порты 22023 и 22022), на fold ключ `~/.ssh/id_vps_tunnel` и скрипт `~/llm/vps-tunnel.sh`, на j6 `~/llm/vps-tunnel.sh`.
 - Ghidra 12.2 (`/opt/ghidra_12.2_PUBLIC`): нативные декомпиляторы x86-64 идут через qemu и очень медленные; полный анализ libil2cpp не запускать, использовать rizin+rz-ghidra (`/opt/rizin-full`).
 - Python-пакеты глобальные (`--break-system-packages`); старые версии могут лежать в `~/.local` и перекрывать `/usr/local` (чистить при обновлении). dotnet SDK 8.0.428 в `/tmp/opencode/dotnet`.
 

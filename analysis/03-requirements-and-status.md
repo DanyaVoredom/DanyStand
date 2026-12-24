@@ -10,8 +10,8 @@
 
 ## Хостинг
 
-- `ssh fold`: проверен, заходит (Tailscale/ProxyCommand `/root/.local/bin/fold-connect`, HostName 192.168.0.105, user u0_a508, port 8022).
-- `ssh j6`: запись в `~/.ssh/config` есть (ProxyJump fold, 10.104.207.227, user u0_a215, port 8022), на момент проверки соединение оборвалось на banner exchange (таймаут). Также есть варианты `j6lan`, `j6n`, `j6ext`, `foldlan`, `foldn1`, `foldext` в конфиге.
+- `ssh fold`: доступен из любой сети через reverse-туннель fold->vpsru (`0.0.0.0:22023:localhost:8022`, runit `ssh-vps-tunnel`, скрипт `~/llm/vps-tunnel.sh`, ключ `~/.ssh/id_vps_tunnel` с `permitlisten="22023"` на vpsru). В домашней сети также отвечает 10.12.217.9:8022.
+- `ssh j6`: доступен из любой сети через reverse-туннель j6->vpsru (`0.0.0.0:22022:localhost:8022`, runit `ssh-vps-tunnel`, скрипт `~/llm/vps-tunnel.sh`); в `~/.ssh/config` теперь только `termux`, `fold`, `j6`, `vpsru`, `vpsde` (мёртвые и дублирующие алиасы удалены).
 - План: на хосте поднять RPC (TCP 2222) и Photon-совместимый сервер (UDP 5055); проверить доступность портов и IP со стороны клиента.
 
 ## Доступ к телефону и root
@@ -22,18 +22,18 @@
 
 ## Что уже сделано и проверено
 
-| Область                                          | Статус                                           | Доказательства/файлы                                                                                                                                   |
-| ------------------------------------------------ | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| APK 0.11.0                                       | скачан, распакован                               | `artifacts/standoff2-0.11.0.apk`, SHA256 `3cecb1f5...`, `artifacts/apk-0.11.0/`                                                                        |
-| OBB 0.11.0                                       | скачан, распакован (1013 МБ, 3443 файла)         | `artifacts/main.100.com.axlebolt.standoff2.obb`, SHA256 `c2bbb0da9301f5bc620638b884220f57d66f278e0ff3a660b0fb9b169733a1ad`, `artifacts/obb-0.11.0/`    |
-| IL2CPP дамп                                      | готов (metadata 24.2, Unity 2019.2.6f1)          | `analysis/dump-0.11.0/{dump.cs,script.json,stringliteral.json,il2cpp.h}`                                                                               |
-| Protobuf-схемы                                   | сгенерированы, компилируются                     | `server/proto/*.proto`, `server/proto_gen/*_pb2.py`, генератор `tools/gen_proto.py`                                                                    |
-| RPC-каталог                                      | 32 сервиса, 191 метод с wire-именами             | `analysis/rpc-catalog.json`                                                                                                                            |
-| RPC-прототип                                     | работает на симулированном клиенте               | `server/run.py`, `server/so2/*`, `tools/test_rpc_client.py`                                                                                            |
-| Админ-аккаунт                                    | готов (локально, в git не входит)                | ник `DanyaVoredom`, scrypt-хеш пароля в `server/data/admin.json`, управление `tools/admin.py`, вход через TestAuth token = пароль или `<ник>:<пароль>` |
-| Auth/handshake                                   | разобраны                                        | `analysis/01-protocol.md`                                                                                                                              |
-| Photon/PUN 1.96                                  | протокол и операции разобраны, сервер не написан | `analysis/02-photon.md`, декомпиляция в `/tmp/opencode/so2-research/pun196/`                                                                           |
-| rizin + rz-ghidra                                | собраны нативно, `pdg` работает                  | `/opt/rizin-full`, копия ELF без релокаций `/tmp/opencode/libil2cpp_rz.so`                                                                             |
+| Область                                | Статус                                           | Доказательства/файлы                                                                                                                                   |
+| -------------------------------------- | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| APK 0.11.0                             | скачан, распакован                               | `artifacts/standoff2-0.11.0.apk`, SHA256 `3cecb1f5...`, `artifacts/apk-0.11.0/`                                                                        |
+| OBB 0.11.0                             | скачан, распакован (1013 МБ, 3443 файла)         | `artifacts/main.100.com.axlebolt.standoff2.obb`, SHA256 `c2bbb0da9301f5bc620638b884220f57d66f278e0ff3a660b0fb9b169733a1ad`, `artifacts/obb-0.11.0/`    |
+| IL2CPP дамп                            | готов (metadata 24.2, Unity 2019.2.6f1)          | `analysis/dump-0.11.0/{dump.cs,script.json,stringliteral.json,il2cpp.h}`                                                                               |
+| Protobuf-схемы                         | сгенерированы, компилируются                     | `server/proto/*.proto`, `server/proto_gen/*_pb2.py`, генератор `tools/gen_proto.py`                                                                    |
+| RPC-каталог                            | 32 сервиса, 191 метод с wire-именами             | `analysis/rpc-catalog.json`                                                                                                                            |
+| RPC-прототип                           | работает на симулированном клиенте               | `server/run.py`, `server/so2/*`, `tools/test_rpc_client.py`                                                                                            |
+| Админ-аккаунт                          | готов (локально, в git не входит)                | ник `DanyaVoredom`, scrypt-хеш пароля в `server/data/admin.json`, управление `tools/admin.py`, вход через TestAuth token = пароль или `<ник>:<пароль>` |
+| Auth/handshake                         | разобраны                                        | `analysis/01-protocol.md`                                                                                                                              |
+| Photon/PUN 1.96                        | протокол и операции разобраны, сервер не написан | `analysis/02-photon.md`, декомпиляция в `/tmp/opencode/so2-research/pun196/`                                                                           |
+| rizin + rz-ghidra                      | собраны нативно, `pdg` работает                  | `/opt/rizin-full`, копия ELF без релокаций `/tmp/opencode/libil2cpp_rz.so`                                                                             |
 | Патч клиента, скины, одиночка, хостинг | не сделано                                       | план ниже                                                                                                                                              |
 
 ## Результаты промежуточного реверса (сводка)
@@ -95,8 +95,6 @@
 - Вход: обойти Google Play (`GoogleCredentialProvider.SignIn`/`GooglePlugin.SignIn` -> `TokenCredential`), чтобы клиент вызвал `TestAuthRemoteService.auth` на нашем сервере.
 - Подпись APK (apksigner/zipalign из Android SDK), установка поверх/заново; OBB положить в `Android/obb/com.axlebolt.standoff2/`.
 - Проверять целостность/лицензию (`CHECK_LICENSE`) и `AppVerification.apkHash`/`HackDetection` - серверные проверки в прототипе принимают всё; клиентские проверки при необходимости патчить.
-
-
 
 ### 4. Все скины разблокированы
 
@@ -174,7 +172,7 @@
 - Установлено рядом (старый `com.danystand.standoff2` и официальный 1.2.0 не тронуты): `com.danystand.v0_11_0` (0.11.0, данные перенесены, OBB `main.100.com.danystand.v0_11_0.obb`), `com.danystand.v0_12_0` (0.12.0, OBB `main.130.com.danystand.v0_12_0.obb`), `com.danystand.v0_15_6` (0.15.6, APK установлен; OBB нужно докачать, разложить как `main.300.com.danystand.v0_15_6.obb`, uid 10328, группа 1079, chmod 2770). Подписанные APK лежат в `/sdcard/DanyStand/build/`.
 - Пайплайн клиента (все шаги проверены на 0.12.0/0.15.6): дамп `tools/dump_apk.py`; конфиг входа `tools/gen_client_cfg.py` (RVA из script.json, смещения полей из dump.cs; `--ptr-size 4` для 32-битного 0.10.11); бандл `scripts/build_frida_script.py`; `apktool d/b` (для 0.15.6 понадобился aapt2 и переименование `$`-ресурсов AppLovin; для уникальности между пакетами переименован authority FacebookContentProvider); слияние `scripts/merge_client_apk.py` (resources.arsc обязан быть STORED для targetSdk 30, `--domains` для fra01..fra20.boltgaming.io/fra02.bolt.bolt-api.com/fra01.matchmaking.boltgaming.io); `zipalign -p -f 4`; подпись Termux `apksigner`.
 - 0.10.11: только armeabi-v7a/x86 (arm64 нет), телефон поддерживает 32-бит; нужен arm-gadget `/tmp/opencode/frida-gadget-arm.so` (17.32.1) и 32-битные смещения IL2CPP. APK/OBB ещё не скачаны.
-- 0.26.0: APK/OBB ещё не скачаны. Схема извлечена на fold: `tools/gen_proto_026.py` -> `server/proto_versions/0.26.0/{bolt_0_26_0.proto,services.json}`; 60 сервисов/314 методов, имена сервисов/методов читаемы в атрибутах, oneof восстанавливается по свойствам. Не разобраны: `BCBCCGEEFEEDGAC` (13-полевой param/envelope-wrapper), шифрование payload `encryptedAuth`/`encryptedHandshake`, auth-flow, обфусцированные имена классов для Frida. Дамп 0.26.0 (`dump.cs`, `script.json`, `stringliteral.json`, `il2cpp.h`) остался на fold в `~/so2-work/0.26.0/out/`; копирование на телефон не удалось - повторить `ssh foldext 'cd ~/so2-work/0.26.0/out && tar cf - ...' | tar xf - -C analysis/dump-0.26.0`.
+- 0.26.0: APK/OBB ещё не скачаны. Схема извлечена на fold: `tools/gen_proto_026.py` -> `server/proto_versions/0.26.0/{bolt_0_26_0.proto,services.json}`; 60 сервисов/314 методов, имена сервисов/методов читаемы в атрибутах, oneof восстанавливается по свойствам. Не разобраны: `BCBCCGEEFEEDGAC` (13-полевой param/envelope-wrapper), шифрование payload `encryptedAuth`/`encryptedHandshake`, auth-flow, обфусцированные имена классов для Frida. Дамп 0.26.0 (`dump.cs`, `script.json`, `stringliteral.json`, `il2cpp.h`) остался на fold в `~/so2-work/0.26.0/out/`; копирование на телефон не удалось - повторить `ssh fold 'cd ~/so2-work/0.26.0/out && tar cf - ...' | tar xf - -C analysis/dump-0.26.0`.
 - 0.15.6 matchmaking: события клиента - listener `IMatchmakingRemoteListener`, `OnMatchmakingProgress`, `OnMatchmakingDone`, `OnPlayersConfirmed`, `OnMatchmakingFail` (имена из heap метаданных); в `server/so2/handlers.py` обработчик уже использует эти имена. Спорные места: тип `Group` в `MatchGroup` (в дампе два класса Group - с players=1 и с id/name/avatarId/players=4) и финальная схема `MatchGroup`; проверить при тесте клиента.
 - Сервер: мультиверсионный код задеплоен на VPS (`185.105.117.230`, `danystand.service`), включая `_force_solo_training`; репозиторий запушен (main). Локальный `server/data/players.json` и VPS store сохранены.
 - Следующие шаги в новой сессии: дождаться/проверить скачивание, разложить OBB 0.15.6, собрать клиенты 0.10.11 и 0.26.0 (0.26 - после разбора envelope/шифрования), проверить входы на устройстве (пользователь), обновить `server/so2` адаптеры при замечаниях.
@@ -269,6 +267,7 @@
 - 0.10.11 UI подтверждён пользователем: загрузка и инвентарь работают (скриншоты инвентаря 06:03). При попытке создать лобби 0.10.11 сервер падал в `_lobby_proto`: `ValueError: Protocol message Lobby has no "maxSpectators" field` (в 0.10.11 Lobby нет полей `maxSpectators`/`spectators`). `_lobby_proto` теперь добавляет эти поля только если они есть в дескрипторе версии; VPS задеплоен, проверка локально для 0.10.11/0.11.0/0.12.0/0.15.6 проходит. Frida watcher исправлен: сопоставление запущенных приложений через `enumerate_applications()` по identifier (старый матчинг по process name не срабатывал, т.к. frida отдаёт label `DanyStand 0.15.6`).
 
 ## 2026-12-24: фиксы 0.15.6 KeyNotFound и 0.26 NRE по Frida-стекам
+
 - 0.15.6: по Frida-стеку KeyNotFoundException выброшен в `ShopTabController.GDMCHLDMJNE` на `Dictionary<int,float>.get_Item` (BuyPrice[102]) для `_rainbowSickerPackView`: `InventoryManager.GetInventoryItemDefinition(702)` возвращал определение без buyPrice. В `_item_def_list` для 0.15.6 item 702 (Rainbow Sticker Pack) добавлен `buy_currency_id=102`, `buy_value=100`. VPS задеплоен.
 - 0.26.0: Frida-стек NRE в `GameSettings`/`PlayerSettings` mapper (`FGCAEDBGHECGGHE`) на `AABCBDEGBHAFFCF..ctor`/`cbz x19`: `getPlayerSettings2` возвращал `DEFEHHBGADHAFBA` без поля f_1, когда `PlayerSettings` пустой (`_wrap_msg` пропускал пустой `bv.one`). Исправлено: `_wrap_msg` в `handlers026.py` теперь вызывает `target.SetInParent()` для не-null пустого вложения (сериализуется `0a00`), так что клиент получает непустой wrapper с пустой map, mapper не падает. VPS задеплоен.
 
