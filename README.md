@@ -47,4 +47,4 @@ python3 scripts/deploy_vps.py --public-ip <public-ip>
 
 ## Статус
 
-Рабочие клиенты: 0.10.11, 0.11.0, 0.12.0. Версии 0.15.6 и 0.26.0 отложены. Подробности и результаты проверок в `analysis/03-requirements-and-status.md`.
+Рабочие клиенты: 0.10.11, 0.11.0, 0.12.0. Подробности и результаты проверок в `analysis/03-requirements-and-status.md`.
