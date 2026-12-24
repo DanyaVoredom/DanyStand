@@ -36,9 +36,9 @@
 
 - `server/proto/axlebolt_rpc.proto`, `server/proto/axlebolt_bolt.proto` (114 сообщений, enum-значения с префиксом имени enum).
 - `server/proto_gen/axlebolt_*_pb2.py` (Python, protobuf 7.37.1).
-- `analysis/rpc-catalog.json` — все 191 методы с wire-именами, параметрами и возвратами.
-- `tools/gen_proto.py` — генератор из `dump.cs` + ELF (Capstone).
-- `tools/a64dis.py` — дизассемблер функций по RVA.
+- `analysis/rpc-catalog.json` - все 191 методы с wire-именами, параметрами и возвратами.
+- `tools/gen_proto.py` - генератор из `dump.cs` + ELF (Capstone).
+- `tools/a64dis.py` - дизассемблер функций по RVA.
 
 ## Открытые вопросы
 
@@ -60,12 +60,12 @@
 - Photon: `MatchmakingManager.ConnectTo(PhotonServer server)` вызывает `PhotonAsync.Connect(server.Dns, 5055, appId, ApplicationManager.Version)`; `PhotonAsync.Connect` -> PUN `PhotonNetwork.ConnectToMaster`. Порт 5055 (`0x13bf`). AppId-литерал кандидат: `d93f4564c41d463ed3d3cd207594ee1b` (32 hex, строка 10057 в stringliteral).
 - `Regions.ParseBoltSettings()` читает `BoltSettingsService.GetSetting("regions")`, парсит JSON в `Regions.Wrapper { PhotonServer[] Servers }`; `PhotonServer { Dns=0x10, Location=0x18, DisplayName=0x20, Ip=0x28, Online=0x30, Enabled=0x31 }`. Коды регионов: `prs, ams, msk, nyc, sfo, mia, spa, tok, alm, sgp, syd, jbg, test`.
 - `ServerMatchmakingConfig` (0.11.0): `SearchRange int[]`, `CalibrationMathces int` (опечатка), `PlayerTTL int`, `BanDurations int[]`, `SearchRoomCreateInterval int`, `SearchRoomSizeStep int`, `SearchStepDelay int`, `RequiredLevel int`.
-- В OBB найден `assets/bin/Data/268df07c54c50406a849b701bf4acfae` — serialized-файл с `PhotonServerSettings` (PUN 1.96 `ServerSettings`): AppID пустой, VoiceAppID/ChatAppID пустые, HostType=2 (SelfHosted), Protocol=0 (UDP), ServerAddress=`95.179.143.136`, ServerPort=5055, VoiceServerPort=5055, RpcList из 47 имён (`*ViaServer` и др.). Рабочий адрес Photon берётся из `regions` GameSettings, а не из ассета.
+- В OBB найден `assets/bin/Data/268df07c54c50406a849b701bf4acfae` - serialized-файл с `PhotonServerSettings` (PUN 1.96 `ServerSettings`): AppID пустой, VoiceAppID/ChatAppID пустые, HostType=2 (SelfHosted), Protocol=0 (UDP), ServerAddress=`95.179.143.136`, ServerPort=5055, VoiceServerPort=5055, RpcList из 47 имён (`*ViaServer` и др.). Рабочий адрес Photon берётся из `regions` GameSettings, а не из ассета.
 - PUN версия: `PhotonNetwork.versionPUN = "1.96"`; транспорт по умолчанию UDP; протокол сериализации `Protocol16` (GpType: Null=42, Dictionary=68, StringArray=97, Byte=98, Custom=99, Double=100, EventData=101, Float=102, Hashtable=104, Integer=105, Short=107, Long=108, IntegerArray=110, Boolean=111, OperationResponse=112, OperationRequest=113, String=115, ByteArray=120, Array=121, ObjectArray=122).
 - Ссылка-референс серверной реализации Photon-протокола: `ServerEmus/Plugin.Photon` (GPL-3.0, экспериментальный). Осторожно: в нём Header 16 байт (вариант Photon Server 4), а в реальном клиенте PUN 1.96 Header 12 байт (peerId i16, flags u8, commandCount u8, time i32, challenge i32), payload `[0xF3, msgType]`; точный формат и операции см. в `analysis/02-photon.md` и декомпилированном `Photon3Unity3D` 1.96.
-- Роль `TestServer` в `Regions` и строка `server_{0}_{1}` — формат имени/локации для тестового Photon-сервера; уточняется.
+- Роль `TestServer` в `Regions` и строка `server_{0}_{1}` - формат имени/локации для тестового Photon-сервера; уточняется.
 
 ## Прототип RPC-сервера
 
-- `server/run.py` (asyncio TCP 2222), `server/so2/{codec,store,handlers,server}.py`; `tools/test_rpc_client.py` проверяет ping/auth/handshake/getPlayer/getGameSettings/getStats/getPlayerInventory/storage/systemTime/setPlayerName — всё проходит на симулированном клиенте.
+- `server/run.py` (asyncio TCP 2222), `server/so2/{codec,store,handlers,server}.py`; `tools/test_rpc_client.py` проверяет ping/auth/handshake/getPlayer/getGameSettings/getStats/getPlayerInventory/storage/systemTime/setPlayerName - всё проходит на симулированном клиенте.
 - Ответы: `ResponseMessage.rpcResponse.return` = `BinaryValue`; `return` нельзя задать как keyword в Python protobuf, используется `getattr(rr, "return").CopyFrom(bv)`.

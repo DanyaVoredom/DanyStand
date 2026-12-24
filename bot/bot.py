@@ -46,6 +46,7 @@ class Bot:
         self.cfg = config
         self.token = config["token"]
         self.offset = 0
+        self.channel_posts = {}
         self.load_state()
         self.ip_index = 0
 
@@ -54,14 +55,18 @@ class Bot:
             with open(STATE_PATH, "r", encoding="utf-8") as f:
                 st = json.load(f)
             self.offset = int(st.get("offset", 0))
+            self.channel_posts = dict(st.get("channel_posts") or {})
         except Exception:
             self.offset = 0
+            self.channel_posts = {}
 
     def save_state(self):
         try:
             tmp = STATE_PATH + ".tmp"
             with open(tmp, "w", encoding="utf-8") as f:
-                json.dump({"offset": self.offset}, f)
+                json.dump(
+                    {"offset": self.offset, "channel_posts": self.channel_posts}, f
+                )
             os.replace(tmp, STATE_PATH)
         except Exception as e:
             log("state save error: %r" % (e,))
@@ -102,6 +107,13 @@ class Bot:
                         pass
         raise RuntimeError("telegram api failed %s: %r" % (method, last_err))
 
+    def versions_text(self):
+        return ", ".join(
+            str(item.get("version", ""))
+            for item in self.cfg.get("versions", [])
+            if item.get("version")
+        )
+
     def version_rows(self):
         rows = []
         for item in self.cfg.get("versions", []):
@@ -121,6 +133,7 @@ class Bot:
             links.append({"text": "Канал", "url": self.cfg["channel_invite"]})
         if links:
             rows.append(links)
+        rows.append([{"text": "Баг-репорт", "callback_data": "bug"}])
         return rows
 
     def main_keyboard(self):
@@ -160,11 +173,18 @@ class Bot:
             "DanyStand %s\n"
             "Размер: %s\n"
             "SHA-256: %s\n\n"
-            "Установи APK и запусти клиент. Вход выполняется в окне DanyStand (ник + пароль)."
+            "Установи APK и запусти клиент. Вход в игре: ник и пароль в окне DanyStand."
         ) % (item["version"], item.get("size_text", ""), item.get("sha256", ""))
         channel_id = self.cfg.get("channel_id")
-        msg_id = item.get("channel_message_id")
-        if channel_id and msg_id:
+        candidates = []
+        mapped = self.channel_posts.get(version)
+        if mapped:
+            candidates.append(mapped)
+        if item.get("channel_message_id"):
+            candidates.append(item.get("channel_message_id"))
+        for msg_id in candidates:
+            if not (channel_id and msg_id):
+                continue
             try:
                 self.api(
                     "copyMessage",
@@ -178,28 +198,80 @@ class Bot:
                 log("sent APK %s to %s via copyMessage" % (version, chat_id))
                 return
             except Exception as e:
-                log("copyMessage failed %s: %r" % (version, e))
+                log("copyMessage failed %s id=%s: %r" % (version, msg_id, e))
         text = "APK DanyStand %s временно недоступен в боте. Скачай с сайта:\n%s" % (
             version,
             self.cfg.get("site_url", ""),
         )
         self.send_message(chat_id, text, reply_to=reply_to)
 
+    def send_bug_help(self, chat_id, reply_to=None):
+        self.send_message(
+            chat_id,
+            "Баг-репорт\n\n"
+            "Опиши проблему одним сообщением:\n"
+            "/bug текст проблемы\n\n"
+            "Можно прикрепить скриншот: отправь фото с подписью /bug и описанием.",
+            reply_to=reply_to,
+        )
+
+    def handle_bug_report(self, msg, chat_id, report):
+        admin_id = self.cfg.get("admin_chat_id")
+        if not admin_id:
+            log("bug report: admin_chat_id is not configured")
+            self.send_message(
+                chat_id,
+                "Баг-репорт временно недоступен.",
+                reply_to=msg.get("message_id"),
+            )
+            return
+        admin_id = int(admin_id)
+        sender = msg.get("from") or {}
+        username = sender.get("username")
+        first_name = sender.get("first_name") or ""
+        who = ("@" + username) if username else (first_name or "пользователь")
+        uid = sender.get("id") or chat_id
+        text = "Баг-репорт от %s (id %s)\n\n%s" % (who, uid, report)
+        self.send_message(admin_id, text)
+        media_keys = ("photo", "document", "video", "animation", "audio", "voice", "sticker")
+        if any(msg.get(k) for k in media_keys):
+            try:
+                self.api(
+                    "copyMessage",
+                    {
+                        "chat_id": admin_id,
+                        "from_chat_id": chat_id,
+                        "message_id": msg.get("message_id"),
+                    },
+                )
+            except Exception as e:
+                log("bug report media copy failed: %r" % (e,))
+        self.send_message(
+            chat_id,
+            "Баг-репорт отправлен. Спасибо.",
+            reply_to=msg.get("message_id"),
+        )
+        log("bug report forwarded from %s (%s)" % (who, uid))
+
     def handle_message(self, msg):
         chat = msg.get("chat") or {}
         chat_id = chat.get("id")
         if chat_id is None:
             return
-        text = (msg.get("text") or "").strip()
+        text = (msg.get("text") or msg.get("caption") or "").strip()
         low = text.lower()
         if low.startswith("/start"):
             args = text.split()[1:]
+            if args and args[0].lower() == "bug":
+                self.send_bug_help(chat_id, msg.get("message_id"))
+                return
+            versions = self.versions_text()
             out = (
-                "Привет! Это бот DanyStand — приватного сервера Standoff 2.\n\n"
-                "Доступные клиенты: 0.10.11, 0.11.0, 0.12.0, 0.15.6, 0.26.0.\n"
-                "Выбери версию — пришлю APK прямо в чат.\n\n"
-                "Сервер: 185.105.117.230:2222 (RPC), UDP 5055 (Photon).\n"
-                "Вход в игре: ник + пароль в окне DanyStand (регистрация автоматическая)."
+                "Привет! Это бот DanyStand, приватный сервер Standoff 2.\n\n"
+                "Доступные клиенты: %s.\n"
+                "Выбери версию, пришлю APK прямо в чат.\n\n"
+                "Вход в игре: ник и пароль в окне DanyStand (регистрация автоматическая).\n"
+                "Нашёл баг? Отправь /bug и опиши проблему." % versions
             )
             if args and self.find_version(args[0]):
                 self.send_apk(chat_id, args[0], reply_to=msg.get("message_id"))
@@ -213,14 +285,21 @@ class Bot:
         elif low.startswith("/help"):
             out = (
                 "Команды:\n"
-                "/start — меню и выбор версии\n"
-                "/apk — список APK\n"
-                "/versions — версии и SHA-256\n"
-                "/status — адрес сервера\n"
-                "/site — ссылка на сайт\n"
-                "/channel — ссылка на канал"
+                "/start - меню и выбор версии\n"
+                "/apk - список APK\n"
+                "/versions - версии и SHA-256\n"
+                "/status - статус DanyStand\n"
+                "/bug - сообщить о баге\n"
+                "/site - ссылка на сайт\n"
+                "/channel - ссылка на канал"
             )
             self.send_message(chat_id, out, reply_to=msg.get("message_id"))
+        elif low.startswith("/bug"):
+            report = text[4:].strip()
+            if not report:
+                self.send_bug_help(chat_id, msg.get("message_id"))
+            else:
+                self.handle_bug_report(msg, chat_id, report)
         elif low.startswith("/apk") or low.startswith("/versions"):
             self.send_message(
                 chat_id,
@@ -229,12 +308,7 @@ class Bot:
                 reply_to=msg.get("message_id"),
             )
         elif low.startswith("/status"):
-            out = (
-                "DanyStand сервер онлайн.\n"
-                "RPC: 185.105.117.230:2222\n"
-                "Photon: 185.105.117.230:5055/UDP\n"
-                "Клиенты: 0.10.11, 0.11.0, 0.12.0, 0.15.6, 0.26.0"
-            )
+            out = "DanyStand работает.\nДоступные версии: %s." % self.versions_text()
             self.send_message(chat_id, out, reply_to=msg.get("message_id"))
         elif low.startswith("/site"):
             url = self.cfg.get("site_url") or "сайт скоро будет доступен"
@@ -249,6 +323,33 @@ class Bot:
                 reply_markup=self.main_keyboard(),
                 reply_to=msg.get("message_id"),
             )
+
+    def handle_channel_post(self, post):
+        text = (post.get("text") or post.get("caption") or "").strip()
+        first = text.splitlines()[0].strip() if text else ""
+        msg_id = post.get("message_id")
+        chat = post.get("chat") or {}
+        chat_id = chat.get("id")
+        if first.startswith("DanyStand "):
+            ver = first.split("DanyStand ", 1)[1].strip().split()[0]
+            if self.find_version(ver) and msg_id:
+                self.channel_posts[ver] = int(msg_id)
+                self.save_state()
+                log("channel APK mapping %s -> message %s" % (ver, msg_id))
+        elif first.startswith("Релиз первых 3 версий DanyStand"):
+            if msg_id and chat_id:
+                try:
+                    self.api(
+                        "pinChatMessage",
+                        {
+                            "chat_id": chat_id,
+                            "message_id": msg_id,
+                            "disable_notification": True,
+                        },
+                    )
+                    log("pinned release post message %s" % msg_id)
+                except Exception as e:
+                    log("pin release failed: %r" % (e,))
 
     def handle_callback(self, cb):
         cb_id = cb.get("id")
@@ -267,6 +368,8 @@ class Bot:
             self.send_message(
                 chat_id, "Выбери версию DanyStand:", reply_markup=self.main_keyboard()
             )
+        elif data == "bug":
+            self.send_bug_help(chat_id)
 
     def run(self):
         try:
@@ -277,7 +380,8 @@ class Bot:
                         {"command": "start", "description": "Меню и APK"},
                         {"command": "apk", "description": "Скачать APK"},
                         {"command": "versions", "description": "Версии и SHA-256"},
-                        {"command": "status", "description": "Статус сервера"},
+                        {"command": "status", "description": "Статус DanyStand"},
+                        {"command": "bug", "description": "Сообщить о баге"},
                         {"command": "site", "description": "Сайт DanyStand"},
                         {"command": "channel", "description": "Telegram-канал"},
                         {"command": "help", "description": "Помощь"},
@@ -310,7 +414,7 @@ class Bot:
                     {
                         "offset": self.offset,
                         "timeout": 25,
-                        "allowed_updates": ["message", "callback_query"],
+                        "allowed_updates": ["message", "callback_query", "channel_post"],
                     },
                     timeout=35,
                 )
@@ -324,6 +428,11 @@ class Bot:
                             self.handle_message(upd["message"])
                         except Exception as e:
                             log("message error: %r" % (e,))
+                    elif "channel_post" in upd:
+                        try:
+                            self.handle_channel_post(upd["channel_post"])
+                        except Exception as e:
+                            log("channel_post error: %r" % (e,))
                     elif "callback_query" in upd:
                         try:
                             self.handle_callback(upd["callback_query"])
