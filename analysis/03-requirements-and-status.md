@@ -291,3 +291,20 @@
 - В staged-конфиге бота восстановлены фактические id постов канала: 0.11.0 -> 3, 0.12.0 -> 4, 0.10.11 -> 7. Удалённые запланированные посты 8-11 не используются.
 - Создан релизный пост канала id 13 и закреплён (проверено `getChat`: pinned_message id 13, текст "Релиз первых 3 версий DanyStand"). Старые посты 2, 5, 6 отсутствуют в канале (проверено `deleteMessage`: message to delete not found).
 - OBB всё ещё отсутствуют в боте и канале; загрузить позже с домашнего сервера (`fold`), не с телефона.
+
+## 2026-12-24: OBB в канале, пересборка APK и проверка VirusTotal
+
+- OBB собраны на `fold` без трафика с телефона:
+  - 0.10.11: `main.85.com.danystand.v0_10_11.obb`, 475 773 412 Б (454 МБ), md5 `e7ff3905c806a823e06a91fc98e9e9db`, SHA256 `0aad4769a3622bd477cccff9be6d519062774ea54029747c93ed48692e9f551c` (официальный OBB 0.10.11, только имя файла). Пост канала 17.
+  - 0.11.0: `main.100.com.danystand.v0_11_0.obb`, 505 520 553 Б (483 МБ), md5 `3e453372f1a227633776466f2a8391b8`, SHA256 `d264436dcb896fa12f0f13dc1c5fcb92f4abc8799d37abe9b4ef671880cd822c` (патч level7: 2 байта по смещению 284480, CRC 0x7b438d8c, zlib level 9 memLevel 6 с padding; скрипт `tools/patch_obb_011.py`). Пост канала 15.
+  - 0.12.0: `main.130.com.danystand.v0_12_0.obb`, 545 194 842 Б (520 МБ), md5 `c7e5846a0c78798b730b01952a654f39`, SHA256 `25128ab59afb7842104c92c2e80081ee0f6286862bf5480357e917fdb475e20d` (официальный OBB 0.12.0, только имя файла). Пост канала 16.
+- Все три OBB загружены в канал через Telethon с `fold` (SOCKS-туннель на vpsru); посты 15-17 с подписями `DanyStand <ver> OBB`.
+- APK пересобраны на `vpsde` из официальных исходников 0.10.11/0.11.0/0.12.0 и перенесенных с телефона небольших патч-файлов (манифест, строки, smali, `apktool.yml`, keystore 2.6 КБ), с Frida gadget 17.32.1 с GitHub (SHA совпал с телефонным), скриптами из репозитория и AOSP aapt2 2.20. Собранные entries (manifest, resources.arsc, res, dex, gadget) совпадают со старыми телефонными сборками; итоговый SHA отличается из-за сжатия/подписи. Загружены в канал постами 18 (0.11.0), 19 (0.12.0), 20 (0.10.11) с новыми именами `DanyStand-<ver>.apk`.
+- Актуальные SHA256 APK: 0.10.11 `9ddbf38439cf899923789ac7d5dcc142451a3366e87e1113266cd5c8b53987d1` (77 878 439 Б), 0.11.0 `1ca3e98a263ce2a8c1267beeb68e76644845cf21be6f257abac6ee8bc5ed30a5` (92 560 993 Б), 0.12.0 `8c3c71b0517135d651cce2a419078ea2bf32a7158572d670656a4d36a830876a` (93 224 605 Б). Сертификат подписи у всех: `CN=DanyStand, O=DanyStand, C=RU`, SHA256 `b55e7995666487d0c5bc15538e97df63ee5f43a84452982eaeb1caee5c774f9a`.
+- VirusTotal (загружены через Playwright/Chrome на vpsde):
+  - 0.11.0: https://www.virustotal.com/gui/file/1ca3e98a263ce2a8c1267beeb68e76644845cf21be6f257abac6ee8bc5ed30a5 - 2 malicious (Google Detected, Ikarus Trojan.AndroidOS.Agent), 65 undetected, 7 type-unsupported.
+  - 0.12.0: https://www.virustotal.com/gui/file/8c3c71b0517135d651cce2a419078ea2bf32a7158572d670656a4d36a830876a - 2 malicious (Google Detected, Ikarus Trojan.AndroidOS.Agent), 62 undetected, 2 timeout, 1 confirmed-timeout, 7 type-unsupported.
+  - 0.10.11: https://www.virustotal.com/gui/file/9ddbf38439cf899923789ac7d5dcc142451a3366e87e1113266cd5c8b53987d1 - 2 malicious (Google Detected, Ikarus Trojan-Dropper.AndroidOS.Agent), 65 undetected, 7 type-unsupported.
+  - Срабатывания generic-эвристики на Frida gadget; в боте в разделе "Проверка и VT" это указано вместе со ссылками, SHA-256 и сертификатом.
+- Бот обновлен на j6 (live и stage): кнопки `APK <ver>` и `OBB <ver>` в меню, выдача OBB через `copyMessage` из постов 15-17, команда `/proof` и кнопка "Проверка и VT" со ссылками VT и SHA-256, `admin_chat_id` 7591254790. Конфиг содержит `channel_message_id` 18/19/20, `obb_channel_message_id` 15/16/17, `vt_apk`, `cert_sha256`, `repo_url`.
+- Сайт обновлен: новые SHA-256 APK и OBB, шаги установки с OBB, ссылка на proof в боте. Релизный пост 13 отредактирован (APK и OBB, проверка VT) и закреплен.

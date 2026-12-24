@@ -37,7 +37,8 @@ python3 scripts/deploy_vps.py --public-ip <public-ip>
 
 ## Клиенты и бот
 
-- APK рабочих версий 0.10.11, 0.11.0 и 0.12.0 выдаются в Telegram-боте `@DanyStandBot`.
+- APK и OBB рабочих версий 0.10.11, 0.11.0 и 0.12.0 выдаются в Telegram-боте `@DanyStandBot`.
+- Проверка файлов: кнопка "Проверка и VT" в боте, там ссылки на VirusTotal, SHA-256 и сертификат подписи.
 - Сайт: https://danystand.cloudpub.ru
 - Вход в игре: любой ник и пароль в окне DanyStand, аккаунт создаётся автоматически.
 - Баг-репорты: команда `/bug` в боте `@DanyStandBot`.

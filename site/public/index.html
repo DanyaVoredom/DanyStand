@@ -6,7 +6,7 @@
     <title>DanyStand: приватный сервер Standoff 2</title>
     <meta
       name="description"
-      content="Приватный сервер Standoff 2 и клиенты 0.10.11, 0.11.0, 0.12.0. Все скины открыты, лобби, дуэли, матчи и одиночный free roam."
+      content="Приватный сервер Standoff 2 и клиенты 0.10.11, 0.11.0, 0.12.0. APK и OBB выдает бот. Все скины открыты, лобби, дуэли, матчи и одиночный free roam."
     />
     <meta name="theme-color" content="#090909" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
@@ -74,8 +74,8 @@
           </h1>
           <p class="lead">
             Приватный сервер Standoff 2 и три рабочих клиента: 0.10.11, 0.11.0 и
-            0.12.0. Заходи с любого аккаунта, скины открыты, лобби и матчи
-            работают.
+            0.12.0. APK и OBB выдает бот. Заходи с любого аккаунта, скины
+            открыты, лобби и матчи работают.
           </p>
           <div class="actions">
             <a class="btn btn-dark" href="#versions">Выбрать версию</a>
@@ -103,6 +103,10 @@
               <dd>Открыты все</dd>
             </div>
             <div>
+              <dt>Файлы</dt>
+              <dd>APK и OBB в боте</dd>
+            </div>
+            <div>
               <dt>Вход</dt>
               <dd>Ник и пароль в окне DanyStand</dd>
             </div>
@@ -118,8 +122,8 @@
           <div class="section-head">
             <h2>Что работает на сервере</h2>
             <p>
-              Без внешних лаунчеров и лишних настроек. Установил APK, вошел в
-              окно DanyStand и играешь.
+              Без внешних лаунчеров и лишних настроек. Установил APK, положил OBB,
+              вошел в окно DanyStand и играешь.
             </p>
           </div>
           <div class="feature-grid">
@@ -159,10 +163,10 @@
               </p>
             </article>
             <article>
-              <h3>Готовая настройка</h3>
+              <h3>Проверка файлов</h3>
               <p>
-                Клиенты уже настроены на сервер DanyStand. Вход выполняется
-                через встроенное окно.
+                Кнопка Проверка и VT в боте: ссылки на VirusTotal, SHA-256 и
+                сертификат подписи APK.
               </p>
             </article>
           </div>
@@ -174,8 +178,8 @@
           <div class="section-head">
             <h2>Три рабочих клиента</h2>
             <p>
-              Все APK подписаны и проверены. Файлы выдает бот @DanyStandBot, там
-              же доступны контрольные суммы.
+              Все APK подписаны и проверены. APK и OBB выдает бот @DanyStandBot,
+              там же контрольные суммы и проверка VirusTotal.
             </p>
           </div>
 
@@ -187,7 +191,7 @@
                 <p>
                   Рекомендуемый клиент. Проверены вход, лобби, бои и все скины.
                 </p>
-                <span class="file-tag">APK, 89 МБ</span>
+                <span class="file-tag">APK 89 МБ, OBB 483 МБ</span>
               </div>
               <a
                 class="version-btn"
@@ -205,7 +209,7 @@
                   Более новая версия с тем же набором возможностей и общим
                   аккаунтом.
                 </p>
-                <span class="file-tag">APK, 89 МБ</span>
+                <span class="file-tag">APK 89 МБ, OBB 520 МБ</span>
               </div>
               <a
                 class="version-btn"
@@ -223,7 +227,7 @@
                   Архивный 32-битный клиент для старых устройств. Лобби и
                   инвентарь работают.
                 </p>
-                <span class="file-tag">APK, 75 МБ</span>
+                <span class="file-tag">APK 75 МБ, OBB 454 МБ</span>
               </div>
               <a
                 class="version-btn"
@@ -239,27 +243,34 @@
             <div>
               <h3>Контрольные суммы</h3>
               <p>
-                Сверь SHA-256 после скачивания. Нажми на хеш, чтобы скопировать.
+                Сверь SHA-256 APK и OBB после скачивания. Нажми на хеш, чтобы
+                скопировать.
               </p>
             </div>
             <div class="checksum-list" id="checksum-list">
               <div>
-                <span>0.10.11</span>
-                <code
-                  >aa0369dc9861b20b5a00dc7ea7a490eb463ac99187a9b84ef7ac685c2acfd6a4</code
-                >
+                <span>0.10.11 APK</span>
+                <code>9ddbf38439cf899923789ac7d5dcc142451a3366e87e1113266cd5c8b53987d1</code>
               </div>
               <div>
-                <span>0.11.0</span>
-                <code
-                  >28bdbad97b6236f6b5187256a3eea8a9f926550e5d5f29d043655b234aa2d70e</code
-                >
+                <span>0.10.11 OBB</span>
+                <code>0aad4769a3622bd477cccff9be6d519062774ea54029747c93ed48692e9f551c</code>
               </div>
               <div>
-                <span>0.12.0</span>
-                <code
-                  >129e6a639a7e687585ba32353fcfe2f797d50d2c088d94b925d4ccb3c95ff5a5</code
-                >
+                <span>0.11.0 APK</span>
+                <code>1ca3e98a263ce2a8c1267beeb68e76644845cf21be6f257abac6ee8bc5ed30a5</code>
+              </div>
+              <div>
+                <span>0.11.0 OBB</span>
+                <code>d264436dcb896fa12f0f13dc1c5fcb92f4abc8799d37abe9b4ef671880cd822c</code>
+              </div>
+              <div>
+                <span>0.12.0 APK</span>
+                <code>8c3c71b0517135d651cce2a419078ea2bf32a7158572d670656a4d36a830876a</code>
+              </div>
+              <div>
+                <span>0.12.0 OBB</span>
+                <code>25128ab59afb7842104c92c2e80081ee0f6286862bf5480357e917fdb475e20d</code>
               </div>
             </div>
           </div>
@@ -270,16 +281,20 @@
         <div class="wrap">
           <div class="section-head">
             <h2>Запуск за четыре шага</h2>
+            <p>
+              Для каждой версии нужны два файла: APK и OBB. Бот пришлет оба и
+              покажет путь для OBB.
+            </p>
           </div>
           <ol class="steps">
             <li>
               <span class="step-num">1</span>
-              <h3>Скачай APK</h3>
-              <p>Выбери версию выше и получи файл в Telegram-боте.</p>
+              <h3>Скачай APK и OBB</h3>
+              <p>Выбери версию выше и получи оба файла в Telegram-боте.</p>
             </li>
             <li>
               <span class="step-num">2</span>
-              <h3>Установи</h3>
+              <h3>Установи APK</h3>
               <p>
                 Разреши установку из неизвестных источников, если Android
                 попросит.
@@ -287,14 +302,18 @@
             </li>
             <li>
               <span class="step-num">3</span>
-              <h3>Войди в игре</h3>
-              <p>Запусти клиент, введи ник и пароль в окне DanyStand.</p>
+              <h3>Положи OBB</h3>
+              <p>
+                Скопируй OBB в Android/obb/&lt;пакет&gt;/ с именем из сообщения
+                бота. Папка появляется после установки APK.
+              </p>
             </li>
             <li>
               <span class="step-num">4</span>
-              <h3>Играй</h3>
+              <h3>Войди и играй</h3>
               <p>
-                Выбирай режим, создавай лобби или запускай одиночный free roam.
+                Запусти клиент, введи ник и пароль в окне DanyStand и выбирай
+                режим.
               </p>
             </li>
           </ol>
@@ -336,6 +355,13 @@
               rel="noopener"
               ><span>Канал</span><strong>DanyStand</strong></a
             >
+            <a
+              href="https://t.me/DanyStandBot?start=proof"
+              target="_blank"
+              rel="noopener"
+              ><span>Проверка</span
+              ><strong>VirusTotal и SHA-256</strong></a
+            >
             <div>
               <span>Версии</span><strong>0.10.11, 0.11.0, 0.12.0</strong>
             </div>
@@ -350,7 +376,7 @@
           <img src="/favicon.svg" width="32" height="32" alt="" />
           <span>DANYSTAND</span>
         </div>
-        <p>Приватный сервер Standoff 2. Клиенты 0.10.11, 0.11.0 и 0.12.0.</p>
+        <p>Приватный сервер Standoff 2. Клиенты 0.10.11, 0.11.0 и 0.12.0. APK и OBB в боте.</p>
         <p class="footer-links">
           <a
             href="https://github.com/DanyaVoredom/DanyStand"
