@@ -553,7 +553,7 @@ section {
 
 .checksum-list div {
   display: grid;
-  grid-template-columns: 72px minmax(0, 1fr);
+  grid-template-columns: 112px minmax(0, 1fr);
   gap: 12px;
   align-items: baseline;
   padding: 10px 0;
