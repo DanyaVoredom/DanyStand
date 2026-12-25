@@ -1,0 +1,211 @@
+name: Standalone APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version to build
+        required: true
+        default: all
+        type: choice
+        options:
+          - all
+          - 0.10.11
+          - 0.11.0
+          - 0.12.0
+      publish:
+        description: Attach the APK to a GitHub release
+        required: true
+        default: false
+        type: boolean
+  push:
+    tags:
+      - "apk-v*"
+
+permissions:
+  contents: write
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      versions: ${{ steps.pick.outputs.versions }}
+    steps:
+      - id: pick
+        env:
+          EVENT: ${{ github.event_name }}
+          INPUT_VERSION: ${{ inputs.version }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT" = "workflow_dispatch" ]; then
+            if [ "$INPUT_VERSION" = "all" ]; then
+              VERSIONS='["0.10.11","0.11.0","0.12.0"]'
+            else
+              VERSIONS="[\"$INPUT_VERSION\"]"
+            fi
+          elif [ "$EVENT" = "push" ]; then
+            VER="${REF_NAME#apk-v}"
+            case "$VER" in
+              0.10.11|0.11.0|0.12.0) VERSIONS="[\"$VER\"]" ;;
+              *) echo "unsupported tag: $REF_NAME"; exit 1 ;;
+            esac
+          else
+            echo "unsupported event: $EVENT"; exit 1
+          fi
+          echo "versions=$VERSIONS" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: plan
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.plan.outputs.versions) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install bundler dependencies
+        run: |
+          BUILD_DIR="$RUNNER_TEMP/frida-build"
+          mkdir -p "$BUILD_DIR"
+          cat > "$BUILD_DIR/package.json" <<'JSON'
+          {
+            "name": "frida-build",
+            "private": true,
+            "type": "commonjs",
+            "dependencies": {
+              "buffer": "6.0.3",
+              "esbuild": "0.28.2",
+              "frida-java-bridge": "7.1.0"
+            }
+          }
+          JSON
+          (cd "$BUILD_DIR" && npm install --no-audit --no-fund --silent)
+      - name: Build Frida bundle
+        run: |
+          VER="${{ matrix.version }}"
+          case "$VER" in
+            0.10.11) PKG="com.danystand.v0_10_11" ;;
+            0.11.0) PKG="com.danystand.v0_11_0" ;;
+            0.12.0) PKG="com.danystand.v0_12_0" ;;
+          esac
+          BUILD_DIR="$RUNNER_TEMP/frida-build"
+          python3 scripts/build_frida_script.py --package "$PKG" \
+            --config "client/frida/configs/$VER.json" \
+            --build-dir "$BUILD_DIR" --out "$RUNNER_TEMP/gadget-$VER.js"
+          test "$(wc -c < "$RUNNER_TEMP/gadget-$VER.js")" -gt 400000
+      - name: Download and verify inputs
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          VER="${{ matrix.version }}"
+          case "$VER" in
+            0.10.11) GADGET="gadget-arm.so"; ARCH="armeabi-v7a" ;;
+            0.11.0) GADGET="gadget-arm64.so"; ARCH="arm64-v8a" ;;
+            0.12.0) GADGET="gadget-arm64.so"; ARCH="arm64-v8a" ;;
+          esac
+          echo "GADGET=$GADGET" >> "$GITHUB_ENV"
+          echo "ARCH=$ARCH" >> "$GITHUB_ENV"
+          mkdir -p "$RUNNER_TEMP/inputs"
+          gh release download build-inputs --dir "$RUNNER_TEMP/inputs" \
+            --pattern "orig-$VER.apk" \
+            --pattern "obb-$VER.obb" \
+            --pattern "delta-$VER.zip" \
+            --pattern "$GADGET" \
+            --pattern "build-inputs.sha256" \
+            --clobber
+          cd "$RUNNER_TEMP/inputs"
+          grep -E "  (orig-$VER\\.apk|obb-$VER\\.obb|delta-$VER\\.zip|$GADGET)$" build-inputs.sha256 | sha256sum -c -
+          ls -lh
+      - name: Merge and sign APK
+        env:
+          KEYSTORE_B64: ${{ secrets.DANYSTAND_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.DANYSTAND_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.DANYSTAND_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.DANYSTAND_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          VER="${{ matrix.version }}"
+          test -n "$KEYSTORE_B64"
+          echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/danystand.keystore"
+          chmod 600 "$RUNNER_TEMP/danystand.keystore"
+          mkdir -p "$RUNNER_TEMP/out"
+          python3 scripts/build_standalone.py \
+            --orig "$RUNNER_TEMP/inputs/orig-$VER.apk" \
+            --delta "$RUNNER_TEMP/inputs/delta-$VER.zip" \
+            --obb "$RUNNER_TEMP/inputs/obb-$VER.obb" \
+            --gadget "$RUNNER_TEMP/inputs/$GADGET" \
+            --gadget-name "lib/$ARCH/libfrida-gadget.so" \
+            --script "$RUNNER_TEMP/gadget-$VER.js" \
+            --script-name "lib/$ARCH/libfrida-gadget.script.so" \
+            --out "$RUNNER_TEMP/unsigned.apk"
+          BUILD_TOOLS="${ANDROID_HOME:-/usr/local/lib/android/sdk}/build-tools"
+          BT="$(find "$BUILD_TOOLS" -maxdepth 1 -mindepth 1 -type d 2>/dev/null | sort -V | tail -1)"
+          if [ -z "$BT" ] || [ ! -x "$BT/zipalign" ] || [ ! -x "$BT/apksigner" ]; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq zipalign apksigner
+            ZIPALIGN=zipalign
+            APKSIGNER=apksigner
+          else
+            ZIPALIGN="$BT/zipalign"
+            APKSIGNER="$BT/apksigner"
+          fi
+          "$ZIPALIGN" -p -f 4 "$RUNNER_TEMP/unsigned.apk" "$RUNNER_TEMP/aligned.apk"
+          OUT="$RUNNER_TEMP/out/DanyStand-$VER.apk"
+          "$APKSIGNER" sign --ks "$RUNNER_TEMP/danystand.keystore" \
+            --ks-key-alias "$KEY_ALIAS" \
+            --ks-pass "pass:$KEYSTORE_PASSWORD" \
+            --key-pass "pass:$KEY_PASSWORD" \
+            --out "$OUT" "$RUNNER_TEMP/aligned.apk"
+          "$APKSIGNER" verify --verbose --print-certs "$OUT" | tee "$RUNNER_TEMP/verify.txt"
+          grep -F "b55e7995666487d0c5bc15538e97df63ee5f43a84452982eaeb1caee5c774f9a" "$RUNNER_TEMP/verify.txt"
+          "$ZIPALIGN" -c -p 4 "$OUT"
+          python3 - "$OUT" <<'PY'
+          import sys
+          import zipfile
+
+          path = sys.argv[1]
+          with zipfile.ZipFile(path) as z:
+              names = set(z.namelist())
+              assert "AndroidManifest.xml" in names
+              assert "resources.arsc" in names
+              assert "assets/bin/Data/Managed/Metadata/global-metadata.dat" in names
+              frida = sorted(n for n in names if "/libfrida-gadget" in n)
+              assert frida, "missing frida libraries"
+              print("entries", len(names), "frida", frida)
+          PY
+          cd "$RUNNER_TEMP/out"
+          sha256sum "DanyStand-$VER.apk" > "DanyStand-$VER.apk.sha256"
+          cat "DanyStand-$VER.apk.sha256"
+          ls -l "DanyStand-$VER.apk"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DanyStand-${{ matrix.version }}
+          path: |
+            ${{ runner.temp }}/out/DanyStand-${{ matrix.version }}.apk
+            ${{ runner.temp }}/out/DanyStand-${{ matrix.version }}.apk.sha256
+          compression-level: 0
+          retention-days: 7
+      - name: Publish to GitHub release
+        if: ${{ github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.publish) }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          VER="${{ matrix.version }}"
+          TAG="apk-v$VER"
+          OUT="$RUNNER_TEMP/out/DanyStand-$VER.apk"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$OUT" "$OUT.sha256" --clobber
+          else
+            gh release create "$TAG" "$OUT" "$OUT.sha256" \
+              --title "DanyStand $VER APK" \
+              --notes "Standalone APK for DanyStand $VER with OBB assets included."
+          fi
